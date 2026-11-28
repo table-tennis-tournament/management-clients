@@ -18,3 +18,15 @@ The software consists of a Kotlin/Spring Boot backend (`management-backend`) and
 - **Admin View**: Central management interface for tournament directors.
 - **Table Manager**: Specialized interface for referees at the tables to manage matches and enter results.
 - **Result View**: Public-facing display for live results and upcoming matches.
+
+## Missing values
+
+The backend sends every field of a response, a missing value as `null`, never by leaving the field out. Where the API
+has a value it sends one: ids are always set, names mktt leaves empty (players, clubs, disciplines, stages) are `""`,
+counts such as `callNumber` and `requestedCallNumber` are `0` when there is nothing to count, and lists are empty.
+
+`null` means "not yet" or "not applicable": a match's `startTime`, `firstCallTime`, `tableId` and `tableNumber` (not at
+a table), `secondTableId` and `secondTableNumber`, `side1Id` and `side2Id` (a knockout Side not decided yet), `result`
+(no result yet), `playGroup` (a knockout match) and `matchType` (a group match); a player's `ttr`, `club` and `sex`; a
+queue entry's `asGroup`. A table's `number` is `null` only when mktt's table name is not a number. The clients model
+these fields as `T | null` and every other field as required.
