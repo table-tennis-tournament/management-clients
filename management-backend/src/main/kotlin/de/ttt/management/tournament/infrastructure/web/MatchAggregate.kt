@@ -12,6 +12,7 @@ data class MatchAggregate(
     val callNumber: Int,
     /** When the first Call was announced; `null` before it. */
     val firstCallTime: OffsetDateTime?,
+    /** The number of the table the matches are at, as players see it (not its id); empty if it has none. */
     val tableNumbers: List<Long>,
     /** `null` only for a match without a discipline in mktt. */
     val discipline: DisciplineDto?,

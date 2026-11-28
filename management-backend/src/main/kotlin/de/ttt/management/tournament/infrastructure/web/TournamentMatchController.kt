@@ -316,7 +316,7 @@ class TournamentMatchController(
         val disciplines = matchService.getAllTypes().associateBy { it.id }
         return matches
             .groupBy { it.tableId }
-            .map { (tableId, ms) ->
+            .map { (_, ms) ->
                 val head = ms.first()
                 val discipline = head.typeId?.let { disciplines[it] }
                 val players = ms.flatMap(toCall).distinctBy { it.id }
@@ -325,7 +325,7 @@ class TournamentMatchController(
                     startTime = head.startTime,
                     callNumber = callNumber,
                     firstCallTime = head.firstCallTime,
-                    tableNumbers = listOfNotNull(tableId),
+                    tableNumbers = listOfNotNull(head.tableNumber?.toLong()),
                     discipline = discipline?.let { DisciplineDto(it.id, it.name, it.kind, it.active) },
                     players = players.map { PlayerDto(it.id, it.firstName, it.lastName, it.ttr) },
                     matches = ms.map { m ->
