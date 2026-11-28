@@ -6,6 +6,7 @@ import { Table } from './table.model';
 import { TtTableComponent } from './tt-table.component';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
+import { aMatch, aPlayer, aResult, aTable } from '../../testing/test-data';
 
 describe('the table card of a table manager', () => {
   let card: TtTableComponent;
@@ -13,25 +14,20 @@ describe('the table card of a table manager', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let emitted: Record<string, unknown[]>;
 
-  const anna = { player_id: 1, first_name: 'Anna', last_name: 'Berg', call_count: 1 };
-  const bernd = { player_id: 2, first_name: 'Bernd', last_name: 'Kurz', call_count: 1 };
+  const anna = aPlayer({ player_id: 1, first_name: 'Anna', last_name: 'Berg', call_count: 1 });
+  const bernd = aPlayer({ player_id: 2, first_name: 'Bernd', last_name: 'Kurz', call_count: 1 });
   const game = (a: number, b: number) => ({ score_player_a: a, score_player_b: b });
-  const started = (games = [game(11, 5), game(9, 11)]): Match => ({
-    match_id: 7,
-    state: 'Started',
-    callNumber: 1,
-    players_a: [anna],
-    players_b: [bernd],
-    result: { games },
-  });
-  const waiting = (callNumber: number): Match => ({
-    match_id: 8,
-    state: 'OnTable',
-    callNumber,
-    players_a: [],
-    players_b: [],
-  });
-  const tableWith = (...matches: Match[]): Table => ({ table_id: 30, table_number: 3, matches });
+  const started = (games = [game(11, 5), game(9, 11)]): Match =>
+    aMatch({
+      match_id: 7,
+      state: 'Started',
+      callNumber: 1,
+      players_a: [anna],
+      players_b: [bernd],
+      result: aResult({ games }),
+    });
+  const waiting = (callNumber: number): Match => aMatch({ match_id: 8, state: 'OnTable', callNumber });
+  const tableWith = (...matches: Match[]): Table => aTable({ table_id: 30, table_number: 3, matches });
 
   beforeEach(() => {
     dialogClosed = new Subject();

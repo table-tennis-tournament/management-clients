@@ -26,7 +26,7 @@ export function playersOf(match: Match): Player[] {
 
 /** Whether [player] can still be called again: the Third call is the last. */
 export function canBeCalledAgain(player: Player): boolean {
-  return (player.call_count ?? 0) < LAST_CALL_NUMBER;
+  return player.call_count < LAST_CALL_NUMBER;
 }
 
 /**
@@ -65,9 +65,6 @@ export class PlayerDialogComponent {
   canBeCalledAgain = canBeCalledAgain;
 
   toggle(player: Player, checked: boolean) {
-    if (player.player_id == null) {
-      return;
-    }
     if (checked) {
       this.missing.add(player.player_id);
     } else {

@@ -45,6 +45,7 @@ import { TableEffects } from './table.effects';
 import { TTMatchResult } from '../table-list/result-modal/ttmatch-result.model';
 import { MatchToTable } from '../table-list/tt-table/tt-table-content/matchtotable.model';
 import { StatusDto } from '../../shared/statusdto.model';
+import { aMatch, aSidePlayer } from '../../testing/test-data';
 
 describe('the table effects', () => {
   const error = { msg: 'Error' };
@@ -60,7 +61,7 @@ describe('the table effects', () => {
       id: 1,
       number: 1,
       isLocked: false,
-      matches: [{ id: 1, team1: [{}], team2: [{}] }],
+      matches: [aMatch({ id: 1, team1: [aSidePlayer()], team2: [aSidePlayer()] })],
     },
   ];
 
@@ -70,7 +71,7 @@ describe('the table effects', () => {
   const assign2ndTablePayload = { tableNr: 1, matchIds: [4, 5] };
 
   const resultForMatchPayload: TTMatchResult = {
-    match: { id: 4, team1: [], team2: [] },
+    match: aMatch({ id: 4, team1: [], team2: [] }),
     result: [],
   };
 

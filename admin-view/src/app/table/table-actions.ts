@@ -27,8 +27,6 @@ export function canUseSecondTable(table: Pick<TableDto, 'matches'>): boolean {
   if (groupId == null || matches.some((match) => match.playGroup?.id !== groupId)) {
     return false;
   }
-  const players = new Set(
-    matches.flatMap((match) => [...(match.team1 ?? []), ...(match.team2 ?? [])]).map((player) => player.id)
-  );
+  const players = new Set(matches.flatMap((match) => [...match.team1, ...match.team2]).map((player) => player.id));
   return players.size >= SECOND_TABLE_MIN_PLAYERS;
 }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Result } from './result.model';
+import { EnteredResult } from './result.model';
 import { toRequestBody } from '../../shared/result-entry/result-entry';
 import { toSets } from './games';
 
@@ -9,11 +9,11 @@ import { toSets } from './games';
 export class MatchService {
   private http = inject(HttpClient);
 
-  updateMatchResult(matchId: number, result: Result): Observable<any> {
+  updateMatchResult(matchId: number, result: EnteredResult): Observable<any> {
     return this.http.post<any>(`/api/v2/match/updateResult/${matchId}`, toRequestBody(toSets(result.games)));
   }
 
-  finishMatch(matchId: number, result: Result) {
+  finishMatch(matchId: number, result: EnteredResult) {
     return this.http.post<any>(`/api/v2/match/setResult/${matchId}`, toRequestBody(toSets(result.games)));
   }
 

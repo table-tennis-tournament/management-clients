@@ -41,9 +41,7 @@ export class ResultComponent implements OnInit {
   }
 
   onTabSelected(selectedTab: Type) {
-    if (selectedTab.id != null) {
-      this.store.dispatch(ResultActions.selectType({ typeId: selectedTab.id }));
-    }
+    this.store.dispatch(ResultActions.selectType({ typeId: selectedTab.id }));
   }
 
   onSubscribed() {

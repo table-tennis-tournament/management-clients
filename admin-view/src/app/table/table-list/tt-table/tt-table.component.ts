@@ -84,6 +84,20 @@ export class TtTableComponent {
   @Output()
   refreshTables = new EventEmitter<any>();
 
+  /** Locks the table; the backend addresses it by its number, so a table without one cannot be locked. */
+  lock() {
+    if (this.table.number !== null) {
+      this.lockTable.emit(this.table.number);
+    }
+  }
+
+  /** Unlocks the table, see [lock]. */
+  unlock() {
+    if (this.table.number !== null) {
+      this.unLockTable.emit(this.table.number);
+    }
+  }
+
   public isGameAvailable() {
     return this.table !== null && this.table.matches !== null && this.table.matches.length > 0;
   }

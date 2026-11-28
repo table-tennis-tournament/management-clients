@@ -14,6 +14,6 @@ export class PlayerNamePipe implements PipeTransform {
   }
 
   private getShortForm(value: Player) {
-    return value.last_name + ' ' + (value.first_name ?? '').substring(0, 3) + '.';
+    return value.last_name + ' ' + value.first_name.substring(0, 3) + '.';
   }
 }

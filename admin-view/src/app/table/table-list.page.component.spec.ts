@@ -23,6 +23,7 @@ import {
 import { ResultModalComponent } from './table-list/result-modal/result-modal.component';
 import { SelectMatchModalComponent } from './table-list/select-match-modal/select-match-modal.component';
 import { SelectTableModalComponent } from './table-list/select-table-modal/select-table-modal.component';
+import { aMatch, aSidePlayer, aTable } from '../testing/test-data';
 
 describe('the tables page', () => {
   let page: TableListPageComponent;
@@ -32,15 +33,15 @@ describe('the tables page', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let freeTables: TableDto[];
 
-  const match = (id: number, groupId = 1, players = [id, id + 10], secondTableId?: number): Match =>
-    ({
+  const match = (id: number, groupId = 1, players = [id, id + 10], secondTableId: number | null = null): Match =>
+    aMatch({
       id,
       playGroup: { id: groupId, name: 'A' },
-      team1: [{ id: players[0] }],
-      team2: [{ id: players[1] }],
+      team1: [aSidePlayer({ id: players[0] })],
+      team2: [aSidePlayer({ id: players[1] })],
       secondTableId,
-    }) as Match;
-  const table = (...matches: Match[]): TableDto => ({ id: 30, number: 3, isLocked: false, matches }) as TableDto;
+    });
+  const table = (...matches: Match[]): TableDto => aTable({ id: 30, number: 3, isLocked: false, matches });
 
   beforeEach(() => {
     dispatched = [];

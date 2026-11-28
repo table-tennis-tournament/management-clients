@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Player } from './data/player.model';
+import { RegisteredPlayer } from './data/player.model';
 import { HttpClient } from '@angular/common/http';
 import { PlayerType } from './data/player.type.model';
 import { StatusDto } from '../shared/statusdto.model';
@@ -11,7 +11,7 @@ export class PlayerService {
   private http = inject(HttpClient);
 
   getAllPlayers() {
-    return this.http.get<Player[]>('/api/v2/players/all');
+    return this.http.get<RegisteredPlayer[]>('/api/v2/players/all');
   }
 
   getAllPlayerTypes() {

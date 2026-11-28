@@ -1,6 +1,7 @@
 import { Match } from '../../shared/data/match.model';
 import { MatchList } from '../../supervisor/matchlist.model';
 import { DisciplineMatchListComponent } from './discipline-match-list.component';
+import { aDiscipline, aMatch } from '../../testing/test-data';
 
 describe('the match list of the Assign view', () => {
   const match = (
@@ -9,15 +10,16 @@ describe('the match list of the Assign view', () => {
     state: Match['state'] = 'Open',
     groupId?: number,
     isPlayable = true
-  ): Match => ({
-    id,
-    type: { id: typeId, name: `T${typeId}` },
-    state,
-    isPlayable,
-    playGroup: groupId ? { id: groupId, name: 'A' } : undefined,
-    team1: [],
-    team2: [],
-  });
+  ): Match =>
+    aMatch({
+      id,
+      type: aDiscipline({ id: typeId, name: `T${typeId}` }),
+      state,
+      isPlayable,
+      playGroup: groupId ? { id: groupId, name: 'A' } : undefined,
+      team1: [],
+      team2: [],
+    });
   const matches = [
     match(1, 1),
     match(2, 1, 'OnTable'),

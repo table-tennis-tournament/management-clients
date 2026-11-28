@@ -41,7 +41,7 @@ export class TableListComponent implements OnInit {
   }
 
   onFinishMatch(match: Match) {
-    if (match.match_id == null || !match.result) {
+    if (!match) {
       return;
     }
     this.store.dispatch(MatchActions.finishMatch({ matchId: match.match_id, result: match.result }));

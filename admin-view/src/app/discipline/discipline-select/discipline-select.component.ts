@@ -65,11 +65,15 @@ export class DisciplineSelectComponent {
       result.push({
         id: -1,
         name: 'Warteschlange',
+        kind: 0,
+        active: true,
       });
     }
     result.push({
       id: 0,
       name: 'Alle',
+      kind: 0,
+      active: true,
     });
     this.openDisciplines = result.concat(disciplines);
     this.selectedDiscipline = this.openDisciplines[0].id;

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TableService } from '../table.service';
 import * as TableActions from './table-list.actions';
 import { LOAD_RETRIES, LOAD_RETRY_DELAY_MS, TableListEffects } from './table-list.effects';
+import { aTable } from '../../testing/test-data';
 
 describe('the table list effects', () => {
   let snackBarAction: Subject<void>;
@@ -42,7 +43,7 @@ describe('the table list effects', () => {
 
   it('retries a failed load before it succeeds', () => {
     let attempts = 0;
-    const tables = [{ table_id: 1, matches: [] }];
+    const tables = [aTable()];
     // like HttpClient, every subscription is a new request
     const effects = effectsWith(TableActions.loadTables({ tableManagerId: 2 }), () =>
       defer(() => (++attempts <= LOAD_RETRIES ? throwError(() => new Error('down')) : of(tables)))

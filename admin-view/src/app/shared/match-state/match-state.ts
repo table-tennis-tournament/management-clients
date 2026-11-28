@@ -18,71 +18,74 @@ export const MATCH_STATES = ['Open', 'InQueue', 'OnTable', 'Started', 'Completed
 
 export type MatchStateName = (typeof MATCH_STATES)[number];
 
-/** Anything carrying the backend's state fields; every client Match model fits. */
+/** The backend's state fields, which every client Match model carries. Each question asks only for the fields it reads. */
 export interface HasMatchState {
-  state?: string | null;
-  callNumber?: number | null;
-  /** When the first Call was announced, with its offset as the backend sends it (`2026-11-16T10:00:00+01:00`). */
-  firstCallTime?: string | null;
+  state: string;
+  callNumber: number;
+  /** When the first Call was announced, with its offset as the backend sends it (`2026-11-16T10:00:00+01:00`); `null` before it. */
+  firstCallTime: string | null;
 }
 
 /** Neither queued nor at a table nor played. */
-export function isOpen(match: HasMatchState): boolean {
+export function isOpen(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'Open';
 }
 
 /** In the Queue, waiting to be started automatically. */
-export function isQueued(match: HasMatchState): boolean {
+export function isQueued(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'InQueue';
 }
 
 /** Not yet at a table: Open or in the Queue. */
-export function isWaiting(match: HasMatchState): boolean {
+export function isWaiting(match: Pick<HasMatchState, 'state'>): boolean {
   return isOpen(match) || isQueued(match);
 }
 
 /** Assigned to a table but not started (it may have been called). */
-export function isAtTable(match: HasMatchState): boolean {
+export function isAtTable(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'OnTable';
 }
 
 /** Being played at its table. */
-export function isBeingPlayed(match: HasMatchState): boolean {
+export function isBeingPlayed(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'Started';
 }
 
 /** Ended with a played result. */
-export function isCompleted(match: HasMatchState): boolean {
+export function isCompleted(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'Completed';
 }
 
 /** Played and freed at its table ("Frei"); its result is entered later. */
-export function isFinished(match: HasMatchState): boolean {
+export function isFinished(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'Finished';
 }
 
 /** Not played at all: a Side did not appear, the other won without playing ("kampflos"). */
-export function isWalkover(match: HasMatchState): boolean {
+export function isWalkover(match: Pick<HasMatchState, 'state'>): boolean {
   return match.state === 'Walkover';
 }
 
 /** Over: completed, waiting for its result or a walkover. */
-export function isOver(match: HasMatchState): boolean {
+export function isOver(match: Pick<HasMatchState, 'state'>): boolean {
   return isCompleted(match) || isFinished(match) || isWalkover(match);
 }
 
 /** Queued, at a table or being played: no longer free to plan, not over yet. */
-export function isInProgress(match: HasMatchState): boolean {
+export function isInProgress(match: Pick<HasMatchState, 'state'>): boolean {
   return isQueued(match) || isAtTable(match) || isBeingPlayed(match);
 }
 
 /** How many Calls have been announced: 0 to 3. */
-export function callNumber(match: HasMatchState): number {
-  return match.callNumber ?? 0;
+export function callNumber(match: Pick<HasMatchState, 'callNumber'>): number {
+  return match.callNumber;
 }
 
-/** Whole minutes the players have been waited for since the first Call, at [now] (ms); `null` before it. */
-export function minutesSinceFirstCall(match: HasMatchState, now: number): number | null {
+/**
+ * Whole minutes the players have been waited for since the first Call, at [now] (ms); `null` before it. Takes a
+ * Match or anything else that carries `firstCallTime`, such as the caller's match aggregate.
+ */
+export function minutesSinceFirstCall(match: Pick<HasMatchState, 'firstCallTime'>, now: number): number | null {
   if (!match.firstCallTime) {
     return null;
   }

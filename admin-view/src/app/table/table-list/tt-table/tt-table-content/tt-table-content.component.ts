@@ -35,7 +35,7 @@ export class TtTableContentComponent {
 
   drop(event: CdkDragDrop<Match, Match>) {
     const droppedMatches: Match[] = event.item.data;
-    if (this.isDropDataValid(event)) {
+    if (this.isDropDataValid(event) && this.table.number !== null) {
       this.assignMatchToTable.emit({
         matchIds: droppedMatches.map((match) => match.id),
         tableId: this.table.id,

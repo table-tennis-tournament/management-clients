@@ -31,8 +31,8 @@ export class MatchItemComponent {
   callPlayersForMatch = new EventEmitter();
 
   /** The highest call of a Side's players, for its badge from the Second call on. */
-  highestCall(side: Player[] | undefined): number {
-    return Math.max(0, ...(side ?? []).map((player) => player.call_count ?? 0));
+  highestCall(side: Player[]): number {
+    return Math.max(0, ...side.map((player) => player.call_count));
   }
 
   canCall(): boolean {

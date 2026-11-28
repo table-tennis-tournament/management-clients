@@ -101,7 +101,7 @@ export class TtTableComponent {
     if (!match) {
       return null;
     }
-    const sets = toSets(match.result?.games);
+    const sets = toSets(match.result.games);
     const empty: SetScore = { pointsPlayer1: 0, pointsPlayer2: 0 };
     return {
       sets: this.maxGames.map((index) => {
@@ -147,7 +147,7 @@ export class TtTableComponent {
       const match = this.startedMatch;
       if (result && match) {
         const newGame = toGames([setWonBy(result.isPlayerA ? 1 : 2, Number(result.result))]);
-        const newGames = (match.result?.games ?? []).concat(newGame);
+        const newGames = match.result.games.concat(newGame);
         this.updateMatchResult.emit({
           matchId: match.match_id,
           result: {
@@ -171,7 +171,7 @@ export class TtTableComponent {
 
   /** The index of the Set being entered: the first Set without a winner, else the one after the last. */
   private getGameNumber() {
-    const sets = toSets(this.startedMatch?.result?.games);
+    const sets = toSets(this.startedMatch?.result.games ?? []);
     const index = sets.findIndex((set) => setWinner(set) === null);
     return index >= 0 ? index : sets.length;
   }

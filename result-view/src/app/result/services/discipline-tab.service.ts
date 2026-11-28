@@ -39,11 +39,8 @@ export class DisciplineTabService {
         continue;
       }
 
-      // indexed by group id, so the groups come out sorted by id; a group without an id is not shown
+      // indexed by group id, so the groups come out sorted by id
       const groupId = match.playGroup.id;
-      if (groupId == null) {
-        continue;
-      }
       if (!currentItemTab.groups[groupId]) {
         currentItemTab.groups[groupId] = {
           id: groupId,
@@ -94,8 +91,8 @@ export class DisciplineTabService {
   private playersBySide(matches: Match[]): Map<number, Player[]> {
     const players = new Map<number, Player[]>();
     for (const match of matches) {
-      if (match.side1Id != null && match.team1?.length) players.set(match.side1Id, match.team1);
-      if (match.side2Id != null && match.team2?.length) players.set(match.side2Id, match.team2);
+      if (match.side1Id != null && match.team1.length) players.set(match.side1Id, match.team1);
+      if (match.side2Id != null && match.team2.length) players.set(match.side2Id, match.team2);
     }
     return players;
   }

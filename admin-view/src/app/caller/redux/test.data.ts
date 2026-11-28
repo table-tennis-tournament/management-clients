@@ -1,143 +1,27 @@
 import { MatchAggregate } from '../../shared/data/match.aggregate';
+import { Player } from '../../shared/data/player.model';
 
-export const testPlayers = [
-  {
-    id: 278,
-    firstName: 'Dirk',
-    lastName: 'Butz',
-    ttr: 1715,
-    sex: 'M',
-    club: {
-      id: 5,
-      name: 'TTV Albersweiler',
-    },
-    hasMatches: false,
-    types: [],
-  },
-  {
-    id: 279,
-    firstName: 'Christoph',
-    lastName: 'Gau',
-    ttr: 1767,
-    sex: 'M',
-    club: {
-      id: 10,
-      name: 'TTV Ettlingen',
-    },
-    hasMatches: false,
-    types: [],
-  },
+export const testPlayers: Player[] = [
+  { id: 278, firstName: 'Dirk', lastName: 'Butz', ttr: 1715 },
+  { id: 279, firstName: 'Christoph', lastName: 'Gau', ttr: 1767 },
 ];
+
+const sebald: Player = { id: 206, firstName: 'Martin', lastName: 'Sebald', ttr: 1484 };
+const jaenicke: Player = { id: 76, firstName: 'Frank', lastName: 'Jänicke', ttr: 1696 };
+const kirsamer: Player = { id: 177, firstName: 'Anton', lastName: 'Kirsamer', ttr: 1489 };
 
 export const testAggregate: MatchAggregate[] = [
   {
-    name: 'Gruppenspiel 01 ',
-    startTime: '19/01/2019 16:13:21',
+    name: 'Gruppenspiel 01',
+    startTime: '2019-01-19T16:13:21+01:00',
+    callNumber: 1,
+    firstCallTime: null,
     tableNumbers: [6],
     discipline: { id: 7, name: 'Herren C', kind: 1, active: true },
-    players: [
-      {
-        id: 206,
-        firstName: 'Martin',
-        lastName: 'Sebald',
-        ttr: 1484,
-        sex: 'M',
-        club: { id: 41, name: 'TTV Zell' },
-        hasMatches: true,
-        types: [7, 1],
-      },
-      {
-        id: 76,
-        firstName: 'Frank',
-        lastName: 'Jänicke',
-        ttr: 1696,
-        sex: 'M',
-        club: { id: 38, name: 'TTV Weinheim-West' },
-        hasMatches: true,
-        types: [7],
-      },
-      {
-        id: 177,
-        firstName: 'Anton',
-        lastName: 'Kirsamer',
-        ttr: 1489,
-        sex: 'M',
-        club: { id: 7, name: 'TTV Bühlertal' },
-        hasMatches: true,
-        types: [7],
-      },
-    ],
+    players: [sebald, jaenicke, kirsamer],
     matches: [
-      {
-        id: 129,
-        startTime: '19/01/2019 16:13:21',
-        result: null,
-        team1: [
-          {
-            id: 206,
-            firstName: 'Martin',
-            lastName: 'Sebald',
-            ttr: 1484,
-            sex: 'M',
-            club: { id: 41, name: 'TTV Zell' },
-            hasMatches: true,
-            types: [7, 1],
-          },
-        ],
-        team2: [
-          {
-            id: 76,
-            firstName: 'Frank',
-            lastName: 'Jänicke',
-            ttr: 1696,
-            sex: 'M',
-            club: { id: 38, name: 'TTV Weinheim-West' },
-            hasMatches: true,
-            types: [7],
-          },
-        ],
-        matchType: { id: 9, name: 'Gruppenspiel' },
-        type: { id: 7, name: 'Herren C', kind: 1, active: true },
-        playGroup: { id: 1, name: '01 ' },
-        isPlayable: false,
-        state: 'OnTable',
-        tableId: 6,
-      },
-      {
-        id: 130,
-        startTime: '19/01/2019 16:13:21',
-        result: null,
-        team1: [
-          {
-            id: 177,
-            firstName: 'Anton',
-            lastName: 'Kirsamer',
-            ttr: 1489,
-            sex: 'M',
-            club: { id: 7, name: 'TTV Bühlertal' },
-            hasMatches: true,
-            types: [7],
-          },
-        ],
-        team2: [
-          {
-            id: 76,
-            firstName: 'Frank',
-            lastName: 'Jänicke',
-            ttr: 1696,
-            sex: 'M',
-            club: { id: 38, name: 'TTV Weinheim-West' },
-            hasMatches: true,
-            types: [7],
-          },
-        ],
-        matchType: { id: 9, name: 'Gruppenspiel' },
-        type: { id: 7, name: 'Herren C', kind: 1, active: true },
-        playGroup: { id: 1, name: '01 ' },
-        isPlayable: false,
-        state: 'OnTable',
-        tableId: 6,
-      },
+      { id: 129, startTime: '2019-01-19T16:13:21+01:00', team1: [sebald], team2: [jaenicke] },
+      { id: 130, startTime: '2019-01-19T16:13:21+01:00', team1: [kirsamer], team2: [jaenicke] },
     ],
   },
 ];

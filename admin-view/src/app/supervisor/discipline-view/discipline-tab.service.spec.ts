@@ -1,32 +1,35 @@
 import { Match } from '../../shared/data/match.model';
 import { DisciplineTabService } from './discipline-tab.service';
+import { aDiscipline, aMatch, aSidePlayer } from '../../testing/test-data';
 
 describe('the discipline tab service', () => {
   const service = new DisciplineTabService();
-  const herren = { id: 1, name: 'Herren' };
-  const player = (id: number) => ({ id, firstName: `F${id}`, lastName: `L${id}` });
-  const groupMatch = (id: number, groupId: number, p1: number, p2: number, extra: Partial<Match> = {}): Match => ({
-    id,
-    type: herren,
-    playGroup: { id: groupId, name: String.fromCharCode(64 + groupId) },
-    matchType: { id: 9, name: 'Gruppenspiel' },
-    team1: [player(p1)],
-    team2: [player(p2)],
-    state: 'Open',
-    ...extra,
-  });
-  const koMatch = (id: number, stage: string, state: Match['state'] = 'Open'): Match => ({
-    id,
-    type: herren,
-    matchType: { id: 1, name: stage },
-    team1: [player(id)],
-    team2: [player(id + 50)],
-    state,
-  });
+  const herren = aDiscipline({ id: 1, name: 'Herren' });
+  const player = (id: number) => aSidePlayer({ id, firstName: `F${id}`, lastName: `L${id}` });
+  const groupMatch = (id: number, groupId: number, p1: number, p2: number, extra: Partial<Match> = {}): Match =>
+    aMatch({
+      id,
+      type: herren,
+      playGroup: { id: groupId, name: String.fromCharCode(64 + groupId) },
+      matchType: { id: 9, name: 'Gruppenspiel' },
+      team1: [player(p1)],
+      team2: [player(p2)],
+      state: 'Open',
+      ...extra,
+    });
+  const koMatch = (id: number, stage: string, state: Match['state'] = 'Open'): Match =>
+    aMatch({
+      id,
+      type: herren,
+      matchType: { id: 1, name: stage },
+      team1: [player(id)],
+      team2: [player(id + 50)],
+      state,
+    });
 
   it('makes one tab per discipline', () => {
-    expect(service.getTabsForDisciplines([herren, { id: 2, name: 'Damen', active: false }])).toEqual([
-      { id: 1, name: 'Herren', groups: [], stages: [], isActive: undefined },
+    expect(service.getTabsForDisciplines([herren, aDiscipline({ id: 2, name: 'Damen', active: false })])).toEqual([
+      { id: 1, name: 'Herren', groups: [], stages: [], isActive: true },
       { id: 2, name: 'Damen', groups: [], stages: [], isActive: false },
     ]);
   });

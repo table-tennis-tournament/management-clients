@@ -26,7 +26,6 @@ describe('the result pipe', () => {
 
   it('shows nothing for a match without Sets', () => {
     expect(results({ state: 'Open', sets: [] })).toStrictEqual(['', '']);
-    expect(results({ state: 'Open' })).toStrictEqual(['', '']);
     expect(results(null)).toStrictEqual(['', '']);
   });
 

@@ -85,7 +85,7 @@ export function reduceCallerState(state: CallerState = initialState, incoming: A
 }
 
 /** The match ids of an aggregate, to find it again in a reloaded list. */
-const matchIdsOf = (aggregate: MatchAggregate) => (aggregate.matches ?? []).map((match) => match.id).join(',');
+const matchIdsOf = (aggregate: MatchAggregate) => aggregate.matches.map((match) => match.id).join(',');
 
 /**
  * Keeps the selected Second or Third call while it still waits to be announced (taking its reloaded data),

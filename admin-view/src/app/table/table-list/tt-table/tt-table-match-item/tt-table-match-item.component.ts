@@ -40,7 +40,7 @@ export class TtTableMatchItemComponent {
 
   /** The points of each Set entered so far, e.g. `11:5 9:11`. */
   setPoints(match: Pick<Match, 'sets'>): string {
-    return (match.sets ?? []).map((set) => `${set.pointsPlayer1}:${set.pointsPlayer2}`).join(' ');
+    return match.sets.map((set) => `${set.pointsPlayer1}:${set.pointsPlayer2}`).join(' ');
   }
 
   /** The whole minutes since the match was started, or `null` without a start time. */

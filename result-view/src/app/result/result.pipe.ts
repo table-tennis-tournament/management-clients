@@ -13,10 +13,10 @@ import { Match } from './data/match';
 })
 export class ResultPipe implements PipeTransform {
   transform(match: Pick<Match, 'state' | 'sets'> | null | undefined, firstPlayer: boolean): number | string {
-    const sets = match?.sets;
-    if (!match || !Array.isArray(sets) || sets.length < 1) {
+    if (!match || match.sets.length < 1) {
       return '';
     }
+    const sets = match.sets;
     if (isWalkover(match)) {
       return matchWinner(sets) === (firstPlayer ? 1 : 2) ? 'kampflos' : '';
     }

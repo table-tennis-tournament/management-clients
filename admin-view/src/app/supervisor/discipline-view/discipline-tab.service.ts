@@ -63,7 +63,7 @@ export class DisciplineTabService {
       this.addTableNumbers(match, currentGroup);
 
       // per group, so the matches of several groups may come in any order
-      for (const player of [...(match.team1 ?? []), ...(match.team2 ?? [])]) {
+      for (const player of [...match.team1, ...match.team2]) {
         if (!currentGroup.players.some((known) => known.id === player.id)) {
           currentGroup.players.push(player);
         }

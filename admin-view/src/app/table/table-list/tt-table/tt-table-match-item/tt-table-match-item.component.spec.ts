@@ -3,20 +3,19 @@ import { TestBed } from '@angular/core/testing';
 import { MinuteClock } from '../../../../shared/clock/minute-clock.service';
 import { Match } from '../../../../shared/data/match.model';
 import { TtTableMatchItemComponent } from './tt-table-match-item.component';
+import { aMatch } from '../../../../testing/test-data';
 
 describe('the match on a table card', () => {
   let item: TtTableMatchItemComponent;
-  const started: Match = {
+  const started: Match = aMatch({
     id: 1,
-    team1: [],
-    team2: [],
     state: 'Started',
     startTime: '2026-11-22T10:05:00+01:00',
     sets: [
       { pointsPlayer1: 11, pointsPlayer2: 5 },
       { pointsPlayer1: 9, pointsPlayer2: 11 },
     ],
-  };
+  });
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -27,7 +26,7 @@ describe('the match on a table card', () => {
 
   it('shows the points of each Set of the current result', () => {
     expect(item.setPoints(started)).toBe('11:5 9:11');
-    expect(item.setPoints({})).toBe('');
+    expect(item.setPoints({ sets: [] })).toBe('');
   });
 
   it('shows the whole minutes since the start, in the offset the backend sends', () => {
@@ -35,7 +34,7 @@ describe('the match on a table card', () => {
   });
 
   it('shows no playing time without a start time', () => {
-    expect(item.playingMinutes({ ...started, startTime: undefined })).toBeNull();
+    expect(item.playingMinutes({ ...started, startTime: null })).toBeNull();
   });
 
   it('shows the playing time only while the match is played', () => {

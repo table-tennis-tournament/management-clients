@@ -73,7 +73,7 @@
                   @if (currentMatch.tableNumber) {
                     <span class="circle right">{{ currentMatch.tableNumber }}</span>
                   }
-                  @if (currentMatch.sets?.length) {
+                  @if (currentMatch.sets.length) {
                     <span class="right">{{ currentMatch.sets | resultPipe }}</span>
                   }
                   @if (isQueued(currentMatch)) {

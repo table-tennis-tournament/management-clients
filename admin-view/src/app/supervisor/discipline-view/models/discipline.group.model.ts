@@ -1,9 +1,9 @@
-import { Player } from '../../../shared/data/player.model';
+import { SidePlayer } from '../../../shared/data/player.model';
 import { Match } from '../../../shared/data/match.model';
 
 export interface DisciplineGroup {
   name: string;
-  players: Player[];
+  players: SidePlayer[];
   matches: Match[];
   tableNumbers: number[];
   isPlayerActive: boolean;
