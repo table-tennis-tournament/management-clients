@@ -185,7 +185,12 @@ test.describe('Supervisor View', () => {
     await expect(match).toContainText('3 : 1', { timeout: 15000 });
     const stored = await getMatch(request, 3);
     expect(stored.state).toBe('Completed');
-    expect(stored.resultRaw).toBe('11=5,7=11,11=8,11=9');
+    expect(stored.sets).toEqual([
+      { pointsPlayer1: 11, pointsPlayer2: 5 },
+      { pointsPlayer1: 7, pointsPlayer2: 11 },
+      { pointsPlayer1: 11, pointsPlayer2: 8 },
+      { pointsPlayer1: 11, pointsPlayer2: 9 },
+    ]);
     // a completed match cannot be queued
     await expect(match).toHaveClass(/cdk-drag-disabled/);
   });
