@@ -53,12 +53,12 @@ class DatabaseHelper(
 
     // --- registration ----------------------------------------------------------
 
-    fun insertClub(id: Long, name: String) {
+    fun insertClub(id: Long, name: String?) {
         jdbc.update("INSERT INTO club (club_id, club_name) VALUES (?, ?)", id, name)
     }
 
     /** A discipline (`type`). [kind] 1 is singles, 2 is doubles. */
-    fun insertDiscipline(id: Long, name: String, kind: Int = 1, active: Boolean = true) {
+    fun insertDiscipline(id: Long, name: String?, kind: Int = 1, active: Boolean = true) {
         jdbc.update(
             "INSERT INTO type (type_id, type_name, type_kind, type_active) VALUES (?, ?, ?, ?)",
             id, name, kind, if (active) 1 else 0
@@ -67,8 +67,8 @@ class DatabaseHelper(
 
     fun insertPlayer(
         id: Long,
-        firstName: String,
-        lastName: String,
+        firstName: String?,
+        lastName: String?,
         ttr: Int? = null,
         sex: String? = null,
         clubId: Long? = null,
@@ -128,7 +128,7 @@ class DatabaseHelper(
     fun insertTables(ids: LongRange) = ids.forEach { insertTable(it) }
 
     /** A match type (stage), e.g. "Gruppenspiel" or "Finale". */
-    fun insertMatchType(id: Long, name: String) {
+    fun insertMatchType(id: Long, name: String?) {
         jdbc.update("INSERT INTO matchtype (maty_id, maty_name) VALUES (?, ?)", id, name)
     }
 

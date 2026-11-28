@@ -2,8 +2,8 @@ package de.ttt.management.registration
 
 data class PlayerRegistered(
     val playerId: Long,
-    val firstName: String?,
-    val lastName: String?
+    val firstName: String,
+    val lastName: String
 )
 
 data class PlayerUnregistered(

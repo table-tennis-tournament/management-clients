@@ -13,7 +13,7 @@ class JdbcDisciplineRepository(private val jdbcClient: JdbcClient) : DisciplineR
     private val rowMapper = RowMapper { rs, _ ->
         Discipline(
             id = rs.getLong("type_id"),
-            name = rs.getString("type_name"),
+            name = rs.getString("type_name").orEmpty(),
             kind = rs.getInt("type_kind"),
             active = rs.getInt("type_active") > 0
         )

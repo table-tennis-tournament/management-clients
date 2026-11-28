@@ -20,7 +20,6 @@
   } ],
   "side1Id" : 1,
   "side2Id" : 2,
-  "winnerSideId" : null,
   "playGroup" : {
     "id" : 1,
     "name" : "A"
@@ -30,11 +29,6 @@
     "name" : "Gruppenspiel"
   },
   "result" : null,
-  "resultRaw" : null,
-  "sets1" : 0,
-  "sets2" : 0,
-  "balls1" : 0,
-  "balls2" : 0,
   "isPlayed" : false,
   "isPlaying" : false,
   "isKampflos" : false,
@@ -67,27 +61,7 @@
   "callNumber" : 3,
   "isBlocking" : true,
   "isPlayable" : false,
-  "nextKnockoutMatchNr" : null,
-  "player1" : {
-    "id" : 1,
-    "firstName" : "First1",
-    "lastName" : "Last1",
-    "ttr" : null,
-    "paid" : false,
-    "club" : null,
-    "types" : [ 1, 2 ]
-  },
-  "player2" : {
-    "id" : 2,
-    "firstName" : "First2",
-    "lastName" : "Last2",
-    "ttr" : null,
-    "paid" : false,
-    "club" : null,
-    "types" : [ 1, 2 ]
-  },
-  "requestedCallNumber" : null,
+  "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "OnTable",
-  "winner" : [ ]
+  "state" : "OnTable"
 }

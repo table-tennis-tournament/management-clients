@@ -18,7 +18,7 @@
       "player_id" : 1,
       "first_name" : "Jane",
       "last_name" : "Doe",
-      "club" : null,
+      "club" : "",
       "call_count" : 0,
       "call_requested" : false
     } ],
@@ -26,7 +26,7 @@
       "player_id" : 2,
       "first_name" : "John",
       "last_name" : "Roe",
-      "club" : null,
+      "club" : "",
       "call_count" : 0,
       "call_requested" : false
     } ],
@@ -34,7 +34,7 @@
     "classification" : "Herren",
     "state" : "OnTable",
     "callNumber" : 0,
-    "requestedCallNumber" : null,
+    "requestedCallNumber" : 0,
     "firstCallTime" : null
   } ]
 }, {

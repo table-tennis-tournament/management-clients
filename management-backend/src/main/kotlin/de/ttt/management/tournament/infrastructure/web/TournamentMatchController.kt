@@ -207,8 +207,7 @@ class TournamentMatchController(
     @Operation(summary = "Get all match table data", description = "Retrieves the current match-to-table assignments.")
     fun allMatchTable(): List<Map<String, Any>> =
         matchService.getAllMatches()
-            .filter { it.tableId != null && it.id != null }
-            .map { mapOf<String, Any>("matchId" to it.id!!, "tableId" to it.tableId!!) }
+            .mapNotNull { match -> match.tableId?.let { mapOf<String, Any>("matchId" to match.id, "tableId" to it) } }
 
     @GetMapping("/testsocket")
     @Operation(summary = "Test WebSocket connection", description = "Simple endpoint to verify WebSocket communication.")
@@ -331,7 +330,7 @@ class TournamentMatchController(
                     players = players.map { PlayerDto(it.id, it.firstName, it.lastName, it.ttr) },
                     matches = ms.map { m ->
                         CallerMatchDto(
-                            id = m.id!!,
+                            id = m.id,
                             startTime = m.startTime,
                             team1 = m.team1.map { PlayerDto(it.id, it.firstName, it.lastName, it.ttr) },
                             team2 = m.team2.map { PlayerDto(it.id, it.firstName, it.lastName, it.ttr) }
@@ -342,11 +341,8 @@ class TournamentMatchController(
             .sortedBy { it.tableNumbers.firstOrNull() }
     }
 
-    private fun aggregateName(match: TournamentMatch): String? {
-        val matchTypeName = match.matchType?.name ?: return null
-        val groupName = match.playGroup?.name
-        return if (groupName.isNullOrBlank()) matchTypeName else "$matchTypeName $groupName"
-    }
+    private fun aggregateName(match: TournamentMatch): String =
+        listOfNotNull(match.matchType?.name, match.playGroup?.name).filter { it.isNotBlank() }.joinToString(" ")
 }
 
 private fun List<List<Int>>.toSetResults(): List<SetResult> =

@@ -36,18 +36,12 @@
   } ],
   "side1Id" : 100003,
   "side2Id" : 100002,
-  "winnerSideId" : null,
   "playGroup" : null,
   "matchType" : {
     "id" : 1,
     "name" : "Finale"
   },
   "result" : null,
-  "resultRaw" : null,
-  "sets1" : 0,
-  "sets2" : 0,
-  "balls1" : 0,
-  "balls2" : 0,
   "isPlayed" : false,
   "isPlaying" : false,
   "isKampflos" : false,
@@ -72,27 +66,7 @@
   "callNumber" : 0,
   "isBlocking" : false,
   "isPlayable" : true,
-  "nextKnockoutMatchNr" : null,
-  "player1" : {
-    "id" : 5,
-    "firstName" : "First5",
-    "lastName" : "Last5",
-    "ttr" : null,
-    "paid" : false,
-    "club" : null,
-    "types" : [ 1, 2 ]
-  },
-  "player2" : {
-    "id" : 3,
-    "firstName" : "First3",
-    "lastName" : "Last3",
-    "ttr" : null,
-    "paid" : false,
-    "club" : null,
-    "types" : [ 1, 2 ]
-  },
-  "requestedCallNumber" : null,
+  "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "Open",
-  "winner" : [ ]
+  "state" : "Open"
 }
