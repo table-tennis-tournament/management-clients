@@ -34,12 +34,27 @@ For development, start each client with `npm start` (admin-view on 4201, result-
 
 ## Architecture Documentation
 
-The documentation is published on GitHub Pages: **<https://table-tennis-tournament.github.io/management-clients/>** ([arc42 architecture](https://table-tennis-tournament.github.io/management-clients/arc42/architecture.html)), rebuilt on every push to `main` and every `v*` tag.
+The documentation is published on GitHub Pages: **<https://table-tennis-tournament.github.io/management-clients/>** ([arc42 architecture](https://table-tennis-tournament.github.io/management-clients/arc42/architecture.html)), rebuilt on every push to `main` and by every release.
 
 - **[arc42 Architecture](./docs/arc42/architecture.adoc)** - Architecture documentation with embedded C4 diagrams (context, container, component and dynamic)
 - **[Architecture decisions](./docs/adr/)** - ADRs
 - **[Glossary](./GLOSSARY.md)** - Canonical domain language of the system
 - **[Specifications](./spec/README.md)** - Functional specifications per area
+
+## Releasing
+
+Run the **Release** workflow from the Actions tab on `main` with the release version (e.g. `8.1.0`, or `8.1.0-beta`
+for a prerelease) and, optionally, the next development version (default: patch + 1 with `-SNAPSHOT`). It
+
+1. sets the version in the three clients, the backend and `deploy/` (`scripts/release/set-version.sh`) and tags the
+   commit `v<version>`,
+2. runs the backend tests and pushes `holzleube/ttt-clients:v<version>` and `holzleube/ttt-management:v<version>`,
+3. publishes the documentation of the tag,
+4. creates the GitHub release with generated notes, `docker-compose.yml` and the zipped `deploy/` folder,
+5. pushes the release commit and a "prepare for next development iteration" commit to `main`.
+
+`main` must accept pushes from `github-actions[bot]`. If a run fails before step 5, delete the tag
+(`git push --delete origin v<version>`) and run it again.
 
 ## Licensing
 
