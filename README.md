@@ -43,8 +43,10 @@ The documentation is published on GitHub Pages: **<https://table-tennis-tourname
 
 ## Releasing
 
-Run the **Release** workflow from the Actions tab on `main` with the release version (e.g. `8.1.0`, or `8.1.0-beta`
-for a prerelease) and, optionally, the next development version (default: patch + 1 with `-SNAPSHOT`). It
+Run the **Release** workflow from the Actions tab on `main`; both inputs may stay empty. By default it releases the
+current version without `-SNAPSHOT` (`8.1.0-SNAPSHOT` → `8.1.0`; a version without `-SNAPSHOT` is already released,
+so `8.0.2-beta` → `8.0.3`) and continues with patch + 1 and `-SNAPSHOT` (`8.1.1-SNAPSHOT`). Enter a release version
+(e.g. `9.0.0`, or `9.0.0-beta` for a prerelease) or a next version to override that. It
 
 1. sets the version in the three clients, the backend and `deploy/` (`scripts/release/set-version.sh`) and tags the
    commit `v<version>`,

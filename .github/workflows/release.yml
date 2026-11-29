@@ -1,6 +1,9 @@
 name: Release
 
-# Run from the Actions tab on main ("Run workflow"). It
+# Run from the Actions tab on main ("Run workflow"); both inputs may stay empty. The release version is then the
+# current version without -SNAPSHOT (8.1.0-SNAPSHOT releases 8.1.0); a version that is already released
+# (no -SNAPSHOT, e.g. 8.0.2-beta) releases the next patch (8.0.3). The next development version defaults to
+# <major>.<minor>.<patch+1>-SNAPSHOT of the release. The workflow
 #   1. sets the release version in the clients, the backend and deploy/ and tags the commit v<version>,
 #   2. builds and pushes the Docker images holzleube/ttt-clients:v<version> and holzleube/ttt-management:v<version>,
 #   3. publishes the documentation of the tag to GitHub Pages,
@@ -13,8 +16,8 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Release version, e.g. 8.1.0 or 8.1.0-beta (without the leading v)
-        required: true
+        description: Release version, e.g. 8.1.0 or 8.1.0-beta (empty = current version without -SNAPSHOT)
+        required: false
         type: string
       next-version:
         description: Next development version (default <major>.<minor>.<patch+1>-SNAPSHOT)
@@ -58,8 +61,21 @@ jobs:
           VERSION: ${{ inputs.version }}
           NEXT_VERSION: ${{ inputs.next-version }}
         run: |
-          version="${VERSION#v}"
           semver='^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$'
+          version="${VERSION#v}"
+          if [[ -z "$version" ]]; then
+            current="$(node -p "require('./admin-view/package.json').version")"
+            if [[ "$current" == *-SNAPSHOT ]]; then
+              version="${current%-SNAPSHOT}"
+            elif [[ "$current" =~ $semver ]]; then
+              # already released: release the next patch
+              version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))"
+            else
+              echo "::error::current version '$current' is not a semantic version"
+              exit 1
+            fi
+            echo "current version ${current}, releasing ${version}"
+          fi
           if [[ ! "$version" =~ $semver ]]; then
             echo "::error::'$version' is not a semantic version"
             exit 1
