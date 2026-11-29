@@ -1,0 +1,59 @@
+{
+  "id" : 1,
+  "team1" : [ {
+    "id" : 1,
+    "firstName" : "",
+    "lastName" : "",
+    "ttr" : null,
+    "paid" : false,
+    "club" : {
+      "id" : 1,
+      "name" : ""
+    },
+    "types" : [ 1 ]
+  } ],
+  "team2" : [ {
+    "id" : 2,
+    "firstName" : "",
+    "lastName" : "",
+    "ttr" : null,
+    "paid" : false,
+    "club" : null,
+    "types" : [ 1 ]
+  } ],
+  "side1Id" : 1,
+  "side2Id" : 2,
+  "playGroup" : null,
+  "matchType" : {
+    "id" : 2,
+    "name" : ""
+  },
+  "result" : null,
+  "isPlayed" : false,
+  "isPlaying" : false,
+  "isKampflos" : false,
+  "waitingList" : false,
+  "playerCalls" : [ ],
+  "firstCallTime" : null,
+  "tableId" : null,
+  "tableNumber" : null,
+  "secondTableId" : null,
+  "secondTableNumber" : null,
+  "typeId" : 1,
+  "type" : {
+    "id" : 1,
+    "name" : "",
+    "kind" : 1,
+    "active" : true
+  },
+  "groupId" : null,
+  "nr" : 1,
+  "roundNumber" : 1,
+  "startTime" : null,
+  "callNumber" : 0,
+  "isBlocking" : false,
+  "isPlayable" : true,
+  "requestedCallNumber" : 0,
+  "sets" : [ ],
+  "state" : "Open"
+}

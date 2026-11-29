@@ -42,18 +42,12 @@
   } ],
   "side1Id" : 100001,
   "side2Id" : 100002,
-  "winnerSideId" : null,
   "playGroup" : null,
   "matchType" : {
     "id" : 2,
     "name" : "Finale"
   },
   "result" : null,
-  "resultRaw" : null,
-  "sets1" : 0,
-  "sets2" : 0,
-  "balls1" : 0,
-  "balls2" : 0,
   "isPlayed" : false,
   "isPlaying" : false,
   "isKampflos" : false,
@@ -94,33 +88,7 @@
   "callNumber" : 2,
   "isBlocking" : true,
   "isPlayable" : false,
-  "nextKnockoutMatchNr" : null,
-  "player1" : {
-    "id" : 1,
-    "firstName" : "First1",
-    "lastName" : "Last1",
-    "ttr" : 1410,
-    "paid" : false,
-    "club" : {
-      "id" : 1,
-      "name" : "TTV Musterstadt"
-    },
-    "types" : [ 1, 2 ]
-  },
-  "player2" : {
-    "id" : 3,
-    "firstName" : "First3",
-    "lastName" : "Last3",
-    "ttr" : 1430,
-    "paid" : false,
-    "club" : {
-      "id" : 1,
-      "name" : "TTV Musterstadt"
-    },
-    "types" : [ 1, 2 ]
-  },
-  "requestedCallNumber" : null,
+  "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "OnTable",
-  "winner" : [ ]
+  "state" : "OnTable"
 }

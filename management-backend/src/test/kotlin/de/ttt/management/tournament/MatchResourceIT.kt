@@ -44,6 +44,17 @@ class MatchResourceIT {
 
     private val threeNil = listOf(listOf(11, 5), listOf(11, 7), listOf(11, 3))
 
+    @Test
+    fun `names mktt left empty are sent as empty strings`() {
+        db.insertDiscipline(1, null)
+        db.insertMatchType(2, null)
+        db.insertClub(1, null)
+        db.insertPlayer(1, null, null, clubId = 1)
+        db.insertPlayer(2, null, null)
+        db.insertMatch(1, 1, 2, disciplineId = 1, matchTypeId = 2)
+        api.get("/match/1").expectStatus().isOk.expectJson("match/without-names")
+    }
+
     @Nested
     inner class `reading matches in every state` {
 

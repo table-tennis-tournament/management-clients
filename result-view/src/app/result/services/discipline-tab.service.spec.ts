@@ -1,25 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { Match } from '../data/match';
 import { DisciplineTabService } from './discipline-tab.service';
+import { aMatch, aPlayer } from '../../testing/test-data';
 
 describe('the discipline tab service of the result view', () => {
   const service = new DisciplineTabService();
-  const player = (id: number) => ({ id, firstName: `F${id}`, lastName: `L${id}` });
-  const groupMatch = (id: number, groupId: number, p1: number, p2: number, state: Match['state'] = 'Open'): Match => ({
-    id,
-    playGroup: { id: groupId, name: String.fromCharCode(64 + groupId) },
-    matchType: { id: 9, name: 'Gruppenspiel' },
-    team1: [player(p1)],
-    team2: [player(p2)],
-    state,
-  });
-  const koMatch = (id: number, stage: string, state: Match['state']): Match => ({
-    id,
-    matchType: { id: 1, name: stage },
-    team1: [player(id)],
-    team2: [player(id + 50)],
-    state,
-  });
+  const player = (id: number) => aPlayer({ id, firstName: `F${id}`, lastName: `L${id}` });
+  const groupMatch = (id: number, groupId: number, p1: number, p2: number, state: Match['state'] = 'Open'): Match =>
+    aMatch({
+      id,
+      playGroup: { id: groupId, name: String.fromCharCode(64 + groupId) },
+      matchType: { id: 9, name: 'Gruppenspiel' },
+      team1: [player(p1)],
+      team2: [player(p2)],
+      state,
+    });
+  const koMatch = (id: number, stage: string, state: Match['state']): Match =>
+    aMatch({ id, matchType: { id: 1, name: stage }, team1: [player(id)], team2: [player(id + 50)], state });
 
   it('makes an empty tab without matches', () => {
     expect(service.getTabForMatches([])).toEqual({ groups: [], stages: [] });
@@ -97,7 +94,7 @@ describe('the discipline tab service of the result view', () => {
         [{ groupId: 1, rows: [row(100001, 1), row(100003, 2), row(100002, 3)] }]
       );
 
-      expect(withStandings.standings.map((line) => [line.position, line.players.map((p) => p.id)])).toEqual([
+      expect(withStandings.standings?.map((line) => [line.position, line.players.map((p) => p.id)])).toEqual([
         [1, [1, 2]],
         [2, [5, 6]],
         [3, [3, 4]],
@@ -114,7 +111,7 @@ describe('the discipline tab service of the result view', () => {
 
       const result = service.withStandings(groups, [{ groupId: 1, rows: [row(1, 1), row(9, 2)] }]);
 
-      expect(result.map((g) => [g.name, g.standings.map((line) => line.sideId)])).toEqual([
+      expect(result.map((g) => [g.name, g.standings?.map((line) => line.sideId)])).toEqual([
         ['Gruppe A', [1]],
         ['Gruppe B', []],
       ]);

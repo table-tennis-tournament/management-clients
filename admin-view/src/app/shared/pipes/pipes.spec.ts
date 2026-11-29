@@ -2,12 +2,13 @@ import { DisciplineTypePipe } from './discipline-type.pipe';
 import { ResultPipe } from './result.pipe';
 import { TtMatchDisciplinePipe } from './tt-match-discipline.pipe';
 import { TtPlayerNameReducerPipe } from './tt-player-name-reducer.pipe';
+import { aPlayer, aSidePlayer } from '../../testing/test-data';
 
 describe('the shared pipes', () => {
   describe('ttPlayerNameReducer', () => {
     const pipe = new TtPlayerNameReducerPipe();
-    const anna = { id: 1, firstName: 'Anna', lastName: 'Berg', club: { id: 1, name: 'TTC Mühringen' } };
-    const bernd = { id: 2, firstName: 'Bernd', lastName: 'Kurz' };
+    const anna = aSidePlayer({ id: 1, firstName: 'Anna', lastName: 'Berg', club: { id: 1, name: 'TTC Mühringen' } });
+    const bernd = aSidePlayer({ id: 2, firstName: 'Bernd', lastName: 'Kurz' });
 
     it('shows a single player with their club', () => {
       expect(pipe.transform([anna])).toBe('Anna Berg (TTC Mühringen)');
@@ -27,9 +28,9 @@ describe('the shared pipes', () => {
       expect(pipe.transform([anna, bernd, anna])).toBe('');
     });
 
-    it('copes with a player whose names are missing', () => {
-      expect(pipe.transform([{ id: 3 }])).toBe('');
-      expect(pipe.transform([{ id: 3 }, { id: 4 }])).toBe('. /. ');
+    it('copes with a player whose names mktt left empty', () => {
+      expect(pipe.transform([aPlayer({ id: 3 })])).toBe('');
+      expect(pipe.transform([aPlayer({ id: 3 }), aPlayer({ id: 4 })])).toBe('. /. ');
     });
   });
 

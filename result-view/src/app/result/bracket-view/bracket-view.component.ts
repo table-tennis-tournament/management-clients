@@ -35,7 +35,7 @@ export class BracketViewComponent implements OnChanges {
   @Input() stages: DisciplineStage[] = [];
 
   /** Keeps the rendered matches across reloads. */
-  trackByMatch(_index: number, entry: BracketEntry): number {
+  trackByMatch(_index: number, entry: BracketEntry): number | undefined {
     return entry.match.id;
   }
 
@@ -44,10 +44,10 @@ export class BracketViewComponent implements OnChanges {
       return '';
     }
     if (players.length === 1) {
-      return `${players[0].firstName ?? ''} ${players[0].lastName ?? ''}`.trim();
+      return `${players[0].firstName} ${players[0].lastName}`.trim();
     }
     return players
-      .map((player) => player.lastName ?? '')
+      .map((player) => player.lastName)
       .filter((name) => name !== '')
       .join(' / ');
   }

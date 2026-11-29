@@ -35,7 +35,7 @@ class JdbcTournamentMatchRepository(
             side2Id = p2Id,
             winnerSideId = wId,
             playGroup = pgId?.takeIf { groupName != null }?.let { TournamentPlayGroup(id = it, name = groupName) },
-            matchType = mtId?.let { TournamentMatchType(id = it, name = rs.getString("match_type_name")) },
+            matchType = mtId?.let { TournamentMatchType(id = it, name = rs.getString("match_type_name").orEmpty()) },
             result = rs.getString("matc_result"),
             resultRaw = rs.getString("matc_resultraw"),
             sets1 = rs.getInt("matc_sets1"),
@@ -95,10 +95,10 @@ class JdbcTournamentMatchRepository(
                 .query { rs, _ ->
                     rs.getLong("play_id") to TournamentPlayer(
                         id = rs.getLong("play_id"),
-                        firstName = rs.getString("play_firstname"),
-                        lastName = rs.getString("play_lastname"),
+                        firstName = rs.getString("play_firstname").orEmpty(),
+                        lastName = rs.getString("play_lastname").orEmpty(),
                         ttr = rs.getObject("play_ttr")?.let { (it as Number).toInt() },
-                        club = rs.getObject("club_id")?.let { TournamentClub((it as Number).toLong(), rs.getString("club_name")) }
+                        club = rs.getObject("club_id")?.let { TournamentClub((it as Number).toLong(), rs.getString("club_name").orEmpty()) }
                     )
                 }
                 .list().toMap()
@@ -116,7 +116,7 @@ class JdbcTournamentMatchRepository(
         doubles: Map<Long, List<Long>>,
         players: Map<Long, TournamentPlayer>
     ): List<TournamentPlayer> = side.flatMap { p ->
-        val raw = p.id ?: return@flatMap emptyList()
+        val raw = p.id
         if (raw >= 100000) {
             (doubles[raw - 100000] ?: emptyList()).map { pid -> players[pid] ?: TournamentPlayer(id = pid) }
         } else {
@@ -146,7 +146,7 @@ class JdbcTournamentMatchRepository(
         if (matches.isEmpty()) return matches
         val typesByPlayer = DisciplineParticipation.typeIdsByPlayer(participationFacts.load())
         matches.flatMap { it.team1 + it.team2 }.forEach { player ->
-            player.types = player.id?.let { typesByPlayer[it] }.orEmpty()
+            player.types = typesByPlayer[player.id].orEmpty()
         }
         return matches
     }

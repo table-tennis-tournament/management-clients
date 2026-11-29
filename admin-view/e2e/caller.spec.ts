@@ -48,7 +48,7 @@ test.describe('Ausrufer View', () => {
     await expect(card).toContainText('Keine weiteren Aufrufe', { timeout: 15000 });
     const match = await getMatch(request, 3);
     expect(match.callNumber).toBe(2);
-    expect(match.requestedCallNumber).toBeNull();
+    expect(match.requestedCallNumber).toBe(0);
 
     await page.goto('/admin-view/assignView');
     await expect(tableCard(page, 1)).toContainText('2. Aufruf · seit 0 min', { timeout: 15000 });

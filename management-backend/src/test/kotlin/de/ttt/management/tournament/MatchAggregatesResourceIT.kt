@@ -1,6 +1,7 @@
 package de.ttt.management.tournament
 
 import de.ttt.management.Api
+import de.ttt.management.DatabaseHelper
 import de.ttt.management.ResourceTestConfiguration
 import de.ttt.management.Scenarios
 import de.ttt.management.TestState
@@ -35,6 +36,9 @@ class MatchAggregatesResourceIT {
     @Autowired
     private lateinit var matchService: MatchService
 
+    @Autowired
+    private lateinit var db: DatabaseHelper
+
     @BeforeEach
     fun resetState() = testState.reset()
 
@@ -49,6 +53,13 @@ class MatchAggregatesResourceIT {
             // match 1 is the only open one; the caller view lists matches on a table without a call
             matchService.assignMatch(1, 4)
             api.get("/matchaggregates/caller").expectStatus().isOk.expectJson("matchaggregates/caller")
+        }
+
+        @Test
+        fun `names the table by its number, not its id`() {
+            db.insertTable(9, "12")
+            matchService.assignMatch(1, 9)
+            api.get("/matchaggregates/caller").expectStatus().isOk.expectJson("matchaggregates/caller-table-number")
         }
 
         @Test

@@ -1,0 +1,13 @@
+{
+  "id" : 4,
+  "firstName" : "",
+  "lastName" : "",
+  "sex" : null,
+  "ttr" : null,
+  "club" : {
+    "id" : 2,
+    "name" : ""
+  },
+  "paid" : false,
+  "active" : true
+}

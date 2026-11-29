@@ -1,10 +1,11 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
-import { Player } from '../data/player.model';
+import { Player, SidePlayer } from '../data/player.model';
 
 @Pipe({ name: 'ttPlayerNameReducer' })
 export class TtPlayerNameReducerPipe implements PipeTransform {
-  transform(players: Player[]): any {
+  /** Names the players of a side, a match side's with their club. */
+  transform(players: (Player | SidePlayer)[] | null | undefined): string {
     if (!players || players.length === 0) {
       return '';
     }
@@ -17,14 +18,13 @@ export class TtPlayerNameReducerPipe implements PipeTransform {
     return '';
   }
 
-  getSinglePlayerString(player: Player) {
-    const name = `${player?.firstName ?? ''} ${player?.lastName ?? ''}`.trim();
-    const club = player?.club?.name;
+  getSinglePlayerString(player: Player | SidePlayer) {
+    const name = `${player.firstName} ${player.lastName}`.trim();
+    const club = 'club' in player ? player.club?.name : undefined;
     return club ? `${name} (${club})` : name;
   }
 
   getSinglePlayerStringShort(player: Player) {
-    const firstName = player?.firstName ?? '';
-    return `${firstName.substring(0, 2)}. ${player?.lastName ?? ''}`;
+    return `${player.firstName.substring(0, 2)}. ${player.lastName}`;
   }
 }

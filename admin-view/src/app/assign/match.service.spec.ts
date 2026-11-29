@@ -1,5 +1,6 @@
 import { describeRequests } from '../testing/http-testing';
 import { MatchService } from './match.service';
+import { aMatch } from '../testing/test-data';
 
 const matches = [{ id: 1 }];
 
@@ -15,7 +16,7 @@ describeRequests(MatchService, [
   {
     call: (s) =>
       s.resultForMatch({
-        match: { id: 7 },
+        match: aMatch({ id: 7, team1: [], team2: [] }),
         result: [
           { pointsPlayer1: 11, pointsPlayer2: 5 },
           { pointsPlayer1: 9, pointsPlayer2: 11 },
@@ -31,7 +32,7 @@ describeRequests(MatchService, [
   {
     call: (s) =>
       s.resultForMatch({
-        match: { id: 7 },
+        match: aMatch({ id: 7, team1: [], team2: [] }),
         result: [
           { pointsPlayer1: 0, pointsPlayer2: 11 },
           { pointsPlayer1: 0, pointsPlayer2: 11 },

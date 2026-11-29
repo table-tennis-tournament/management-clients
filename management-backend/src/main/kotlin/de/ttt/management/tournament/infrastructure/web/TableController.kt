@@ -75,11 +75,11 @@ class TableController(
         return tables.map { table ->
             TableManagerTableInfo(
                 table_id = table.id,
-                table_number = table.name?.toLongOrNull(),
+                table_number = table.name.toLongOrNull(),
                 table_manager_id = tableManager,
                 matches = matches
                     .filter { it.tableId == table.id || it.secondTableId == table.id }
-                    .map { toTableManagerMatch(it, disciplines[it.typeId]?.name) }
+                    .map { toTableManagerMatch(it, disciplines[it.typeId]?.name.orEmpty()) }
             )
         }
     }
@@ -89,14 +89,14 @@ class TableController(
         return tables.map { table ->
             TableInfo(
                 id = table.id,
-                number = table.name?.toIntOrNull(),
+                number = table.name.toIntOrNull(),
                 isLocked = table.isLocked,
                 matches = matches.filter { it.tableId == table.id || it.secondTableId == table.id }
             )
         }
     }
 
-    private fun toTableManagerMatch(match: TournamentMatch, classification: String?): TableManagerMatch {
+    private fun toTableManagerMatch(match: TournamentMatch, classification: String): TableManagerMatch {
         return TableManagerMatch(
             match_id = match.id,
             result = TableManagerResult(
@@ -121,7 +121,7 @@ class TableController(
             player_id = player.id,
             first_name = player.firstName,
             last_name = player.lastName,
-            club = player.club?.name,
+            club = player.club?.name.orEmpty(),
             call_count = call?.callNumber ?: 0,
             call_requested = call?.requested ?: false
         )

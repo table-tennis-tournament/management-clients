@@ -1,13 +1,15 @@
+import { aMatch } from '../../testing/test-data';
 import { Match } from '../../shared/data/match.model';
 
 export const OneMatch: Match[] = [
-  {
+  aMatch({
     id: 1,
     isPlayed: true,
-    result: [
-      [11, 5],
-      [11, 5],
-      [11, 5],
+    result: '3 : 0',
+    sets: [
+      { pointsPlayer1: 11, pointsPlayer2: 5 },
+      { pointsPlayer1: 11, pointsPlayer2: 5 },
+      { pointsPlayer1: 11, pointsPlayer2: 5 },
     ],
     state: 'Open',
     team1: [
@@ -16,12 +18,11 @@ export const OneMatch: Match[] = [
         firstName: 'Karlheinz',
         lastName: 'Barry',
         ttr: 1086,
-        sex: 'M',
         club: {
           id: 5,
           name: 'TTV Albersweiler',
         },
-        hasMatches: false,
+        paid: false,
         types: [],
       },
     ],
@@ -31,12 +32,11 @@ export const OneMatch: Match[] = [
         firstName: 'Thomas',
         lastName: 'Bauer',
         ttr: 1269,
-        sex: 'M',
         club: {
           id: 7,
           name: 'TG Aue 1895',
         },
-        hasMatches: true,
+        paid: false,
         types: [2],
       },
     ],
@@ -56,6 +56,6 @@ export const OneMatch: Match[] = [
     },
     isPlayable: true,
     waitingList: false,
-    tableId: undefined,
-  },
+    tableId: null,
+  }),
 ];

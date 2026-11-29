@@ -67,6 +67,13 @@ class PlayersResourceIT {
     }
 
     @Test
+    fun `names mktt left empty are sent as empty strings`() {
+        db.insertClub(2, null)
+        db.insertPlayer(4, null, null, clubId = 2)
+        api.get("/players/4").expectStatus().isOk.expectJson("players/player-without-names")
+    }
+
+    @Test
     fun `an unknown player is not found`() {
         api.get("/players/9999").expectStatus().isNotFound.expectBody().isEmpty()
     }

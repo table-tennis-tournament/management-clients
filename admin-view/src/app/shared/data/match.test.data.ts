@@ -1,7 +1,8 @@
+import { aMatch } from '../../testing/test-data';
 import { Match } from './match.model';
 import { Discipline } from '../../discipline/discipline.model';
 
-export const oneMatch: Match = {
+export const oneMatch: Match = aMatch({
   id: 1,
   isPlayed: true,
   result: '3 : 0',
@@ -17,12 +18,11 @@ export const oneMatch: Match = {
       firstName: 'Karlheinz',
       lastName: 'Barry',
       ttr: 1086,
-      sex: 'M',
       club: {
         id: 5,
         name: 'TTV Albersweiler',
       },
-      hasMatches: false,
+      paid: false,
       types: [],
     },
   ],
@@ -32,12 +32,11 @@ export const oneMatch: Match = {
       firstName: 'Thomas',
       lastName: 'Bauer',
       ttr: 1269,
-      sex: 'M',
       club: {
         id: 7,
         name: 'TG Aue 1895',
       },
-      hasMatches: true,
+      paid: false,
       types: [2],
     },
   ],
@@ -57,11 +56,11 @@ export const oneMatch: Match = {
   },
   isPlayable: true,
   waitingList: false,
-  tableId: undefined,
-};
+  tableId: null,
+});
 
 export const ThreeMatches: Match[] = [
-  {
+  aMatch({
     id: 1,
     isPlayed: true,
     result: '3 : 0',
@@ -77,12 +76,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Karlheinz',
         lastName: 'Barry',
         ttr: 1086,
-        sex: 'M',
         club: {
           id: 5,
           name: 'TTV Albersweiler',
         },
-        hasMatches: false,
+        paid: false,
         types: [],
       },
     ],
@@ -92,12 +90,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Thomas',
         lastName: 'Bauer',
         ttr: 1269,
-        sex: 'M',
         club: {
           id: 7,
           name: 'TG Aue 1895',
         },
-        hasMatches: true,
+        paid: false,
         types: [2],
       },
     ],
@@ -117,9 +114,9 @@ export const ThreeMatches: Match[] = [
     },
     isPlayable: true,
     waitingList: false,
-    tableId: undefined,
-  },
-  {
+    tableId: null,
+  }),
+  aMatch({
     id: 2,
     isPlayed: true,
     result: '3 : 0',
@@ -135,12 +132,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Karlheinz',
         lastName: 'Barry',
         ttr: 1086,
-        sex: 'M',
         club: {
           id: 5,
           name: 'TTV Albersweiler',
         },
-        hasMatches: false,
+        paid: false,
         types: [],
       },
     ],
@@ -150,12 +146,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Richard',
         lastName: 'Dingeldein',
         ttr: 1500,
-        sex: 'M',
         club: {
           id: 15,
           name: 'VfR Fehlheim 1929',
         },
-        hasMatches: true,
+        paid: false,
         types: [1],
       },
     ],
@@ -175,9 +170,9 @@ export const ThreeMatches: Match[] = [
     },
     isPlayable: true,
     waitingList: false,
-    tableId: undefined,
-  },
-  {
+    tableId: null,
+  }),
+  aMatch({
     id: 3,
     isPlayed: true,
     state: 'Open',
@@ -193,12 +188,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Thomas',
         lastName: 'Bauer',
         ttr: 1269,
-        sex: 'M',
         club: {
           id: 7,
           name: 'TG Aue 1895',
         },
-        hasMatches: true,
+        paid: false,
         types: [2],
       },
     ],
@@ -208,12 +202,11 @@ export const ThreeMatches: Match[] = [
         firstName: 'Richard',
         lastName: 'Dingeldein',
         ttr: 1500,
-        sex: 'M',
         club: {
           id: 15,
           name: 'VfR Fehlheim 1929',
         },
-        hasMatches: true,
+        paid: false,
         types: [1],
       },
     ],
@@ -233,8 +226,8 @@ export const ThreeMatches: Match[] = [
     },
     isPlayable: true,
     waitingList: false,
-    tableId: undefined,
-  },
+    tableId: null,
+  }),
 ];
 
 export const TenDisciplines: Discipline[] = [

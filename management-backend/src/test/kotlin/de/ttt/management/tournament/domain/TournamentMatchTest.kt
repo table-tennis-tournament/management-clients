@@ -303,7 +303,7 @@ class TournamentMatchTest {
             firstCallTime = callTime
         }
         assertEquals(1, match.callNumber)
-        assertEquals(null, match.requestedCallNumber)
+        assertEquals(0, match.requestedCallNumber)
     }
 
     @Test
@@ -329,7 +329,7 @@ class TournamentMatchTest {
 
         match.announceRequestedCall()
         assertEquals(listOf(PlayerCall(1L, 1), PlayerCall(2L, 2)), match.playerCalls)
-        assertEquals(null, match.requestedCallNumber)
+        assertEquals(0, match.requestedCallNumber)
         assertEquals(2, match.callNumber)
         assertEquals(callTime, match.firstCallTime)
     }
@@ -385,7 +385,7 @@ class TournamentMatchTest {
 
         assertFailsWith<IllegalArgumentException> { match.requestCall(emptyList()) }
         assertFailsWith<IllegalArgumentException> { match.requestCall(listOf(9L)) }
-        assertEquals(null, match.requestedCallNumber)
+        assertEquals(0, match.requestedCallNumber)
     }
 
     @Test

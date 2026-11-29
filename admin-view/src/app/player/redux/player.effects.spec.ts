@@ -16,10 +16,16 @@ import {
   SetPlayerPaidError,
   SetPlayerPaidSuccess,
 } from './player.actions';
+import { aDiscipline, aRegisteredPlayer } from '../../testing/test-data';
 
 describe('the player effects', () => {
   const error = { msg: 'Error' };
-  const registration: PlayerType = { id: 3, type: { id: 1, name: 'Herren' }, paid: true };
+  const registration: PlayerType = {
+    id: 3,
+    player: aRegisteredPlayer(),
+    type: aDiscipline({ id: 1, name: 'Herren' }),
+    paid: true,
+  };
   let actions: ReplaySubject<any>;
   let effects: PlayerEffects;
   let playerService: PlayerService;

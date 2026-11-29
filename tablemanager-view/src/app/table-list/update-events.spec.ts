@@ -1,8 +1,9 @@
 import { targetsFor, UpdateEvent } from '../shared/update-events/update-events';
 import { Table } from './tt-table/table.model';
 import { tablemanagerUpdates } from './update-events';
+import { aTable } from '../testing/test-data';
 
-const tables = (...ids: number[]): Table[] => ids.map((id) => ({ table_id: id, matches: [] }));
+const tables = (...ids: number[]): Table[] => ids.map((id) => aTable({ table_id: id }));
 
 /** The reload targets of [event] while [displayed] tables are shown. */
 const reloadsFor = (event: UpdateEvent, displayed: Table[]) =>
@@ -42,11 +43,6 @@ describe('the tablemanager update events', () => {
 
   it('reloads while the tables are not loaded yet', () => {
     expect(reloadsFor({ type: 'MATCH_COMPLETED', scope: { tableIds: [9] } }, [])).toEqual(['tables']);
-  });
-
-  it('reloads when the displayed tables carry no usable id', () => {
-    const event = { type: 'MATCH_STARTED', scope: { tableIds: [3] } };
-    expect(reloadsFor(event, [{ matches: [] }, { table_id: null as any, matches: [] }])).toEqual(['tables']);
   });
 
   it('reloads for a match deleted from a displayed table, not from another one', () => {

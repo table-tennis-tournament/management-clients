@@ -1,31 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { Match } from '../../shared/data/match.model';
 import { DisciplineViewComponent } from './discipline-view.component';
+import { aDiscipline, aMatch, aSidePlayer } from '../../testing/test-data';
 
 describe('the discipline view', () => {
   let view: DisciplineViewComponent;
   let selected: number[];
 
-  const herren = { id: 1, name: 'Herren', active: true };
-  const damen = { id: 2, name: 'Damen', active: true };
-  const match = (id: number, typeId: number, groupId: number, state: Match['state'] = 'Open'): Match => ({
-    id,
-    type: typeId === 1 ? herren : damen,
-    playGroup: { id: groupId, name: `${groupId}` },
-    matchType: { id: 9, name: 'Gruppenspiel' },
-    team1: [{ id: id * 10 }],
-    team2: [{ id: id * 10 + 1 }],
-    state,
-  });
-  const ko = (id: number, state: Match['state']): Match => ({
-    id,
-    type: herren,
-    matchType: { id: 1, name: 'Finale' },
-    team1: [{ id: 1 }],
-    team2: [{ id: 2 }],
-    state,
-  });
-  const groupNames = () => view.selectedTab.groups.map((group) => group.name);
+  const herren = aDiscipline({ id: 1, name: 'Herren' });
+  const damen = aDiscipline({ id: 2, name: 'Damen' });
+  const match = (id: number, typeId: number, groupId: number, state: Match['state'] = 'Open'): Match =>
+    aMatch({
+      id,
+      type: typeId === 1 ? herren : damen,
+      playGroup: { id: groupId, name: `${groupId}` },
+      matchType: { id: 9, name: 'Gruppenspiel' },
+      team1: [aSidePlayer({ id: id * 10 })],
+      team2: [aSidePlayer({ id: id * 10 + 1 })],
+      state,
+    });
+  const ko = (id: number, state: Match['state']): Match =>
+    aMatch({
+      id,
+      type: herren,
+      matchType: { id: 1, name: 'Finale' },
+      team1: [aSidePlayer({ id: 1 })],
+      team2: [aSidePlayer({ id: 2 })],
+      state,
+    });
+  const groupNames = () => view.selectedTab?.groups.map((group) => group.name);
 
   beforeEach(() => {
     view = TestBed.runInInjectionContext(() => new DisciplineViewComponent());
@@ -35,7 +38,7 @@ describe('the discipline view', () => {
 
   it('shows the active disciplines only, and selects the first when none is selected', () => {
     view.selectedDiscipline = 0;
-    view.disciplines = [{ id: 3, name: 'Senioren', active: false }, herren, damen];
+    view.disciplines = [aDiscipline({ id: 3, name: 'Senioren', active: false }), herren, damen];
 
     expect(view.disciplines).toEqual([herren, damen]);
     expect(view.tabs.map((tab) => tab.id)).toEqual([1, 2]);
@@ -66,13 +69,13 @@ describe('the discipline view', () => {
     view.showAllMatches = true;
     view.matches = [match(1, 1, 1), match(2, 1, 2)];
     view.selectedDiscipline = 1;
-    const [first, second] = view.selectedTab.groups;
+    const [first, second] = view.selectedTab?.groups ?? [];
 
     view.matches = [match(1, 1, 1), match(2, 1, 2, 'OnTable')];
 
-    expect(view.selectedTab.groups[0]).toBe(first);
-    expect(view.selectedTab.groups[1]).not.toBe(second);
-    expect(view.selectedTab.groups[1].matches[0].state).toBe('OnTable');
+    expect(view.selectedTab?.groups[0]).toBe(first);
+    expect(view.selectedTab?.groups[1]).not.toBe(second);
+    expect(view.selectedTab?.groups[1]?.matches[0].state).toBe('OnTable');
   });
 
   it('stops following new matches while refreshing is stopped', () => {
@@ -90,9 +93,9 @@ describe('the discipline view', () => {
     view.matches = [ko(1, 'Completed')];
     view.selectedDiscipline = 1;
 
-    view.onDeleteStage(view.selectedTab.stages[0]);
+    view.onDeleteStage(view.selectedTab!.stages[0]);
 
-    expect(view.selectedTab.stages).toEqual([]);
+    expect(view.selectedTab?.stages).toEqual([]);
   });
 
   it('copes with a selected discipline before the matches arrive', () => {

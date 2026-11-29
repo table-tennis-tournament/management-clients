@@ -1,4 +1,5 @@
 export interface Club {
-  id?: number;
-  name?: string;
+  id: number;
+  /** Empty when mktt stores none. */
+  name: string;
 }

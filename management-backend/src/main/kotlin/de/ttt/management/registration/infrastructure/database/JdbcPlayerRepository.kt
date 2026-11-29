@@ -16,16 +16,11 @@ class JdbcPlayerRepository(private val jdbcClient: JdbcClient) : PlayerRepositor
 
     private val rowMapper = RowMapper { rs, _ ->
         val clubId = rs.getObject("play_club_id")?.let { (it as Number).toLong() }
-        val club = clubId?.let { Club(id = it, name = rs.getString("club_name")) }
+        val club = clubId?.let { Club(id = it, name = rs.getString("club_name").orEmpty()) }
         Player(
             id = rs.getLong("play_id"),
-            firstName = rs.getString("play_firstname"),
-            lastName = rs.getString("play_lastname"),
-            email = rs.getString("play_email"),
-            telNr = rs.getString("play_telnr"),
-            location = rs.getString("play_location"),
-            street = rs.getString("play_street"),
-            plz = rs.getString("play_plz"),
+            firstName = rs.getString("play_firstname").orEmpty(),
+            lastName = rs.getString("play_lastname").orEmpty(),
             sex = rs.getString("play_sex"),
             ttr = rs.getObject("play_ttr")?.let { (it as Number).toInt() },
             club = club,
@@ -78,17 +73,17 @@ class JdbcPlayerRepository(private val jdbcClient: JdbcClient) : PlayerRepositor
                 id = rs.getLong("typl_id"),
                 player = Player(
                     id = rs.getLong("play_id"),
-                    firstName = rs.getString("play_firstname"),
-                    lastName = rs.getString("play_lastname"),
+                    firstName = rs.getString("play_firstname").orEmpty(),
+                    lastName = rs.getString("play_lastname").orEmpty(),
                     ttr = rs.getObject("play_ttr")?.let { (it as Number).toInt() },
                     sex = rs.getString("play_sex"),
                     club = rs.getObject("play_club_id")?.let {
-                        Club(id = (it as Number).toLong(), name = rs.getString("club_name"))
+                        Club(id = (it as Number).toLong(), name = rs.getString("club_name").orEmpty())
                     }
                 ),
                 type = Discipline(
                     id = rs.getLong("type_id"),
-                    name = rs.getString("type_name"),
+                    name = rs.getString("type_name").orEmpty(),
                     kind = rs.getInt("type_kind"),
                     active = rs.getInt("type_active") > 0
                 ),
@@ -108,16 +103,11 @@ class JdbcPlayerRepository(private val jdbcClient: JdbcClient) : PlayerRepositor
         if (player.id == null) {
             val keyHolder = GeneratedKeyHolder()
             jdbcClient.sql("""
-                INSERT INTO player (play_firstname, play_lastname, play_email, play_telnr, play_location, play_street, play_plz, play_sex, play_ttr, play_club_id, play_paid)
-                VALUES (:firstName, :lastName, :email, :telNr, :location, :street, :plz, :sex, :ttr, :clubId, :paid)
+                INSERT INTO player (play_firstname, play_lastname, play_sex, play_ttr, play_club_id, play_paid)
+                VALUES (:firstName, :lastName, :sex, :ttr, :clubId, :paid)
             """.trimIndent())
                 .param("firstName", player.firstName)
                 .param("lastName", player.lastName)
-                .param("email", player.email)
-                .param("telNr", player.telNr)
-                .param("location", player.location)
-                .param("street", player.street)
-                .param("plz", player.plz)
                 .param("sex", player.sex)
                 .param("ttr", player.ttr)
                 .param("clubId", player.club?.id)
@@ -127,18 +117,12 @@ class JdbcPlayerRepository(private val jdbcClient: JdbcClient) : PlayerRepositor
         } else {
             jdbcClient.sql("""
                 UPDATE player 
-                SET play_firstname = :firstName, play_lastname = :lastName, play_email = :email, 
-                    play_telnr = :telNr, play_location = :location, play_street = :street, 
-                    play_plz = :plz, play_sex = :sex, play_ttr = :ttr, play_club_id = :clubId, play_paid = :paid
+                SET play_firstname = :firstName, play_lastname = :lastName, play_sex = :sex, play_ttr = :ttr,
+                    play_club_id = :clubId, play_paid = :paid
                 WHERE play_id = :id
             """.trimIndent())
                 .param("firstName", player.firstName)
                 .param("lastName", player.lastName)
-                .param("email", player.email)
-                .param("telNr", player.telNr)
-                .param("location", player.location)
-                .param("street", player.street)
-                .param("plz", player.plz)
                 .param("sex", player.sex)
                 .param("ttr", player.ttr)
                 .param("clubId", player.club?.id)

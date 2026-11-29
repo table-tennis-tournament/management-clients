@@ -11,6 +11,7 @@ import { MatchService } from '../services/match.service';
 import { TypeService } from '../services/type.service';
 import * as ResultActions from './result.actions';
 import { ResultEffects } from './result.effects';
+import { aType } from '../../testing/test-data';
 
 describe('the result effects', () => {
   const effectsWith = (
@@ -41,7 +42,7 @@ describe('the result effects', () => {
   });
 
   it('loads the matches of the displayed discipline after the types were loaded', async () => {
-    const effects = effectsWith(ResultActions.loadTypesSuccess({ types: [{ id: 5 }] }), 5);
+    const effects = effectsWith(ResultActions.loadTypesSuccess({ types: [aType({ id: 5 })] }), 5);
     expect(await lastValueFrom(effects.loadSelectedMatches$.pipe(toArray()))).toStrictEqual([
       ResultActions.loadMatches({ typeId: 5 }),
     ]);
@@ -53,9 +54,13 @@ describe('the result effects', () => {
   });
 
   it('loads the open disciplines', async () => {
-    const effects = effectsWith(ResultActions.loadTypes(), null, { type: { getOpenTypes: () => of([{ id: 5 }]) } });
+    const effects = effectsWith(ResultActions.loadTypes(), null, {
+      type: { getOpenTypes: () => of([aType({ id: 5 })]) },
+    });
 
-    expect(await emitted(effects.loadTypes$)).toStrictEqual([ResultActions.loadTypesSuccess({ types: [{ id: 5 }] })]);
+    expect(await emitted(effects.loadTypes$)).toStrictEqual([
+      ResultActions.loadTypesSuccess({ types: [aType({ id: 5 })] }),
+    ]);
   });
 
   it('reports an error when the disciplines do not load', async () => {
@@ -99,11 +104,11 @@ describe('the result effects', () => {
       match: { getMatchesByType, getStandings },
     });
 
-    const [success] = (await emitted(effects.loadMatches$)) as any[];
+    const [success] = (await emitted(effects.loadMatches$)) as ReturnType<typeof ResultActions.loadMatchesSuccess>[];
 
     expect(getMatchesByType.mock.calls).toStrictEqual([[5]]);
     expect(getStandings.mock.calls).toStrictEqual([[5]]);
-    expect(success.groups[0].standings.map((line) => [line.position, line.players])).toEqual([
+    expect(success.groups[0].standings?.map((line) => [line.position, line.players])).toEqual([
       [1, [{ id: 2 }]],
       [2, [{ id: 1 }]],
     ]);
@@ -125,7 +130,7 @@ describe('the result effects', () => {
       match: { getMatchesByType: () => of([group]), getStandings: () => throwError(() => 'down') },
     });
 
-    const [success] = (await emitted(effects.loadMatches$)) as any[];
+    const [success] = (await emitted(effects.loadMatches$)) as ReturnType<typeof ResultActions.loadMatchesSuccess>[];
 
     expect(success.groups.map((g) => [g.name, g.standings])).toEqual([['Gruppe C', []]]);
   });

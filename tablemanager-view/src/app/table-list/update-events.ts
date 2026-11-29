@@ -31,10 +31,7 @@ export function tablemanagerUpdates(displayedTables: () => Table[]): UpdateClien
     ignored: ['TABLE_LOCKED', 'TABLE_UNLOCKED'],
     resync: ['tables'],
     isRelevant: (_target, scope) => {
-      const displayedIds = displayedTables()
-        .filter((table) => table.table_id != null)
-        .map((table) => table.table_id)
-        .filter((id) => !Number.isNaN(id));
+      const displayedIds = displayedTables().map((table) => table.table_id);
       return displayedIds.length === 0 || touchesAny(scope.tableIds, displayedIds);
     },
   };

@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Player } from '../data/player.model';
+import { SidePlayer } from '../data/player.model';
 import { Store } from '@ngrx/store';
 import { getTypeColorsMapState } from '../../app-state.reducer';
 import { TypeColorMap } from '../../settings/settings.model';
@@ -15,15 +15,15 @@ import { TypeColorDirective } from '../directives/type-color.directive';
 export class TeamItemComponent implements OnInit {
   private store = inject<Store<any>>(Store);
 
-  @Input() team: Player[];
+  @Input() team: SidePlayer[] = [];
 
-  @Input() showDisciplines: boolean;
+  @Input() showDisciplines: boolean = false;
 
   @Input() showClubs = false;
 
-  @Input() result: string | number;
+  @Input() result?: string | number | null;
 
-  typeColor: string[];
+  typeColor: string[] = [];
 
   typeColors: TypeColorMap = {};
 

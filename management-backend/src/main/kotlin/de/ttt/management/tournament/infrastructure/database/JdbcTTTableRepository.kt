@@ -13,7 +13,7 @@ class JdbcTTTableRepository(private val jdbcClient: JdbcClient) : TTTableReposit
     private val rowMapper = RowMapper { rs, _ ->
         TTTable(
             id = rs.getLong("Tabl_ID"),
-            name = rs.getString("Tabl_Name"),
+            name = rs.getString("Tabl_Name").orEmpty(),
             active = true,
             isLocked = rs.getInt("tabl_locked") > 0
         )

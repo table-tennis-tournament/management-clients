@@ -1,9 +1,11 @@
 package de.ttt.management.tournament.domain
 
 data class TournamentPlayer(
-    var id: Long? = null,
-    var firstName: String? = null,
-    var lastName: String? = null,
+    var id: Long,
+    /** Empty when mktt stores none. */
+    var firstName: String = "",
+    /** Empty when mktt stores none. */
+    var lastName: String = "",
     var ttr: Int? = null,
     var paid: Boolean = false,
     var club: TournamentClub? = null,
@@ -14,5 +16,6 @@ data class TournamentPlayer(
 /** The club a player plays for. */
 data class TournamentClub(
     val id: Long,
-    val name: String?
+    /** Empty when mktt stores none. */
+    val name: String = ""
 )

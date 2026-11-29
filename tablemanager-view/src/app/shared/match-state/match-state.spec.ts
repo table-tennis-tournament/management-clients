@@ -13,13 +13,13 @@ import {
   isWaiting,
   isWalkover,
   MATCH_STATES,
-  MatchStateName,
   minutesSinceFirstCall,
 } from './match-state';
 
-const inState = (state: MatchStateName, calls = 0): HasMatchState => ({
+const inState = (state: string, calls = 0): HasMatchState => ({
   state,
   callNumber: calls,
+  firstCallTime: null,
 });
 
 /** The states for which [predicate] holds. */
@@ -68,15 +68,15 @@ describe('match state', () => {
     }
   });
 
-  it('answers nothing for a missing or legacy state', () => {
-    for (const match of [{}, { state: null }, { state: 'Callable' }]) {
+  it('answers nothing for an unknown state', () => {
+    for (const match of [inState(''), inState('Callable')]) {
       expect(isWaiting(match) || isInProgress(match) || isOver(match)).toBe(false);
     }
   });
 
-  it('callNumber reads the call count, 0 when absent', () => {
+  it('callNumber reads the call count', () => {
     expect(callNumber(inState('OnTable', 2))).toBe(2);
-    expect(callNumber({ state: 'OnTable' })).toBe(0);
+    expect(callNumber(inState('OnTable'))).toBe(0);
   });
 
   it('minutesSinceFirstCall counts whole minutes since the first Call, none before it', () => {
@@ -88,6 +88,5 @@ describe('match state', () => {
     // a clock running slightly behind the backend shows no negative time
     expect(minutesSinceFirstCall({ firstCallTime }, at('2026-11-16T08:59:00Z'))).toBe(0);
     expect(minutesSinceFirstCall({ firstCallTime: null }, at(firstCallTime))).toBeNull();
-    expect(minutesSinceFirstCall({}, at(firstCallTime))).toBeNull();
   });
 });

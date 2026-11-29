@@ -1,4 +1,4 @@
-<mat-card [tomaTypeColor]="table?.matches[0]?.type.id" [typeColors]="typeColors">
+<mat-card [tomaTypeColor]="table?.matches[0]?.type?.id" [typeColors]="typeColors">
   <mat-card-content class="p-2">
     <toma-tt-table-content
       [table]="table"
@@ -10,10 +10,10 @@
   @if (!isGameAvailable()) {
     <mat-card-actions class="d-flex flex-row-reverse">
       @if (!table.isLocked) {
-        <button mat-button (click)="lockTable.emit(table.number)">Sperren</button>
+        <button mat-button (click)="lock()">Sperren</button>
       }
       @if (table.isLocked) {
-        <button mat-button (click)="unLockTable.emit(table.number)">Entsperren</button>
+        <button mat-button (click)="unlock()">Entsperren</button>
       }
     </mat-card-actions>
   }
@@ -33,10 +33,10 @@
       <mat-card-actions>
         <div>
           @if (!table.isLocked) {
-            <button mat-button (click)="lockTable.emit(table.number)">Sperren</button>
+            <button mat-button (click)="lock()">Sperren</button>
           }
           @if (table.isLocked) {
-            <button mat-button (click)="unLockTable.emit(table.number)">Entsperren</button>
+            <button mat-button (click)="unlock()">Entsperren</button>
           }
           @if (isGameAvailable()) {
             <span>

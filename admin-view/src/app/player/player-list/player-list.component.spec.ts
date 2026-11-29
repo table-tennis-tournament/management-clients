@@ -1,9 +1,10 @@
 import { PlayerType } from '../data/player.type.model';
 import { PlayerListComponent } from './player-list.component';
+import { aDiscipline, aRegisteredPlayer } from '../../testing/test-data';
 
 describe('the player list', () => {
-  const herren = { id: 1, name: 'Herren', kind: 1 };
-  const damen = { id: 2, name: 'Damen', kind: 1 };
+  const herren = aDiscipline({ id: 1, name: 'Herren' });
+  const damen = aDiscipline({ id: 2, name: 'Damen' });
   const registration = (
     id: number,
     firstName: string,
@@ -16,8 +17,8 @@ describe('the player list', () => {
       id,
       type,
       paid,
-      player: { id, firstName, lastName, club: club ? { id, name: club } : null },
-    }) as PlayerType;
+      player: aRegisteredPlayer({ id, firstName, lastName, club: club ? { id, name: club } : null }),
+    }) satisfies PlayerType;
   const anna = registration(1, 'Anna', 'Berg', 'TTC Mühringen', herren, true);
   const annika = registration(2, 'Annika', 'Kurz', 'SG Sossenheim');
   const bernd = registration(3, 'Bernd', 'Bergmann', null, damen);
@@ -37,7 +38,7 @@ describe('the player list', () => {
   });
 
   it('offers the singles disciplines as filter', () => {
-    list.disciplines = [herren, { id: 3, name: 'Herren', kind: 2 }, damen];
+    list.disciplines = [herren, aDiscipline({ id: 3, name: 'Herren', kind: 2 }), damen];
 
     expect(list.filteredDisciplines).toEqual([herren, damen]);
   });

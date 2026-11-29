@@ -27,7 +27,6 @@
     } ],
     "side1Id" : 3,
     "side2Id" : 4,
-    "winnerSideId" : null,
     "playGroup" : {
       "id" : 1,
       "name" : "A"
@@ -37,11 +36,6 @@
       "name" : "Gruppenspiel"
     },
     "result" : null,
-    "resultRaw" : null,
-    "sets1" : 0,
-    "sets2" : 0,
-    "balls1" : 0,
-    "balls2" : 0,
     "isPlayed" : false,
     "isPlaying" : false,
     "isKampflos" : false,
@@ -74,32 +68,9 @@
     "callNumber" : 1,
     "isBlocking" : true,
     "isPlayable" : false,
-    "nextKnockoutMatchNr" : null,
-    "player1" : {
-      "id" : 3,
-      "firstName" : "First3",
-      "lastName" : "Last3",
-      "ttr" : 1430,
-      "paid" : false,
-      "club" : {
-        "id" : 1,
-        "name" : "TTV Musterstadt"
-      },
-      "types" : [ 1, 2 ]
-    },
-    "player2" : {
-      "id" : 4,
-      "firstName" : "First4",
-      "lastName" : "Last4",
-      "ttr" : 1440,
-      "paid" : false,
-      "club" : null,
-      "types" : [ 1, 2 ]
-    },
-    "requestedCallNumber" : null,
+    "requestedCallNumber" : 0,
     "sets" : [ ],
-    "state" : "OnTable",
-    "winner" : [ ]
+    "state" : "OnTable"
   } ]
 }, {
   "id" : 2,
@@ -149,18 +120,12 @@
     } ],
     "side1Id" : 100001,
     "side2Id" : 100002,
-    "winnerSideId" : null,
     "playGroup" : null,
     "matchType" : {
       "id" : 2,
       "name" : "Finale"
     },
     "result" : null,
-    "resultRaw" : null,
-    "sets1" : 0,
-    "sets2" : 0,
-    "balls1" : 0,
-    "balls2" : 0,
     "isPlayed" : false,
     "isPlaying" : false,
     "isKampflos" : false,
@@ -201,35 +166,9 @@
     "callNumber" : 2,
     "isBlocking" : true,
     "isPlayable" : false,
-    "nextKnockoutMatchNr" : null,
-    "player1" : {
-      "id" : 1,
-      "firstName" : "First1",
-      "lastName" : "Last1",
-      "ttr" : 1410,
-      "paid" : false,
-      "club" : {
-        "id" : 1,
-        "name" : "TTV Musterstadt"
-      },
-      "types" : [ 1, 2 ]
-    },
-    "player2" : {
-      "id" : 3,
-      "firstName" : "First3",
-      "lastName" : "Last3",
-      "ttr" : 1430,
-      "paid" : false,
-      "club" : {
-        "id" : 1,
-        "name" : "TTV Musterstadt"
-      },
-      "types" : [ 1, 2 ]
-    },
-    "requestedCallNumber" : null,
+    "requestedCallNumber" : 0,
     "sets" : [ ],
-    "state" : "OnTable",
-    "winner" : [ ]
+    "state" : "OnTable"
   } ]
 }, {
   "id" : 3,
@@ -257,7 +196,6 @@
     } ],
     "side1Id" : 5,
     "side2Id" : 6,
-    "winnerSideId" : null,
     "playGroup" : {
       "id" : 1,
       "name" : "A"
@@ -267,11 +205,6 @@
       "name" : "Gruppenspiel"
     },
     "result" : null,
-    "resultRaw" : null,
-    "sets1" : 0,
-    "sets2" : 0,
-    "balls1" : 0,
-    "balls2" : 0,
     "isPlayed" : false,
     "isPlaying" : true,
     "isKampflos" : false,
@@ -304,29 +237,9 @@
     "callNumber" : 3,
     "isBlocking" : true,
     "isPlayable" : false,
-    "nextKnockoutMatchNr" : null,
-    "player1" : {
-      "id" : 5,
-      "firstName" : "First5",
-      "lastName" : "Last5",
-      "ttr" : 1450,
-      "paid" : false,
-      "club" : null,
-      "types" : [ 1 ]
-    },
-    "player2" : {
-      "id" : 6,
-      "firstName" : "First6",
-      "lastName" : "Last6",
-      "ttr" : 1460,
-      "paid" : false,
-      "club" : null,
-      "types" : [ 1 ]
-    },
-    "requestedCallNumber" : null,
+    "requestedCallNumber" : 0,
     "sets" : [ ],
-    "state" : "Started",
-    "winner" : [ ]
+    "state" : "Started"
   } ]
 }, {
   "id" : 4,

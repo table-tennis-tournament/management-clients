@@ -175,7 +175,11 @@ test.describe('Zuweiser View', () => {
       await expect(tableCard(page, 1).locator('span.card-title')).toContainText('Frei', { timeout: 15000 });
       const match = await getMatch(request, 3);
       expect(match.state).toBe('Completed');
-      expect(match.resultRaw).toBe('11=5,11=7,11=3');
+      expect(match.sets).toEqual([
+        { pointsPlayer1: 11, pointsPlayer2: 5 },
+        { pointsPlayer1: 11, pointsPlayer2: 7 },
+        { pointsPlayer1: 11, pointsPlayer2: 3 },
+      ]);
     });
 
     test('"Eingeben" accepts no result without a winner, and cancelling changes nothing', async ({ page, request }) => {
@@ -223,8 +227,13 @@ test.describe('Zuweiser View', () => {
       const match = await getMatch(request, 3);
       expect(match.state).toBe('Walkover');
       expect(match.isKampflos).toBe(true);
-      expect(match.resultRaw).toBe('11=0,11=0,11=0');
-      expect(match.winnerSideId).toBe(match.side1Id);
+      // Side 1 was there and wins 3:0
+      expect(match.result).toBe('3 : 0');
+      expect(match.sets).toEqual([
+        { pointsPlayer1: 11, pointsPlayer2: 0 },
+        { pointsPlayer1: 11, pointsPlayer2: 0 },
+        { pointsPlayer1: 11, pointsPlayer2: 0 },
+      ]);
     });
 
     test('the Table view offers no "Kampflos" when entering a result', async ({ page }) => {

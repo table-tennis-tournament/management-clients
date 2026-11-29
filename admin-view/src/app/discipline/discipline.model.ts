@@ -1,6 +1,8 @@
 export interface Discipline {
-  id?: number;
-  name?: string;
-  kind?: number;
-  active?: boolean;
+  id: number;
+  /** Empty when mktt stores none. */
+  name: string;
+  /** mktt's kind: 2 is doubles. */
+  kind: number;
+  active: boolean;
 }

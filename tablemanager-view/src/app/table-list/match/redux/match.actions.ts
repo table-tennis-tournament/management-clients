@@ -1,16 +1,16 @@
 import { createAction, props } from '@ngrx/store';
-import { Result } from '../result.model';
+import { EnteredResult } from '../result.model';
 
 export const updateMatchResult = createAction(
   '[Match] Update Match Result',
-  props<{ matchId: number; result: Result }>()
+  props<{ matchId: number; result: EnteredResult }>()
 );
 
 export const updateMatchResultSuccess = createAction('[Match] Update Match Result Success');
 
 export const updateMatchResultError = createAction('[Match] Update Match Result Error');
 
-export const finishMatch = createAction('[Match] Finish Match', props<{ matchId: number; result: Result }>());
+export const finishMatch = createAction('[Match] Finish Match', props<{ matchId: number; result: EnteredResult }>());
 
 export const finishMatchSuccess = createAction('[Match] Finish Match Success');
 

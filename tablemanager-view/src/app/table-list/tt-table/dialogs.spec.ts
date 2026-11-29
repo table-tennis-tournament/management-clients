@@ -3,6 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
 import { StartDialogComponent } from './start-dialog/start-dialog.component';
+import { aMatch, aResult } from '../../testing/test-data';
 
 describe('the table manager dialogs', () => {
   let close: ReturnType<typeof vi.fn>;
@@ -22,21 +23,24 @@ describe('the table manager dialogs', () => {
 
   describe('the result dialog', () => {
     it('starts with the Sets entered so far', () => {
-      const dialog = open(ResultDialogComponent, { match_id: 7, result: { games: [game(11, 5), game(7, 11)] } });
+      const dialog = open(
+        ResultDialogComponent,
+        aMatch({ match_id: 7, result: aResult({ games: [game(11, 5), game(7, 11)] }) })
+      );
       dialog.ngOnInit();
 
       expect(dialog.resultString).toBe('5 -7');
     });
 
     it('starts empty for a match without Sets', () => {
-      const dialog = open(ResultDialogComponent, { match_id: 7 });
+      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
       dialog.ngOnInit();
 
       expect(dialog.resultString).toBe('');
     });
 
     it('closes with the entered Sets, also an interim result', () => {
-      const dialog = open(ResultDialogComponent, { match_id: 7 });
+      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
       dialog.resultString = '5 -9';
       dialog.onOk();
 
@@ -44,7 +48,7 @@ describe('the table manager dialogs', () => {
     });
 
     it('stays open for input with an invalid Set', () => {
-      const dialog = open(ResultDialogComponent, { match_id: 7 });
+      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
       dialog.resultString = '5 x';
       dialog.onOk();
       dialog.onCancel();
@@ -92,7 +96,7 @@ describe('the table manager dialogs', () => {
   describe('the start dialog', () => {
     it('closes with the chosen match, or with nothing on cancel', () => {
       const dialog = open(StartDialogComponent, [{ match_id: 7 }, { match_id: 8 }]);
-      dialog.selectedMatch = { match_id: 8 };
+      dialog.selectedMatch = aMatch({ match_id: 8 });
       dialog.onOk();
       dialog.onCancel();
 

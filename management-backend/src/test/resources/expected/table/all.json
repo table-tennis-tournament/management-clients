@@ -29,15 +29,9 @@
     } ],
     "side1Id" : 1,
     "side2Id" : 2,
-    "winnerSideId" : null,
     "playGroup" : null,
     "matchType" : null,
     "result" : null,
-    "resultRaw" : null,
-    "sets1" : 0,
-    "sets2" : 0,
-    "balls1" : 0,
-    "balls2" : 0,
     "isPlayed" : false,
     "isPlaying" : false,
     "isKampflos" : false,
@@ -62,29 +56,9 @@
     "callNumber" : 0,
     "isBlocking" : true,
     "isPlayable" : false,
-    "nextKnockoutMatchNr" : null,
-    "player1" : {
-      "id" : 1,
-      "firstName" : "Jane",
-      "lastName" : "Doe",
-      "ttr" : null,
-      "paid" : false,
-      "club" : null,
-      "types" : [ 1 ]
-    },
-    "player2" : {
-      "id" : 2,
-      "firstName" : "John",
-      "lastName" : "Roe",
-      "ttr" : null,
-      "paid" : false,
-      "club" : null,
-      "types" : [ 1 ]
-    },
-    "requestedCallNumber" : null,
+    "requestedCallNumber" : 0,
     "sets" : [ ],
-    "state" : "OnTable",
-    "winner" : [ ]
+    "state" : "OnTable"
   } ]
 }, {
   "id" : 3,

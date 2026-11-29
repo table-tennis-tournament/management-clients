@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import * as ResultActions from './result.actions';
 import { initialState, reducer } from './result.reducer';
+import { aType } from '../../testing/test-data';
 
-const herren = { id: 1, name: 'Herren' };
-const damen = { id: 2, name: 'Damen' };
+const herren = aType({ id: 1, name: 'Herren' });
+const damen = aType({ id: 2, name: 'Damen' });
 
 describe('the types reducer', () => {
   it('selects the first discipline when nothing is selected yet', () => {

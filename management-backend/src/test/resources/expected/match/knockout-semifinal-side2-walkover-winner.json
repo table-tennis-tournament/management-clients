@@ -12,18 +12,12 @@
   } ],
   "side1Id" : null,
   "side2Id" : 4,
-  "winnerSideId" : null,
   "playGroup" : null,
   "matchType" : {
     "id" : 2,
     "name" : "Halbfinale"
   },
   "result" : null,
-  "resultRaw" : null,
-  "sets1" : 0,
-  "sets2" : 0,
-  "balls1" : 0,
-  "balls2" : 0,
   "isPlayed" : false,
   "isPlaying" : false,
   "isKampflos" : false,
@@ -48,19 +42,7 @@
   "callNumber" : 0,
   "isBlocking" : false,
   "isPlayable" : false,
-  "nextKnockoutMatchNr" : 1001,
-  "player1" : null,
-  "player2" : {
-    "id" : 4,
-    "firstName" : "First4",
-    "lastName" : "Last4",
-    "ttr" : null,
-    "paid" : false,
-    "club" : null,
-    "types" : [ 1, 2 ]
-  },
-  "requestedCallNumber" : null,
+  "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "Open",
-  "winner" : [ ]
+  "state" : "Open"
 }

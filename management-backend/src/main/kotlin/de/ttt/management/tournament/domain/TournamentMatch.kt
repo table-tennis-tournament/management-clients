@@ -1,7 +1,7 @@
 package de.ttt.management.tournament.domain
 import java.time.OffsetDateTime
 class TournamentMatch(
-    var id: Long? = null,
+    var id: Long,
     var team1: List<TournamentPlayer> = emptyList(),
     var team2: List<TournamentPlayer> = emptyList(),
     /** The stored side ids (`matc_play1_id`, `matc_play2_id`): a player id, or `100000 + double id` for doubles. */
@@ -101,10 +101,10 @@ class TournamentMatch(
 
     /**
      * The call a waiting request of the table manager announces (2 or 3): the highest next call of the
-     * requested players. `null` while no request waits.
+     * requested players. 0 while no request waits, like [callNumber] before the first Call.
      */
-    val requestedCallNumber: Int?
-        get() = playerCalls.filter { it.requested }.maxOfOrNull { it.callNumber + 1 }
+    val requestedCallNumber: Int
+        get() = playerCalls.filter { it.requested }.maxOfOrNull { it.callNumber + 1 } ?: 0
 
     private val playerIds: List<Long>
         get() = (team1 + team2).mapNotNull { it.id }.distinct()
@@ -207,7 +207,7 @@ class TournamentMatch(
     fun requestCall(requestedPlayerIds: Collection<Long>) {
         require(tableId != null && !isPlayed) { "Only the players of a match at a table are called" }
         require(callNumber >= 1) { "The first Call is announced before players are called again" }
-        require(requestedCallNumber == null) { "A requested call waits to be announced" }
+        require(requestedCallNumber == 0) { "A requested call waits to be announced" }
         require(requestedPlayerIds.isNotEmpty()) { "A call names the players who have not appeared" }
         require(requestedPlayerIds.all { id -> playerCalls.any { it.playerId == id } }) { "Only the match's players are called" }
         require(playerCalls.none { it.playerId in requestedPlayerIds && it.callNumber >= LAST_CALL_NUMBER }) {
@@ -218,7 +218,7 @@ class TournamentMatch(
 
     /** The caller announces the requested call: each requested player's call goes up by one. */
     fun announceRequestedCall() {
-        require(requestedCallNumber != null) { "No requested call waits to be announced" }
+        require(requestedCallNumber != 0) { "No requested call waits to be announced" }
         playerCalls = playerCalls.map { if (it.requested) PlayerCall(it.playerId, it.callNumber + 1) else it }
     }
 

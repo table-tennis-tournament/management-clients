@@ -225,7 +225,7 @@ class MatchService(
         transition(listOf(matchId), { it.requestCall(playerIds) }) { (t) ->
             MatchCallRequested(
                 matchId = matchId,
-                callNumber = requireNotNull(t.match.requestedCallNumber),
+                callNumber = t.match.requestedCallNumber,
                 playerIds = playerIds.distinct(),
                 typeId = t.match.typeId,
                 tableIds = t.previousTableIds

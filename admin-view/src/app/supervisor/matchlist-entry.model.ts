@@ -2,6 +2,7 @@
 export interface MatchListEntry {
   uuid: string;
   matchIds: number[];
-  asGroup?: number;
+  /** The group whose matches the entry holds; `null` for an entry of single matches. */
+  asGroup: number | null;
   position: number;
 }

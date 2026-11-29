@@ -14,14 +14,14 @@ class TableService(
     private val eventPublisher: ApplicationEventPublisher
 ) {
 
-    fun getAllTables(): List<TTTable> = ttTableRepository.findAll().sortedBy { it.name?.toIntOrNull() ?: Int.MAX_VALUE }
+    fun getAllTables(): List<TTTable> = ttTableRepository.findAll().sortedBy { it.name.toIntOrNull() ?: Int.MAX_VALUE }
 
     fun getFreeTables(): List<TTTable> {
         val allTables = ttTableRepository.findAll()
         val occupiedTableIds = matchRepository.findTableIdsInUse()
         return allTables
             .filter { !it.isLocked && it.id !in occupiedTableIds }
-            .sortedBy { it.name?.toIntOrNull() ?: Int.MAX_VALUE }
+            .sortedBy { it.name.toIntOrNull() ?: Int.MAX_VALUE }
     }
 
     fun getTable(id: Long): TTTable? = ttTableRepository.findById(id).orElse(null)
@@ -61,7 +61,7 @@ class TableService(
         val table = getTableByName(tableName) ?: return false
         var allSuccess = true
         for (matchId in matchIds) {
-            if (!matchService.assignMatch(matchId, table.id!!)) {
+            if (!matchService.assignMatch(matchId, table.id)) {
                 allSuccess = false
             }
         }
@@ -72,14 +72,14 @@ class TableService(
     @Transactional
     fun setMatchToSecondTable(tableName: String, matchIds: List<Long>): Boolean {
         val table = getTableByName(tableName) ?: return false
-        return matchIds.map { matchService.assignSecondTable(it, table.id!!) }.all { it }
+        return matchIds.map { matchService.assignSecondTable(it, table.id) }.all { it }
     }
 
     fun getTablesForManager(managerId: Long): List<TTTable> {
         val tableNumbers = TABLE_MANAGER_TABLES[managerId] ?: return emptyList()
         return ttTableRepository.findAll()
-            .filter { it.name?.toIntOrNull() in tableNumbers }
-            .sortedBy { it.name?.toIntOrNull() ?: Int.MAX_VALUE }
+            .filter { it.name.toIntOrNull() in tableNumbers }
+            .sortedBy { it.name.toIntOrNull() ?: Int.MAX_VALUE }
     }
 
     companion object {
