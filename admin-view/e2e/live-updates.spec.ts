@@ -78,20 +78,32 @@ test.describe('Live updates of the newer topics and after a reconnect', () => {
   test('resynchronizes after a reconnect and shows a change whose event it missed', async ({ page, request }) => {
     // Sit between the page and the backend: while `dropping`, the page receives nothing from the server.
     let dropping = false;
+    let connectedAt: number | undefined;
     const sockets: WebSocketRoute[] = [];
     await page.routeWebSocket(/\/ttt-websocket/, (ws) => {
       const server = ws.connectToServer();
       server.onMessage((message) => {
+        if (String(message).startsWith('CONNECTED')) connectedAt ??= Date.now();
         if (!dropping) ws.send(message);
       });
       ws.onMessage((message) => server.send(message));
       sockets.push(ws);
+    });
+    // every connect reloads the tables; the drop must come after the first connect's reload
+    const tableLoads: number[] = [];
+    page.on('response', (response) => {
+      if (response.url().includes('/api/v2/tables')) tableLoads.push(Date.now());
     });
 
     expect((await request.post('/api/v2/match/takeBack', { data: [3] })).ok()).toBeTruthy();
     await page.goto('/admin-view/assignView');
     const firstTable = page.locator('toma-tt-table').first();
     await expect(firstTable).toContainText('Frei', { timeout: 15000 });
+    await expect
+      .poll(() => connectedAt !== undefined && tableLoads.some((loadedAt) => loadedAt > connectedAt!), {
+        timeout: 15000,
+      })
+      .toBe(true);
 
     try {
       dropping = true;

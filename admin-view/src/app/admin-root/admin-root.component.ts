@@ -6,7 +6,7 @@ import { RouterOutlet } from '@angular/router';
   selector: 'toma-admin-root',
   templateUrl: './admin-root.component.html',
   styleUrls: ['./admin-root.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NavigationComponent, RouterOutlet],
 })
 export class AdminRootComponent {}

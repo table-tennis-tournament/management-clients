@@ -15,7 +15,7 @@ import { MatchlistGroupItemComponent } from './matchlist-group-item/matchlist-gr
   selector: 'toma-matchlist-view',
   templateUrl: './matchlist-view.component.html',
   styleUrls: ['./matchlist-view.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
     MatList,

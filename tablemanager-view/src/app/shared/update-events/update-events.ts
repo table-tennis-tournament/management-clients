@@ -76,8 +76,9 @@ export interface UpdateConnection {
 /**
  * Follows the update events described by [config] over [transport] and calls [reload] for every
  * invalidated target: at most once per target and burst window, always after the latest event.
- * The first connect does not reload (the client loads its state on start); every later connect
- * reloads the [UpdateClientConfig.resync] targets.
+ * Every connect, the first one included, reloads the [UpdateClientConfig.resync] targets: the client
+ * may have loaded its state before the first connect, and an event published in between is never
+ * delivered.
  */
 export function connectUpdates<Target extends string>(
   transport: UpdateTransport,
@@ -92,14 +93,9 @@ export function connectUpdates<Target extends string>(
     )
     .subscribe(reload);
 
-  let connects = 0;
   const disconnect = transport.connect(config.topics, {
     event: (_topic, event) => targetsFor(config, event).forEach((target) => requests.next(target)),
-    connected: () => {
-      if (connects++ > 0) {
-        config.resync.forEach((target) => requests.next(target));
-      }
-    },
+    connected: () => config.resync.forEach((target) => requests.next(target)),
     disconnected: (reason) => console.log('update events disconnected', reason),
   });
 

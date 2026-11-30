@@ -41,7 +41,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
   selector: 'toma-caller-page',
   templateUrl: './caller.page.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     CallerMatchListComponent,
     CallerMatchDetailComponent,

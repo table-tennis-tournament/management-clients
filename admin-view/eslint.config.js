@@ -20,8 +20,6 @@ module.exports = tseslint.config(
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-explicit-any': 'off',
-      // The Angular 22 migration made every component Eager; moving them to OnPush is a follow-up.
-      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
     },
   },
   {

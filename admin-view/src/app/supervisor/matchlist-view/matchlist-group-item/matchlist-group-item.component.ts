@@ -13,7 +13,7 @@ import { DisciplineTypePipe } from '../../../shared/pipes/discipline-type.pipe';
   selector: 'toma-matchlist-group-item',
   templateUrl: './matchlist-group-item.component.html',
   styleUrls: ['./matchlist-group-item.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatExpansionPanel, MatExpansionPanelHeader, MatList, TeamItemComponent, DisciplineTypePipe],
 })
 export class MatchlistGroupItemComponent {

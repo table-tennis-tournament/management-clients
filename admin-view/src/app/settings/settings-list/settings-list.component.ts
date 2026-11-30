@@ -13,7 +13,7 @@ import { MatInput } from '@angular/material/input';
   selector: 'toma-settings-list',
   templateUrl: './settings-list.component.html',
   styleUrls: ['./settings-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCheckbox,
     FormsModule,

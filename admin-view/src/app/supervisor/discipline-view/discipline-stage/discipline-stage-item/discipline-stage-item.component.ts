@@ -16,7 +16,7 @@ import { ResultPipe } from '../../../../shared/pipes/result.pipe';
   selector: 'toma-discipline-stage-item',
   templateUrl: './discipline-stage-item.component.html',
   styleUrls: ['./discipline-stage-item.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TeamItemComponent, ResultPipe],
 })
 export class DisciplineStageItemComponent {

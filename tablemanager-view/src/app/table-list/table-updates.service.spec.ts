@@ -10,6 +10,8 @@ import { TableUpdatesService, UPDATE_TRANSPORT } from './table-updates.service';
 describe('the table updates service', () => {
   let transport: InMemoryUpdateTransport;
   let dispatched: any[];
+  /** What the first connect reloaded, before each test starts. */
+  let onFirstConnect: any[];
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -34,6 +36,8 @@ describe('the table updates service', () => {
       dispatched.push(action);
     }) as MockStore['dispatch']);
     TestBed.inject(TableUpdatesService).start();
+    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+    onFirstConnect = dispatched.splice(0);
   });
 
   afterEach(() => {
@@ -67,9 +71,8 @@ describe('the table updates service', () => {
     expect(dispatched).toEqual([loadTables({ tableManagerId: 2 })]);
   });
 
-  it('does not reload on the first connect, because the route loads the tables', () => {
-    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
-    expect(dispatched).toEqual([]);
+  it('reloads on the first connect, as an event may come between loading and connecting', () => {
+    expect(onFirstConnect).toEqual([loadTables({ tableManagerId: 2 })]);
   });
 
   it('resynchronizes after a reconnect', () => {

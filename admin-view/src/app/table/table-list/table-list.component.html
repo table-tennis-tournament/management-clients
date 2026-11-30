@@ -3,7 +3,7 @@
 }
 @if (!tablesLoading) {
   <div class="tttable tttable--5cols">
-    @for (currentTable of tables; track currentTable) {
+    @for (currentTable of tables; track currentTable.id) {
       <div class="tttable-cell">
         <toma-tt-table
           [table]="currentTable"

@@ -24,7 +24,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
   selector: 'toma-player-list',
   templateUrl: './player-list.component.html',
   styleUrls: ['./player-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DisciplineSelectComponent,
     MatFormField,

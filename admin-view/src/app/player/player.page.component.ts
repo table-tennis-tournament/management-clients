@@ -26,7 +26,7 @@ import { AsyncPipe } from '@angular/common';
   selector: 'toma-player-page',
   templateUrl: './player.page.component.html',
   styleUrls: ['./player.page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PlayerListComponent, AsyncPipe],
 })
 export class PlayerPageComponent implements OnInit {

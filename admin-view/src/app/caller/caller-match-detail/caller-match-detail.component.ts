@@ -11,7 +11,7 @@ import { TtPlayerNameReducerPipe } from '../../shared/pipes/tt-player-name-reduc
   selector: 'toma-caller-match-detail',
   templateUrl: './caller-match-detail.component.html',
   styleUrls: ['./caller-match-detail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCard,
     TypeColorDirective,

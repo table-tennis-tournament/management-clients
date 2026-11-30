@@ -7,7 +7,7 @@ import { MatList, MatListItem } from '@angular/material/list';
   selector: 'toma-referees-list',
   templateUrl: './referees-list.component.html',
   styleUrls: ['./referees-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatProgressSpinner, MatList, MatListItem],
 })
 export class RefereesListComponent {

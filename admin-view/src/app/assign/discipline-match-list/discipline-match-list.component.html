@@ -14,7 +14,7 @@
   }
   @if (currentDisciplineId !== -1) {
     <mat-list>
-      @for (currentMatch of currentMatchesToShow; track currentMatch; let i = $index) {
+      @for (currentMatch of currentMatchesToShow; track currentMatch.id; let i = $index) {
         <div
           class="mat-list-item border-bottom border-secondary"
           cdkDropList
@@ -58,7 +58,7 @@
   }
   @if (currentDisciplineId === -1) {
     <mat-list>
-      @for (currentMatch of matchList; track currentMatch; let i = $index) {
+      @for (currentMatch of matchList; track currentMatch.matchListItem?.id ?? currentMatch.matchinfo[0]?.id; let i = $index) {
         <div class="queue-item border-bottom border-secondary">
           @if (currentMatch.matchinfo[0].playGroup !== null) {
             <div>
@@ -90,7 +90,7 @@
           }
           @if (currentMatch.matchinfo[0].playGroup === null) {
             <div>
-              @for (currentMatchItem of currentMatch.matchinfo; track currentMatchItem) {
+              @for (currentMatchItem of currentMatch.matchinfo; track currentMatchItem.id) {
                 <div
                   class="mat-list-item border-bottom border-secondary"
                   cdkDropList

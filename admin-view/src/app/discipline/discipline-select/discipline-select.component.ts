@@ -9,7 +9,7 @@ import { MatIcon } from '@angular/material/icon';
   selector: 'toma-discipline-select',
   templateUrl: './discipline-select.component.html',
   styleUrls: ['./discipline-select.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatFormField, MatLabel, MatSelect, MatOption, MatMiniFabButton, MatIcon],
 })
 export class DisciplineSelectComponent {
@@ -18,6 +18,8 @@ export class DisciplineSelectComponent {
 
   _disciplines: Discipline[] = [];
   private _showWaitingList = false;
+  /** Whether the administrator chose the selection, rather than it being the first entry by default. */
+  private chosen = false;
 
   get disciplines(): Discipline[] {
     return this._disciplines;
@@ -76,7 +78,18 @@ export class DisciplineSelectComponent {
       active: true,
     });
     this.openDisciplines = result.concat(disciplines);
+    // a reload keeps a chosen discipline while it is still offered; otherwise the first entry is selected
+    if (this.chosen && this.openDisciplines.some((discipline) => discipline.id === this.selectedNumber())) {
+      return;
+    }
+    this.chosen = false;
     this.selectedDiscipline = this.openDisciplines[0].id;
     this.disciplineChanged.emit(this.selectedDiscipline);
+  }
+
+  /** The administrator chose a discipline; reloads keep it. */
+  onSelectionChange() {
+    this.chosen = true;
+    this.disciplineChanged.emit(this.selectedNumber());
   }
 }

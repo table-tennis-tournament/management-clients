@@ -11,7 +11,7 @@ import { minutesSinceFirstCall } from '../../shared/match-state/match-state';
   selector: 'toma-player-calls',
   templateUrl: './player-calls.component.html',
   styleUrls: ['./player-calls.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatList, MatListItem, TypeColorDirective],
 })
 export class PlayerCallsComponent {

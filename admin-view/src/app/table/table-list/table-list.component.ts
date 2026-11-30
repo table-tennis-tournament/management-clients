@@ -9,7 +9,7 @@ import { TtTableComponent } from './tt-table/tt-table.component';
   selector: 'toma-table-list',
   templateUrl: './table-list.component.html',
   styleUrls: ['./table-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatProgressSpinner, TtTableComponent],
 })
 export class TableListComponent {

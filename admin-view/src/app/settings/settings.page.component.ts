@@ -25,7 +25,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
   selector: 'toma-settings',
   templateUrl: './settings.page.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCard, MatCardContent, SettingsListComponent, AsyncPipe],
 })
 export class SettingsPageComponent implements OnInit {

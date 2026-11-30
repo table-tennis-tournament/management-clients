@@ -9,7 +9,7 @@ import { TypeColorDirective } from '../../shared/directives/type-color.directive
   selector: 'toma-caller-match-list',
   templateUrl: './caller-match-list.component.html',
   styleUrls: ['./caller-match-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatProgressSpinner, MatList, MatListItem, TypeColorDirective],
 })
 export class CallerMatchListComponent {

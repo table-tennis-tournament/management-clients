@@ -5,7 +5,7 @@ import { AdminRootComponent } from './admin-root.component';
   selector: 'toma-admin-root.page',
   templateUrl: './admin-root.page.component.html',
   styleUrls: ['./admin-root.page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AdminRootComponent],
 })
 export class AdminRootPageComponent {
