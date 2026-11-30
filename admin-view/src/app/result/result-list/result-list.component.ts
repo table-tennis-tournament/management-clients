@@ -23,7 +23,6 @@ import { MatIcon } from '@angular/material/icon';
 import { TeamItemComponent } from '../../shared/team-item/team-item.component';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
-import { FormsModule } from '@angular/forms';
 import { DisciplinePipe } from '../pipes/discipline.pipe';
 import { StagePipe } from '../pipes/stage.pipe';
 
@@ -47,7 +46,6 @@ import { StagePipe } from '../pipes/stage.pipe';
     MatFormField,
     MatLabel,
     MatInput,
-    FormsModule,
     MatHeaderRowDef,
     MatHeaderRow,
     MatRowDef,
@@ -62,10 +60,11 @@ export class ResultListComponent {
 
   displayedColumns: string[] = ['back', 'id', 'player1', 'player2', 'type', 'discipline', 'fastCapture', 'endCapture'];
 
-  /** The Sets typed into each row's quick-entry input, by row index. */
-  enteredSets: (SetScore[] | null)[] = [];
-  /** The winner of each row's entered Sets, by row index. */
-  enteredWinners: (Side | null)[] = [];
+  /**
+   * The Sets typed into each row's quick-entry input, by match id; `null` for input with an invalid token. The input
+   * is not bound to the match, which is a frozen store object.
+   */
+  private enteredSets = new Map<number, SetScore[] | null>();
 
   @Input()
   set matches(value: Match[]) {
@@ -121,16 +120,21 @@ export class ResultListComponent {
     return isFinished(match);
   }
 
-  onKeyUp(input: string, index: number) {
-    this.enteredSets[index] = parseResult(input);
-    this.enteredWinners[index] = matchWinner(this.enteredSets[index]);
+  onKeyUp(input: string, match: Match) {
+    this.enteredSets.set(match.id, parseResult(input));
   }
 
-  checkResultAndClose(sets: SetScore[] | null, match: Match) {
+  /** The winner of the Sets typed for [match], to mark that Side. */
+  enteredWinner(match: Match): Side | null {
+    return matchWinner(this.enteredSets.get(match.id) ?? null);
+  }
+
+  /** Saves the Sets typed for [match] once they are a final result. */
+  checkResultAndClose(match: Match) {
+    const sets = this.enteredSets.get(match.id) ?? null;
     if (sets !== null && isFinalResult(sets)) {
       this.resultCompleteForMatch.emit({ result: sets, match });
-      this.enteredSets = [];
-      this.enteredWinners = [];
+      this.enteredSets.delete(match.id);
     }
   }
 }
