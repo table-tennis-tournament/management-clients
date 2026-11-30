@@ -1,7 +1,7 @@
 <div class="ps-2 d-flex gap-2">
   <mat-form-field appearance="fill" class="flex-grow-1">
     <mat-label>Konkurrenz</mat-label>
-    <mat-select [(value)]="selectedDiscipline" (selectionChange)="disciplineChanged.emit(selectedNumber())">
+    <mat-select [(value)]="selectedDiscipline" (selectionChange)="onSelectionChange()">
       @for (currentDiscipline of openDisciplines; track currentDiscipline) {
         <mat-option [value]="currentDiscipline.id">
           {{ currentDiscipline.name }}

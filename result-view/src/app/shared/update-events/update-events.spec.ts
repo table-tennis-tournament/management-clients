@@ -31,14 +31,25 @@ const event = (type: string, tableIds?: number[]): UpdateEvent => ({
   scope: tableIds ? { matchIds: [1], typeIds: [], tableIds } : undefined,
 });
 
-/** Runs [body] in virtual time and returns the reloads it caused, as `"<ms>:<target>"`. */
+/**
+ * Runs [body] in virtual time on a connected client and returns the reloads it caused, as
+ * `"<ms>:<target>"`, counted from the start of [body]; the resynchronization of the first connect is
+ * over before [body] starts.
+ */
 function reloadsDuring(body: (transport: InMemoryUpdateTransport, time: () => number) => void): string[] {
   const scheduler = new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
   const reloads: string[] = [];
   scheduler.run(({ flush }) => {
     const transport = new InMemoryUpdateTransport();
-    connectUpdates(transport, config, (target) => reloads.push(`${scheduler.now()}:${target}`));
-    body(transport, () => scheduler.now());
+    let start = 0;
+    let started = false;
+    connectUpdates(transport, config, (target) => {
+      if (started) reloads.push(`${scheduler.now() - start}:${target}`);
+    });
+    flush();
+    start = scheduler.now();
+    started = true;
+    body(transport, () => scheduler.now() - start);
     flush();
   });
   return reloads;
@@ -109,8 +120,14 @@ describe('update events', () => {
       expect(reloadsDuring((transport) => transport.publish('players', event('PLAYER_PAID')))).toEqual([]);
     });
 
-    it('does not resynchronize on the first connect', () => {
-      expect(reloadsDuring(() => undefined)).toEqual([]);
+    it('resynchronizes on the first connect, as an event may come between loading and connecting', () => {
+      const reloads: string[] = [];
+      const scheduler = new TestScheduler((actual, expected) => expect(actual).toEqual(expected));
+      scheduler.run(({ flush }) => {
+        connectUpdates(new InMemoryUpdateTransport(), config, (target) => reloads.push(`${scheduler.now()}:${target}`));
+        flush();
+      });
+      expect(reloads).toEqual([`${DEFAULT_AUDIT_MS}:matches`, `${DEFAULT_AUDIT_MS}:tables`]);
     });
 
     it('resynchronizes after a reconnect and misses what was published while disconnected', () => {

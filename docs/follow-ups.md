@@ -48,13 +48,27 @@ All resolved:
 
 Open:
 
-- **OnPush everywhere.** The `ng update` migration added `ChangeDetectionStrategy.Eager` to every component without a strategy (40 in admin-view, 6 in tablemanager-view, 4 in result-view), and the lint rule `@angular-eslint/prefer-on-push-component-change-detection` is off in all three clients. Move them to OnPush, turn the rule back on, then consider dropping zone.js (zoneless is Angular's default since v21).
-- **Sass `@import`.** tablemanager-view's `styles.scss` uses `@import`, which Dart Sass 3 removes; move to `@use`.
-- **Console errors in admin-view, seen in the e2e run.** Neither fails a test and both predate the update. The result list's quick entry binds `[(ngModel)]="element.result"` to a frozen store object ("Cannot assign to read only property 'result'"). An `ngModel` inside a `<form>` without `name` or `standalone` throws NG01352 (`result-modal` or `select-match-modal`, seen in the assign tests).
-- **Flaky reconnect e2e tests.** "resynchronizes after a reconnect" (admin-view `e2e/live-updates.spec.ts`) and "should resynchronize after the websocket connection was lost" (tablemanager-view `e2e/tablemanager.spec.ts`) fail now and then on `main` as well: the admin test failed 4 of 5 repeats there, the table manager test about every second full run. Both wait for the resync after a reconnect.
+- **Zoneless.** Every component uses `OnPush` now; zone.js could be dropped (zoneless is Angular's default since
+  v21). Needs a check of everything that relies on zone-triggered change detection outside templates and signals.
 
 Resolved:
 
+- **OnPush everywhere.** Every component in the three clients uses `ChangeDetectionStrategy.OnPush`, and the lint rule
+  `@angular-eslint/prefer-on-push-component-change-detection` is on again. team-item's discipline colors and the
+  supervisor page's color are signals (`toSignal`), not fields set in a subscription.
+- **Sass `@import`.** tablemanager-view and result-view load their Material theme (deeppurple-amber) from
+  `angular.json` only and use `@use` for Bootstrap; they no longer load indigo-pink underneath.
+- **Console errors in admin-view.** The result list's quick entry keeps the typed Sets by match id instead of binding
+  `ngModel` to the frozen store match; its "Zurück" button takes the match back (it emitted nothing before). The result
+  modal's input has a `name` (NG01352).
+- **Flaky reconnect e2e tests.** Not flaky: the client skipped the resynchronization on the first connect, and the test
+  drops messages before the first `CONNECTED` frame arrives, so the reconnect was the first connect. A real gap: an
+  event between the initial load and the first connect was never shown. `shared/update-events` now resynchronizes on
+  every connect (ADR 0003 amended). Both reconnect tests now cut the connection only after the first connect and its reload.
+- **Found with the startup resynchronization.** The admin discipline select jumped back to its first entry
+  ("Warteschlange") on every reload of the disciplines, for example when a player was registered elsewhere; it now
+  keeps a chosen discipline while it exists. The Assign view's match lists and the admin table list tracked their items
+  by identity, so every reload re-created them (and broke a drag in progress); they track by id now.
 - **TypeScript strict mode.** All three clients compile with `strict: true` (TypeScript 6's default). The models say what the backend always sends (`Match.team1`/`team2`, `Match.id`, `TableDto.id`/`number` in admin-view, the players of a Match in the other two), and selections that can be missing say so.
 - **The caller's `tableNumbers` held table ids.** `MatchAggregate.tableNumbers` now holds the table's number, as players see it; the caller showed the id before, which differs in real data (`MatchAggregatesResourceIT`, "names the table by its number, not its id").
 - **No needless nulls in the API.** The backend sends a value wherever it has one (empty names, `requestedCallNumber` 0, ids always set) and leaves out what no client reads (a match's `player1`, `player2`, `winner`, `winnerSideId`, `nextKnockoutMatchNr`, `resultRaw`, set and ball counts; the players' contact fields, which are no longer read or written back either). The client models say `T | null` where the backend sends `null` and are required everywhere else; specs build them with `src/app/testing/test-data.ts`. See "Missing values" in `spec/README.md`.

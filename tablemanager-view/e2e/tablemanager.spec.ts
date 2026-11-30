@@ -180,13 +180,24 @@ test.describe('Table Manager UI Tests', () => {
     // backend, and while `blocked` is set every (re)connect attempt is rejected
     let blocked = false;
     let current: { close: () => Promise<void> } | undefined;
+    let connectedAt: number | undefined;
     await page.routeWebSocket('**/ttt-websocket', async (ws) => {
       if (blocked) {
         await ws.close();
         return;
       }
-      ws.connectToServer();
+      const server = ws.connectToServer();
+      server.onMessage((message) => {
+        if (String(message).startsWith('CONNECTED')) connectedAt ??= Date.now();
+        ws.send(message);
+      });
+      ws.onMessage((message) => server.send(message));
       current = ws;
+    });
+    // every connect reloads the tables; the drop must come after the first connect's reload
+    const tableLoads: number[] = [];
+    page.on('response', (response) => {
+      if (response.url().includes('/api/v2/tables')) tableLoads.push(Date.now());
     });
 
     const resetResponse = await request.post('/api/v2/match/takeBack', { data: [3, 4] });
@@ -195,7 +206,11 @@ test.describe('Table Manager UI Tests', () => {
     const firstTable = page.locator('app-tt-table').first();
     await expect(page.locator('app-tt-table')).toHaveCount(5, { timeout: 30000 });
     await expect(firstTable.locator('app-match-item')).toHaveCount(0, { timeout: 15000 });
-    await expect.poll(() => current !== undefined, { timeout: 15000 }).toBe(true);
+    await expect
+      .poll(() => connectedAt !== undefined && tableLoads.some((loadedAt) => loadedAt > connectedAt!), {
+        timeout: 15000,
+      })
+      .toBe(true);
 
     // the connection drops and a change happens while the client is offline: its event is never received
     blocked = true;

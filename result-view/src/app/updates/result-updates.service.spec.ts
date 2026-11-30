@@ -31,6 +31,8 @@ describe('the result updates service', () => {
   let transport: InMemoryUpdateTransport;
   let dispatched: unknown[];
   let service: ResultUpdatesService | undefined;
+  /** What the first connect reloaded, before the test goes on. */
+  let onFirstConnect: unknown[];
 
   const start = (selectedTypeId: number | null, showsTables = false) => {
     TestBed.configureTestingModule({
@@ -45,6 +47,8 @@ describe('the result updates service', () => {
     }) as MockStore['dispatch']);
     service = TestBed.inject(ResultUpdatesService);
     service.start();
+    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+    onFirstConnect = dispatched.splice(0);
   };
 
   beforeEach(() => {
@@ -129,6 +133,16 @@ describe('the result updates service', () => {
       .map((event) => event.type)
       .sort();
     expect(handled).toStrictEqual(backend);
+  });
+
+  it('reloads the types on the first connect, as an event may come between loading and connecting', () => {
+    start(1);
+    expect(onFirstConnect).toStrictEqual([ResultActions.loadTypes()]);
+  });
+
+  it('reloads the shown tables as well on the first connect', () => {
+    start(1, true);
+    expect(onFirstConnect).toStrictEqual([ResultActions.loadTypes(), ResultActions.loadTables()]);
   });
 
   it('reloads the types, and with them the matches, after a reconnect', () => {

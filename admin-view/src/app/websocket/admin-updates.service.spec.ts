@@ -94,6 +94,8 @@ const BACKEND_EVENTS: { name: string; topic: UpdateTopic; event: any; reloads: A
 describe('the admin updates service', () => {
   let transport: InMemoryUpdateTransport;
   let dispatched: string[];
+  /** What the first connect reloaded, before each test starts. */
+  let onFirstConnect: string[];
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -106,6 +108,8 @@ describe('the admin updates service', () => {
       ],
     });
     TestBed.inject(AdminUpdatesService).start();
+    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+    onFirstConnect = dispatched.splice(0);
   });
 
   afterEach(() => {
@@ -158,6 +162,10 @@ describe('the admin updates service', () => {
     }
     vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
     expect(dispatched).toEqual([TableActionTypes.Load]);
+  });
+
+  it('resynchronizes on the first connect, as an event may come between loading and connecting', () => {
+    expect(onFirstConnect.length).toEqual(ADMIN_UPDATES.resync.length);
   });
 
   it('resynchronizes after a reconnect', () => {
