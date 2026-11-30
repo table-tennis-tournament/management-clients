@@ -51,7 +51,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
   selector: 'toma-table-list-page',
   templateUrl: './table-list.page.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TableListComponent, MatFabButton, MatIcon, AsyncPipe],
 })
 export class TableListPageComponent {

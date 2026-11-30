@@ -12,7 +12,7 @@ import { DisciplineNamePipe } from '../../../../shared/pipes/discipline-name.pip
   selector: 'toma-tt-table-content',
   templateUrl: './tt-table-content.component.html',
   styleUrls: ['./tt-table-content.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatCardHeader, MatCardTitle, TtTableMatchItemComponent, CdkDropList, DisciplineNamePipe],
 })
 export class TtTableContentComponent {

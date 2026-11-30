@@ -21,7 +21,7 @@ import { ClubNamePipe } from '../../club-name.pipe';
   selector: 'app-result-dialog',
   templateUrl: './result-dialog.component.html',
   styleUrls: ['./result-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

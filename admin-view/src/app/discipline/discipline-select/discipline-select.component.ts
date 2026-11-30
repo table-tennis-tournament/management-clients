@@ -9,7 +9,7 @@ import { MatIcon } from '@angular/material/icon';
   selector: 'toma-discipline-select',
   templateUrl: './discipline-select.component.html',
   styleUrls: ['./discipline-select.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatFormField, MatLabel, MatSelect, MatOption, MatMiniFabButton, MatIcon],
 })
 export class DisciplineSelectComponent {

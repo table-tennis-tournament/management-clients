@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import {
   getMatchesLoading,
@@ -10,7 +11,7 @@ import {
 } from '../app-state.reducer';
 import { ShortNameMap, TypeColorMap } from '../settings/settings.model';
 import { Match } from '../shared/data/match.model';
-import { Observable } from 'rxjs';
+import { combineLatest, map, Observable } from 'rxjs';
 import { MatchList } from './matchlist.model';
 import { MatchListItem } from './matchlistitem.model';
 import { Discipline } from '../discipline/discipline.model';
@@ -39,10 +40,10 @@ import { AsyncPipe } from '@angular/common';
   selector: 'toma-supervisor.page',
   templateUrl: './supervisor.page.component.html',
   styleUrls: ['./supervisor.page.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkDropListGroup, DisciplineViewComponent, MatchlistViewComponent, MatFabButton, MatIcon, AsyncPipe],
 })
-export class SupervisorPageComponent implements OnInit {
+export class SupervisorPageComponent {
   private store = inject<Store<any>>(Store);
   dialog = inject(MatDialog);
 
@@ -53,13 +54,13 @@ export class SupervisorPageComponent implements OnInit {
   typeColors: Observable<TypeColorMap> = this.store.select(getTypeColorsMapState);
   shortNames: Observable<ShortNameMap> = this.store.select(getShortNamesState);
   selectedDiscipline: Observable<number> = this.store.select(getSelectedDiscipline);
-  private colors: TypeColorMap = {};
-  currentColor = '';
-
-  ngOnInit() {
-    this.typeColors.subscribe((color) => (this.colors = color));
-    this.selectedDiscipline.subscribe(this.changeColor.bind(this));
-  }
+  /** The page takes the colors of the selected discipline. */
+  currentColor = toSignal(
+    combineLatest([this.typeColors, this.selectedDiscipline]).pipe(
+      map(([colors, discipline]) => disciplineStyle(colors, discipline))
+    ),
+    { initialValue: '' }
+  );
 
   onSupervisorRefresh() {
     this.store.dispatch(new LoadDiscipline(null));
@@ -102,12 +103,10 @@ export class SupervisorPageComponent implements OnInit {
   onSelectedDisciplineChanged(selectedDisciplineId: number) {
     this.store.dispatch(new SelectDiscipline(selectedDisciplineId));
   }
+}
 
-  changeColor(selectedDiscipline: number) {
-    if (this.colors != null && this.colors[selectedDiscipline]) {
-      const bgColor = this.colors[selectedDiscipline].bgColor;
-      const textColor = this.colors[selectedDiscipline].textColor;
-      this.currentColor = `background-color: ${bgColor}; color: ${textColor};`;
-    }
-  }
+/** The style of the colors of [discipline]; empty for a discipline without colors. */
+export function disciplineStyle(colors: TypeColorMap | null, discipline: number): string {
+  const color = colors?.[discipline];
+  return color ? `background-color: ${color.bgColor}; color: ${color.textColor};` : '';
 }

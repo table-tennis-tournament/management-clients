@@ -17,7 +17,7 @@ import { DisciplineTypePipe } from '../../../shared/pipes/discipline-type.pipe';
   selector: 'toma-matchlist-group',
   templateUrl: './matchlist-group.component.html',
   styleUrls: ['./matchlist-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TypeColorDirective,
     MatExpansionPanel,

@@ -9,7 +9,7 @@ import { DisciplineTypePipe } from '../../../shared/pipes/discipline-type.pipe';
   selector: 'toma-matchlist-single-item',
   templateUrl: './matchlist-single-item.component.html',
   styleUrls: ['./matchlist-single-item.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TeamItemComponent, DisciplineTypePipe],
 })
 export class MatchlistSingleItemComponent {

@@ -3,7 +3,7 @@
     @if (showDisciplines) {
       <span>
         @for (currentType of team[0].types; track currentType) {
-          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors"></span>
+          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors()"></span>
         }
       </span>
     }
@@ -11,7 +11,7 @@
     @if (showDisciplines) {
       <span>
         @for (currentType of team[1].types; track currentType) {
-          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors"></span>
+          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors()"></span>
         }
       </span>
     }
@@ -25,7 +25,7 @@
     @if (showDisciplines) {
       <span>
         @for (currentType of team[0].types; track currentType) {
-          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors"></span>
+          <span class="square" [tomaTypeColor]="currentType" [typeColors]="typeColors()"></span>
         }
       </span>
     }

@@ -14,7 +14,7 @@ import { minutesSinceFirstCall } from '../../shared/match-state/match-state';
   selector: 'toma-second-call-match-detail',
   templateUrl: './second-call-match-detail.component.html',
   styleUrls: ['./second-call-match-detail.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCard,
     TypeColorDirective,

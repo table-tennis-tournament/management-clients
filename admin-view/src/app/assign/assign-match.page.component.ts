@@ -17,7 +17,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
   selector: 'toma-assign-match.page',
   templateUrl: './assign-match.page.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CdkDropListGroup, DisciplineMatchListComponent, TableListPageComponent, AsyncPipe],
 })
 export class AssignMatchPageComponent {

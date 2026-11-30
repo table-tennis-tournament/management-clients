@@ -15,7 +15,7 @@ import { TtPlayerNameReducerPipe } from '../../../../shared/pipes/tt-player-name
   selector: 'toma-tt-table-match-item',
   templateUrl: './tt-table-match-item.component.html',
   styles: ['.call-info, .set-points { font-size: small; } .last-call { color: red; font-weight: bold; }'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TtPlayerNameReducerPipe, DatePipe],
 })
 export class TtTableMatchItemComponent {

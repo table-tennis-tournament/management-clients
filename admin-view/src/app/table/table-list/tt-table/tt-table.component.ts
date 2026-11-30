@@ -17,7 +17,7 @@ import {
   selector: 'toma-tt-table',
   templateUrl: './tt-table.component.html',
   styleUrls: ['./tt-table.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCard,
     TypeColorDirective,

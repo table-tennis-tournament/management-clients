@@ -13,7 +13,7 @@ import { DisciplineStageItemComponent } from './discipline-stage-item/discipline
   selector: 'toma-discipline-stage',
   templateUrl: './discipline-stage.component.html',
   styleUrls: ['./discipline-stage.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatExpansionPanel,
     MatExpansionPanelHeader,

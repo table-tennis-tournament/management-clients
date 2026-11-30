@@ -22,7 +22,7 @@ import {
   standalone: false,
   selector: 'app-result',
   templateUrl: './result.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./result.component.scss'],
 })
 export class ResultComponent implements OnInit {

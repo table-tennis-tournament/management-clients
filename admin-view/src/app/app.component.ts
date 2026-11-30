@@ -11,7 +11,7 @@ import { RouterOutlet } from '@angular/router';
 @Component({
   selector: 'toma-root',
   templateUrl: './app.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet],
 })
 export class AppComponent implements OnInit {

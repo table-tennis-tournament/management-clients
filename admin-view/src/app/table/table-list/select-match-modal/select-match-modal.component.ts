@@ -22,7 +22,7 @@ import { TtPlayerNameReducerPipe } from '../../../shared/pipes/tt-player-name-re
   selector: 'toma-select-match-modal',
   templateUrl: './select-match-modal.component.html',
   styleUrls: ['./select-match-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

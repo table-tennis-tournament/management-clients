@@ -25,7 +25,7 @@ function isBelowOne(id: number | null | undefined): boolean {
   selector: 'toma-discipline-view',
   templateUrl: './discipline-view.component.html',
   styleUrls: ['./discipline-view.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatProgressSpinner,
     MatButton,

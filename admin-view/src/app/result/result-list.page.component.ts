@@ -27,7 +27,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
   selector: 'toma-result-list-page',
   templateUrl: './result-list.page.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ResultListComponent, AsyncPipe],
 })
 export class ResultListPageComponent implements OnInit {

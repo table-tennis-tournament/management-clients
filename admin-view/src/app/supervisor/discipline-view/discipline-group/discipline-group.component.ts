@@ -16,7 +16,7 @@ import { ResultPipe } from '../../../shared/pipes/result.pipe';
   selector: 'toma-discipline-group',
   templateUrl: './discipline-group.component.html',
   styleUrls: ['./discipline-group.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatCard,
     MatCardTitle,

@@ -18,7 +18,7 @@ import { DisciplineTypePipe } from '../../shared/pipes/discipline-type.pipe';
   selector: 'toma-discipline-match-list',
   templateUrl: './discipline-match-list.component.html',
   styleUrls: ['./discipline-match-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DisciplineSelectComponent,
     MatProgressSpinner,

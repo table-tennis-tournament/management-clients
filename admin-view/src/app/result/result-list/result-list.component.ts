@@ -30,7 +30,7 @@ import { StagePipe } from '../pipes/stage.pipe';
   selector: 'toma-result-list',
   templateUrl: './result-list.component.html',
   styleUrls: ['./result-list.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatProgressSpinner,
     DisciplineSelectComponent,

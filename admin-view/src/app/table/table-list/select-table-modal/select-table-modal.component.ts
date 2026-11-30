@@ -21,7 +21,7 @@ import { MatButton } from '@angular/material/button';
   selector: 'toma-select-table-modal',
   templateUrl: './select-table-modal.component.html',
   styleUrls: ['./select-table-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

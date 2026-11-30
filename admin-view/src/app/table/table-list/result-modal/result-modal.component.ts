@@ -33,7 +33,7 @@ import { TtPlayerNameReducerPipe } from '../../../shared/pipes/tt-player-name-re
   selector: 'toma-result-modal',
   templateUrl: './result-modal.component.html',
   styleUrls: ['./result-modal.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatDialogTitle,
     CdkScrollable,

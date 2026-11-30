@@ -49,7 +49,7 @@ export function choosePlayersToCall(dialog: MatDialog, match: Match): Observable
   selector: 'app-player-dialog',
   templateUrl: './player-dialog.component.html',
   styleUrls: ['./player-dialog.component.scss'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatDialogTitle, CdkScrollable, MatDialogContent, MatDialogActions, MatButton, MatCheckbox, PlayerNamePipe],
 })
 export class PlayerDialogComponent {
