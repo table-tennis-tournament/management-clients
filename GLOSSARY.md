@@ -48,6 +48,8 @@ This glossary defines the canonical domain language of the Table Tennis Tourname
 
 **Table** — a physical table tennis table on which matches are played.
 
+**Table status** — a Table with what is happening at it: the match being played there, if any, and the matches waiting there (also as their second table), with their results and their players' calls. The table manager, the administrator's tables and the result view's "Tische" all show it.
+
 **Locked table** — a table that is blocked from any match assignment, neither automatic nor manual.
 
 **Table group** — a named set of tables.
