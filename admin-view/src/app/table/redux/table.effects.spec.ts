@@ -45,7 +45,7 @@ import { TableEffects } from './table.effects';
 import { TTMatchResult } from '../table-list/result-modal/ttmatch-result.model';
 import { MatchToTable } from '../table-list/tt-table/tt-table-content/matchtotable.model';
 import { StatusDto } from '../../shared/statusdto.model';
-import { aMatch, aSidePlayer } from '../../testing/test-data';
+import { aMatch, aTable, aTableMatch } from '../../testing/test-data';
 
 describe('the table effects', () => {
   const error = { msg: 'Error' };
@@ -56,14 +56,7 @@ describe('the table effects', () => {
   let printService: PrintService;
   let notifications: { error: Mock; success: Mock; info: Mock };
 
-  const responseTables = [
-    {
-      id: 1,
-      number: 1,
-      isLocked: false,
-      matches: [aMatch({ id: 1, team1: [aSidePlayer()], team2: [aSidePlayer()] })],
-    },
-  ];
+  const responseTables = [aTable({ id: 1, number: 1, waiting: [aTableMatch({ id: 1 })] })];
 
   // what the backend answers to a successful command
   const statusDto: StatusDto = { success: true };

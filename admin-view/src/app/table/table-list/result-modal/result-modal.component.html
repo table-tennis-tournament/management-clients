@@ -1,7 +1,7 @@
-<h1 mat-dialog-title>{{ currentMatch | ttMatchDiscipline }}</h1>
+<h1 mat-dialog-title>{{ currentMatch.title }}</h1>
 <div mat-dialog-content>
   <div [class.winner-text]="winner === 1" class="text-center">
-    {{ currentMatch.team1 | ttPlayerNameReducer }}
+    {{ currentMatch.side1 | ttPlayerNameReducer }}
   </div>
   <br />
   <div class="text-center">
@@ -9,7 +9,7 @@
     <br />
   </div>
   <div [class.winner-text]="winner === 2" class="text-center">
-    {{ currentMatch.team2 | ttPlayerNameReducer }}
+    {{ currentMatch.side2 | ttPlayerNameReducer }}
   </div>
   <form class="d-flex justify-content-center">
     <mat-form-field>

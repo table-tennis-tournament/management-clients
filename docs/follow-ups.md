@@ -65,3 +65,37 @@ Resolved:
 Open: the result view's "Stop" checkbox suggests the display cycles through the disciplines (and "Tische") on its own,
 but `ResultComponent.startTimer()` is empty, so it never rotates and "Stop" does nothing. Either implement the rotation
 or remove the checkbox.
+
+## 11. Architecture review of 2026-11-30: deepening opportunities
+
+The review looked at the modules changed most in the preceding 60 commits.
+
+Resolved: candidate 1, one read model for what is at a Table. The backend builds the **Table status**
+(`tableStatuses`, `GET /api/v2/tables[?table_manager=|?free=true]`); the table manager, the admin tables and the
+result view's "Tische" render it from the shared `table-status` module. `/table/all`, `/table/free`, `/table/{id}`,
+`TableInfo` and the snake_case `TableManagerTableInfo` are gone, and the "2.Tisch" rule is enforced by the backend.
+
+Open:
+
+- **An update-event catalogue the compiler checks.** Every update event type is a string literal in
+  `OutboundEventListeners.kt` and again in the reload config of each client (`admin-view/src/app/websocket/admin-updates.ts`,
+  `tablemanager-view/src/app/table-list/update-events.ts`, `result-view/src/app/updates/result-updates.ts`). A type a
+  client misses only logs `console.warn` (`targetsFor` in `shared/update-events/update-events.ts`), and that client stays
+  stale. Idea: one catalogue of types in the backend; the clients get a union type and declare every type as reloaded or
+  ignored (`Record<UpdateEventType, …>`), so a gap fails the build. Keeps ADR 0003's thin events.
+- **One shared client package.** `src/app/shared/{update-events,result-entry,match-state}` are three hand-synced copies
+  (about 815 lines each, specs included); only AGENTS.md asks to keep them identical, CI does not check it. Idea: an npm
+  workspace package (or a tsconfig path into a sibling folder) used by all three builds and by `Dockerfile-clients`.
+- **Match lifecycle and playability decided in one place.** The state is derived in `TournamentMatch.state` and again as
+  SQL predicates in `JdbcTournamentMatchRepository` (`matc_played = 0`, `matc_tabl_id > 0`, …); playability exists as
+  `TournamentMatch.isPlayableAgainst` and as the repository's `withPlayability`/`blockingPlayerIds`. The domain and
+  mutation tests see only one copy. Idea: the repository loads by a few coarse criteria and the domain decides; the
+  17 finders and the 12 pass-through getters of `MatchService` shrink with it. Watch the cost of loading more matches.
+- **A Match read model instead of the serialized entity.** `TournamentMatch` is the JSON, filtered by the deny-list
+  mixin `TournamentMatchJson`, so every new property is published: `isBlocking` is in about ten expected files, and the
+  client models carry mktt's flags `isPlaying`/`isPlayed` and the encoded `side1Id` (`100000 + double id`). Idea: an
+  explicit, allow-listed Match read model. Partly covered by the Table read model.
+- **The table manager's match commands.** Each command is three actions, two effects and a service method that only
+  forward one POST (`tablemanager-view/src/app/table-list/match/`); the `*Success` actions are reduced nowhere.
+  admin-view's `table.actions.ts` (247 lines) has the same shape. Idea: one command module that posts, reports an error
+  and reloads the own tables. Low pain while few commands are added.

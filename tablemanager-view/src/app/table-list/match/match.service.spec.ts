@@ -44,13 +44,11 @@ describe('the match service', () => {
 
   it('finishes a match with its sets', () => {
     expectRequest(
-      service.finishMatch(7, {
-        games: [
-          { score_player_a: 11, score_player_b: 5 },
-          { score_player_a: 11, score_player_b: 7 },
-          { score_player_a: 11, score_player_b: 3 },
-        ],
-      }),
+      service.finishMatch(7, [
+        { pointsPlayer1: 11, pointsPlayer2: 5 },
+        { pointsPlayer1: 11, pointsPlayer2: 7 },
+        { pointsPlayer1: 11, pointsPlayer2: 3 },
+      ]),
       'POST',
       '/api/v2/match/setResult/7',
       [

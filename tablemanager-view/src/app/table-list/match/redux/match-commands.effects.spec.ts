@@ -13,9 +13,9 @@ import * as MatchActions from './match.actions';
 const commands = [
   {
     name: 'entering an interim result',
-    action: MatchActions.updateMatchResult({ matchId: 7, result: { games: [] } }),
+    action: MatchActions.updateMatchResult({ matchId: 7, sets: [] }),
     service: 'updateMatchResult',
-    args: [7, { games: [] }],
+    args: [7, []],
     effect: 'updateMatchResult$',
     success: MatchActions.updateMatchResultSuccess(),
     error: MatchActions.updateMatchResultError(),
@@ -24,9 +24,9 @@ const commands = [
   },
   {
     name: 'finishing a match',
-    action: MatchActions.finishMatch({ matchId: 7, result: { games: [] } }),
+    action: MatchActions.finishMatch({ matchId: 7, sets: [] }),
     service: 'finishMatch',
-    args: [7, { games: [] }],
+    args: [7, []],
     effect: 'finishMatch',
     success: MatchActions.finishMatchSuccess(),
     error: MatchActions.finishMatchError(),

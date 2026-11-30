@@ -9,7 +9,6 @@ import { TableListEffects } from './redux/table-list.effects';
 import * as fromTables from './redux/table-list.reducer';
 import { TableListComponent } from './table-list.component';
 import { ResultDialogComponent } from './tt-table/result-dialog/result-dialog.component';
-import { StartDialogComponent } from './tt-table/start-dialog/start-dialog.component';
 import { TtTableComponent } from './tt-table/tt-table.component';
 import { PlayerDialogComponent } from './tt-table/player-dialog/player-dialog.component';
 import { GameDialogComponent } from './tt-table/game-dialog/game-dialog.component';
@@ -27,7 +26,6 @@ import { SinglePlayerPipe } from './single-player.pipe';
     TableListComponent,
     PlayerNamePipe,
     ResultDialogComponent,
-    StartDialogComponent,
     PlayerDialogComponent,
     GameDialogComponent,
     ClubNamePipe,

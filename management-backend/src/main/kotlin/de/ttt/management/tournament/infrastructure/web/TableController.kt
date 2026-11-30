@@ -1,10 +1,7 @@
 package de.ttt.management.tournament.infrastructure.web
 
-import de.ttt.management.tournament.application.MatchService
 import de.ttt.management.tournament.application.TableService
-import de.ttt.management.tournament.domain.TTTable
-import de.ttt.management.tournament.domain.TournamentMatch
-import de.ttt.management.tournament.domain.TournamentPlayer
+import de.ttt.management.tournament.application.TableStatus
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -15,26 +12,8 @@ import org.springframework.web.bind.annotation.*
 @RequestMapping
 @Tag(name = "Table Management", description = "Operations for managing table tennis tables, including locking and unlocking")
 class TableController(
-    private val tableService: TableService,
-    private val matchService: MatchService
+    private val tableService: TableService
 ) {
-
-    @GetMapping("/table/all")
-    @Operation(summary = "Get all tables", description = "Retrieves a list of all tables in the tournament.")
-    fun getAllTables(): List<TableInfo> = toTableInfo(tableService.getAllTables())
-
-    @GetMapping("/table/free")
-    @Operation(summary = "Get free tables", description = "Retrieves a list of tables that are currently not assigned to a match.")
-    fun getFreeTables(): List<TableInfo> = toTableInfo(tableService.getFreeTables())
-
-    @GetMapping("/table/{id}")
-    @Operation(summary = "Get table by ID", description = "Retrieves details for a specific table.")
-    fun getTable(
-        @Parameter(description = "ID of the table") @PathVariable id: Long
-    ): ResponseEntity<TTTable> {
-        val table = tableService.getTable(id)
-        return if (table != null) ResponseEntity.ok(table) else ResponseEntity.notFound().build()
-    }
 
     @PostMapping("/table/{nr}/lock")
     @Operation(summary = "Lock table", description = "Locks a table to prevent it from being assigned to matches.")
@@ -63,67 +42,12 @@ class TableController(
     }
 
     @GetMapping("/tables")
-    @Operation(summary = "Get tables by manager", description = "Retrieves tables managed by a specific table manager.")
-    fun getByTablemanager(
-        @Parameter(description = "ID of the table manager") @RequestParam(name = "table_manager", defaultValue = "1") tableManager: Long
-    ): List<TableManagerTableInfo> {
-        val tables = tableService.getTablesForManager(tableManager)
-        val tableIds = tables.mapNotNull { it.id }
-        val matches = matchService.getMatchesOnTables(tableIds)
-        val disciplines = matchService.getAllTypes().associateBy { it.id }
-
-        return tables.map { table ->
-            TableManagerTableInfo(
-                table_id = table.id,
-                table_number = table.name.toLongOrNull(),
-                table_manager_id = tableManager,
-                matches = matches
-                    .filter { it.tableId == table.id || it.secondTableId == table.id }
-                    .map { toTableManagerMatch(it, disciplines[it.typeId]?.name.orEmpty()) }
-            )
-        }
-    }
-
-    private fun toTableInfo(tables: List<TTTable>): List<TableInfo> {
-        val matches = matchService.getMatchesOnTables(tables.mapNotNull { it.id })
-        return tables.map { table ->
-            TableInfo(
-                id = table.id,
-                number = table.name.toIntOrNull(),
-                isLocked = table.isLocked,
-                matches = matches.filter { it.tableId == table.id || it.secondTableId == table.id }
-            )
-        }
-    }
-
-    private fun toTableManagerMatch(match: TournamentMatch, classification: String): TableManagerMatch {
-        return TableManagerMatch(
-            match_id = match.id,
-            result = TableManagerResult(
-                games = match.sets.map { TableManagerGame(it.pointsPlayer1, it.pointsPlayer2) },
-                games_won_player_a = match.sets.count { it.pointsPlayer1 > it.pointsPlayer2 },
-                games_won_player_b = match.sets.count { it.pointsPlayer2 > it.pointsPlayer1 }
-            ),
-            players_a = match.team1.map { toTableManagerPlayer(it, match) },
-            players_b = match.team2.map { toTableManagerPlayer(it, match) },
-            stage = match.matchType?.name,
-            classification = classification,
-            state = match.state.name,
-            callNumber = match.callNumber,
-            requestedCallNumber = match.requestedCallNumber,
-            firstCallTime = match.firstCallTime
-        )
-    }
-
-    private fun toTableManagerPlayer(player: TournamentPlayer, match: TournamentMatch): TableManagerPlayer {
-        val call = match.playerCalls.firstOrNull { it.playerId == player.id }
-        return TableManagerPlayer(
-            player_id = player.id,
-            first_name = player.firstName,
-            last_name = player.lastName,
-            club = player.club?.name.orEmpty(),
-            call_count = call?.callNumber ?: 0,
-            call_requested = call?.requested ?: false
-        )
-    }
+    @Operation(
+        summary = "Get the Table status of the tables",
+        description = "Every table with the match being played at it and the matches waiting there, by number. With table_manager only the tables of that table manager, with free=true only the unlocked tables where nothing is played or waiting."
+    )
+    fun getTables(
+        @Parameter(description = "ID of the table manager whose tables to return") @RequestParam(name = "table_manager", required = false) tableManager: Long?,
+        @Parameter(description = "Only the free tables") @RequestParam(defaultValue = "false") free: Boolean
+    ): List<TableStatus> = tableService.getTableStatuses(tableManager, free)
 }

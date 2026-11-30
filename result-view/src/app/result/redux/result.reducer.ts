@@ -2,7 +2,7 @@ import { Action, createFeatureSelector, createReducer, createSelector, on } from
 import { DisciplineGroup } from '../data/discipline.group';
 import { DisciplineStage } from '../data/discipline.stage';
 import { Match } from '../data/match';
-import { ResultTable } from '../data/table';
+import { TableStatus } from '../../shared/table-status/table-status';
 import { Type } from '../data/type';
 import * as TableActions from './result.actions';
 
@@ -33,7 +33,7 @@ export const initialMatchState: MatchState = {
 };
 
 export interface TablesState {
-  tables: ResultTable[];
+  tables: TableStatus[];
 }
 
 export const initialTablesState: TablesState = {

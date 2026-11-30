@@ -7,9 +7,9 @@
           <p>
             <input name="inputMatch{{ match.id }}" type="checkbox" id="inputMatch{{ match.id }}" [(ngModel)]="currentValues[i]" />
             <label for="inputMatch{{ match.id }}">
-              {{ match.team1 | ttPlayerNameReducer }}
+              {{ match.sides[0].players | ttPlayerNameReducer }}
               -
-              {{ match.team2 | ttPlayerNameReducer }}
+              {{ match.sides[1].players | ttPlayerNameReducer }}
             </label>
           </p>
         }

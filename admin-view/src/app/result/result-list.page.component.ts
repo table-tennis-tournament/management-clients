@@ -12,6 +12,7 @@ import { Discipline } from '../discipline/discipline.model';
 import { ResultForMatch, TakeBackTable } from '../table/redux/table.actions';
 
 import { ResultModalComponent } from '../table/table-list/result-modal/result-modal.component';
+import { resultEntryOf } from '../table/table-list/result-modal/ttmatch-result.model';
 
 import { LoadResults } from './redux/result.actions';
 
@@ -49,7 +50,7 @@ export class ResultListPageComponent implements OnInit {
   onResultForMatch(match: Match) {
     const dialogRef = this.dialog.open(ResultModalComponent, {
       width: '500px',
-      data: { match },
+      data: { match: resultEntryOf(match) },
     });
 
     dialogRef.afterClosed().subscribe((matchResult) => {

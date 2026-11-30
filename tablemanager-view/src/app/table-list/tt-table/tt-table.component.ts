@@ -1,16 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import {
-  matchWinner,
-  SetScore,
-  SetsWon,
-  setsWon,
-  setWinner,
-  setWonBy,
-  Side,
-} from '../../shared/result-entry/result-entry';
-import { toGames, toSets } from '../match/games';
-import { callNumber, isAtTable, isBeingPlayed } from '../../shared/match-state/match-state';
+import { SetScore, SetsWon, setWinner, setWonBy, Side } from '../../shared/result-entry/result-entry';
+import { callNumber } from '../../shared/match-state/match-state';
 import { Match } from '../match/match.model';
 import { Player } from '../match/player.model';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
@@ -26,7 +17,7 @@ import { ClubNamePipe } from '../club-name.pipe';
 import { SinglePlayerPipe } from '../single-player.pipe';
 
 interface Scoreboard {
-  /** Always five Sets; Sets not played yet are 0:0 without a winner. */
+  /** Always five Sets; Sets not played yet are 0:0 without a winner. Sets won and the winner come from the backend. */
   sets: (SetScore & { winner: Side | null })[];
   setsWon: SetsWon;
   winner: Side | null;
@@ -58,7 +49,7 @@ export class TtTableComponent {
   private _table!: Table;
 
   // Computed once whenever the table changes, so the template reads fields instead of scanning the matches.
-  /** The match being played on the table. */
+  /** The match being played at the table. */
   startedMatch: Match | null = null;
   /** The scoreboard of [startedMatch]. */
   scoreboard: Scoreboard | null = null;
@@ -71,11 +62,11 @@ export class TtTableComponent {
   @Input({ required: true })
   set table(table: Table) {
     this._table = table;
-    this.startedMatch = table.matches.find(isBeingPlayed) ?? null;
-    this.secondCall = table.matches.some((match) => isAtTable(match) && callNumber(match) === 2);
-    this.thirdCall = table.matches.some((match) => isAtTable(match) && callNumber(match) === 3);
+    this.startedMatch = table.playing;
+    this.secondCall = table.waiting.some((match) => callNumber(match) === 2);
+    this.thirdCall = table.waiting.some((match) => callNumber(match) === 3);
     this.scoreboard = this.buildScoreboard();
-    this.canUndoStart = this.startedMatch !== null && this.startedMatch.result.games.length === 0;
+    this.canUndoStart = this.startedMatch !== null && this.startedMatch.sets.length === 0;
   }
 
   get table(): Table {
@@ -104,15 +95,14 @@ export class TtTableComponent {
     if (!match) {
       return null;
     }
-    const sets = toSets(match.result.games);
     const empty: SetScore = { pointsPlayer1: 0, pointsPlayer2: 0 };
     return {
       sets: this.maxGames.map((index) => {
-        const set = sets[index] ?? empty;
+        const set = match.sets[index] ?? empty;
         return { ...set, winner: setWinner(set) };
       }),
-      setsWon: setsWon(sets),
-      winner: matchWinner(sets),
+      setsWon: match.setsWon,
+      winner: match.winner,
     };
   }
 
@@ -126,12 +116,9 @@ export class TtTableComponent {
       data: match,
     });
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        this.updateMatchResult.emit({
-          matchId: match.match_id,
-          result,
-        });
+    dialogRef.afterClosed().subscribe((sets: SetScore[] | undefined) => {
+      if (sets) {
+        this.updateMatchResult.emit({ matchId: match.id, sets });
       }
     });
   }
@@ -149,21 +136,15 @@ export class TtTableComponent {
     dialogRef.afterClosed().subscribe((result) => {
       const match = this.startedMatch;
       if (result && match) {
-        const newGame = toGames([setWonBy(result.isPlayerA ? 1 : 2, Number(result.result))]);
-        const newGames = match.result.games.concat(newGame);
-        this.updateMatchResult.emit({
-          matchId: match.match_id,
-          result: {
-            games: newGames,
-          },
-        });
+        const sets = [...match.sets, setWonBy(result.isPlayerA ? 1 : 2, Number(result.result))];
+        this.updateMatchResult.emit({ matchId: match.id, sets });
       }
     });
   }
 
   startMatch(matchId: number) {
     this.startMatchOnTable.emit({
-      tableId: this.table.table_id,
+      tableId: this.table.id,
       matchId,
     });
   }
@@ -174,7 +155,7 @@ export class TtTableComponent {
 
   /** The index of the Set being entered: the first Set without a winner, else the one after the last. */
   private getGameNumber() {
-    const sets = toSets(this.startedMatch?.result.games ?? []);
+    const sets = this.startedMatch?.sets ?? [];
     const index = sets.findIndex((set) => setWinner(set) === null);
     return index >= 0 ? index : sets.length;
   }
@@ -182,7 +163,7 @@ export class TtTableComponent {
   /** "Zurück": the match was started by mistake and waits at the table again, as long as no Set is entered. */
   undoStartOfMatch() {
     if (this.startedMatch && this.canUndoStart) {
-      this.undoStart.emit({ matchId: this.startedMatch.match_id });
+      this.undoStart.emit({ matchId: this.startedMatch.id });
     }
   }
 }

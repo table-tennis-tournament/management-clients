@@ -8,7 +8,6 @@ import {
 } from '@angular/material/dialog';
 import { Match } from '../../match/match.model';
 import { formatResult, parseResult } from '../../../shared/result-entry/result-entry';
-import { toGames, toSets } from '../../match/games';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { MatDivider } from '@angular/material/list';
 import { MatFormField } from '@angular/material/form-field';
@@ -44,16 +43,16 @@ export class ResultDialogComponent implements OnInit {
   resultString = '';
 
   ngOnInit(): void {
-    this.resultString = formatResult(toSets(this.match.result.games));
+    this.resultString = formatResult(this.match.sets);
   }
 
-  /** Closes with the entered (possibly interim) result; input with an invalid token is not accepted. */
+  /** Closes with the entered (possibly interim) Sets; input with an invalid token is not accepted. */
   onOk() {
     const sets = parseResult(this.resultString);
     if (sets === null) {
       return;
     }
-    this.dialogRef.close({ games: toGames(sets) });
+    this.dialogRef.close(sets);
   }
 
   onCancel() {

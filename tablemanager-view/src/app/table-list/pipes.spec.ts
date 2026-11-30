@@ -4,8 +4,8 @@ import { SinglePlayerPipe } from './single-player.pipe';
 import { aPlayer } from '../testing/test-data';
 
 describe('the table manager pipes', () => {
-  const anna = aPlayer({ player_id: 1, first_name: 'Anna', last_name: 'Berg', club: 'TTC Mühringen' });
-  const bernd = aPlayer({ player_id: 2, first_name: 'Bernd', last_name: 'Kurz', club: 'SG Sossenheim' });
+  const anna = aPlayer({ id: 1, firstName: 'Anna', lastName: 'Berg', club: 'TTC Mühringen' });
+  const bernd = aPlayer({ id: 2, firstName: 'Bernd', lastName: 'Kurz', club: 'SG Sossenheim' });
 
   it('names a player and a doubles team, its first names cut to three letters', () => {
     const pipe = new PlayerNamePipe();

@@ -24,7 +24,15 @@ class TableService(
             .sortedBy { it.name.toIntOrNull() ?: Int.MAX_VALUE }
     }
 
-    fun getTable(id: Long): TTTable? = ttTableRepository.findById(id).orElse(null)
+    /**
+     * The Table status of every table, or only of the tables of [tableManager]; with [free] only the free ones
+     * (unlocked, nothing played or waiting).
+     */
+    fun getTableStatuses(tableManager: Long? = null, free: Boolean = false): List<TableStatus> {
+        val tables = if (tableManager == null) ttTableRepository.findAll() else getTablesForManager(tableManager)
+        val statuses = tableStatuses(tables, matchRepository.findByTableIds(tables.map { it.id }))
+        return if (free) statuses.filter { it.isFree() } else statuses
+    }
 
     fun getTableByName(name: String): TTTable? = ttTableRepository.findByName(name).orElse(null)
 
@@ -68,10 +76,17 @@ class TableService(
         return allSuccess
     }
 
-    /** Puts matches waiting at a table on the table named [tableName] as their second table. */
+    /**
+     * Puts matches waiting at a table on the table named [tableName] as their second table ("2.Tisch"). Only the
+     * matches waiting at one table that [isSecondTableAllowed] get a second table; otherwise nothing changes.
+     */
     @Transactional
     fun setMatchToSecondTable(tableName: String, matchIds: List<Long>): Boolean {
         val table = getTableByName(tableName) ?: return false
+        val matches = matchIds.map { matchService.getMatch(it) ?: return false }
+        val fromTableId = matches.map { it.tableId }.distinct().singleOrNull() ?: return false
+        val waiting = matchRepository.findByTableIds(listOf(fromTableId)).filter { it.tableId == fromTableId && it.state == MatchState.OnTable }
+        if (!isSecondTableAllowed(waiting)) return false
         return matchIds.map { matchService.assignSecondTable(it, table.id) }.all { it }
     }
 

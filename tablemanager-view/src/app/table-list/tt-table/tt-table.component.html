@@ -3,7 +3,7 @@
     <mat-card-title>
       <div class="d-flex justify-content-between w-100">
         <div>
-          <span matBadge="{{ table.table_number }}" matBadgeOverlap="false">Tisch</span>
+          <span matBadge="{{ table.number }}" matBadgeOverlap="false">Tisch</span>
         </div>
         <div>
           @if (secondCall) {
@@ -16,7 +16,7 @@
         @if (startedMatch) {
           <div>
             <mat-chip-set>
-              <mat-chip class="m-0" selected color="primary">{{ startedMatch.classification }}</mat-chip>
+              <mat-chip class="m-0" selected color="primary">{{ startedMatch.discipline?.name }}</mat-chip>
             </mat-chip-set>
           </div>
         }
@@ -37,7 +37,7 @@
           <p>Kein Spiel aktiv</p>
         </div>
       </div>
-      @for (match of table.matches; track match.match_id) {
+      @for (match of table.waiting; track match.id) {
         <app-match-item
           [match]="match"
           (callPlayersForMatch)="callPlayersForMatch.emit($event)"
@@ -60,17 +60,17 @@
         </div>
       </div>
       <div class="row">
-        <div class="col-5 text-truncate-custom" (click)="openGameDialog(startedMatch.players_a, true)">
+        <div class="col-5 text-truncate-custom" (click)="openGameDialog(startedMatch.sides[0].players, true)">
           <div [ngClass]="{ 'match-won': scoreboard.winner === 1 }" class="mat-body-strong mb-0 text-truncate-custom">
-            {{ startedMatch.players_a[0] | singlePlayer }}
+            {{ startedMatch.sides[0].players[0] | singlePlayer }}
           </div>
-          @if (startedMatch.players_a.length > 1) {
+          @if (startedMatch.sides[0].players.length > 1) {
             <div [ngClass]="{ 'match-won': scoreboard.winner === 1 }" class="mat-body-strong mb-0 text-truncate-custom">
-              {{ startedMatch.players_a[1] | singlePlayer }}
+              {{ startedMatch.sides[0].players[1] | singlePlayer }}
             </div>
           }
-          @if (startedMatch.players_a.length === 1) {
-            <div class="text-truncate-custom">{{ startedMatch.players_a | clubName }}</div>
+          @if (startedMatch.sides[0].players.length === 1) {
+            <div class="text-truncate-custom">{{ startedMatch.sides[0].players | clubName }}</div>
           }
         </div>
         @for (set of scoreboard.sets; track $index) {
@@ -85,17 +85,17 @@
         </div>
       </div>
       <div class="row">
-        <div class="col-5 text-truncate-custom" (click)="openGameDialog(startedMatch.players_b, false)">
+        <div class="col-5 text-truncate-custom" (click)="openGameDialog(startedMatch.sides[1].players, false)">
           <div [ngClass]="{ 'match-won': scoreboard.winner === 2 }" class="mat-body-strong mb-0 text-truncate-custom">
-            {{ startedMatch.players_b[0] | singlePlayer }}
+            {{ startedMatch.sides[1].players[0] | singlePlayer }}
           </div>
-          @if (startedMatch.players_b.length > 1) {
+          @if (startedMatch.sides[1].players.length > 1) {
             <div [ngClass]="{ 'match-won': scoreboard.winner === 2 }" class="mat-body-strong mb-0 text-truncate-custom">
-              {{ startedMatch.players_b[1] | singlePlayer }}
+              {{ startedMatch.sides[1].players[1] | singlePlayer }}
             </div>
           }
-          @if (startedMatch.players_b.length === 1) {
-            <div class="text-truncate-custom">{{ startedMatch.players_b | clubName }}</div>
+          @if (startedMatch.sides[1].players.length === 1) {
+            <div class="text-truncate-custom">{{ startedMatch.sides[1].players | clubName }}</div>
           }
         </div>
         @for (set of scoreboard.sets; track $index) {

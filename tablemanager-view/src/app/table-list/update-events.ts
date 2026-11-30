@@ -32,7 +32,7 @@ export function tablemanagerUpdates(displayedTables: () => Table[]): UpdateClien
     ignored: ['TABLE_LOCKED', 'TABLE_UNLOCKED'],
     resync: ['tables'],
     isRelevant: (_target, scope) => {
-      const displayedIds = displayedTables().map((table) => table.table_id);
+      const displayedIds = displayedTables().map((table) => table.id);
       return displayedIds.length === 0 || touchesAny(scope.tableIds, displayedIds);
     },
   };

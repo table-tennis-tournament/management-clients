@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TableDto } from '../../../tabledto.model';
+import { matchesAt, TableStatus } from '../../../../shared/table-status/table-status';
 import { MatchToTable } from './matchtotable.model';
 import { Match } from '../../../../shared/data/match.model';
 import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
@@ -17,7 +17,7 @@ import { DisciplineNamePipe } from '../../../../shared/pipes/discipline-name.pip
 })
 export class TtTableContentComponent {
   @Input({ required: true })
-  table!: TableDto;
+  table!: TableStatus;
 
   /** The table card has little room: it shows a discipline's short name where it has one. */
   @Input()
@@ -29,8 +29,18 @@ export class TtTableContentComponent {
   @Output()
   assignMatchToTable = new EventEmitter<MatchToTable>();
 
+  /** Whether a match is being played or waits at the table. */
+  hasMatches(): boolean {
+    return matchesAt(this.table).length > 0;
+  }
+
+  /** The discipline the card names: of the match being played, else of the first waiting one. */
+  discipline(): { id: number; name: string } | null {
+    return (this.table.playing ?? this.table.waiting[0])?.discipline ?? null;
+  }
+
   private isDropDataValid(event: CdkDragDrop<Match, Match>) {
-    return (!this.table.matches || !this.table.matches[0]) && event.item.data;
+    return !this.hasMatches() && event.item.data;
   }
 
   drop(event: CdkDragDrop<Match, Match>) {

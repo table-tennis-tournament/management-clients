@@ -1,6 +1,5 @@
 import { DisciplineTypePipe } from './discipline-type.pipe';
 import { ResultPipe } from './result.pipe';
-import { TtMatchDisciplinePipe } from './tt-match-discipline.pipe';
 import { TtPlayerNameReducerPipe } from './tt-player-name-reducer.pipe';
 import { aPlayer, aSidePlayer } from '../../testing/test-data';
 
@@ -69,13 +68,6 @@ describe('the shared pipes', () => {
 
     it('shows nothing for a stage it does not know', () => {
       expect(pipe.transform({ id: 9, name: 'Gruppenspiel' })).toBeUndefined();
-    });
-  });
-
-  describe('ttMatchDiscipline', () => {
-    it('names the discipline and the stage of a match', () => {
-      const match = { type: { id: 1, name: 'Herren A' }, matchType: { id: 1, name: 'Finale' } } as any;
-      expect(new TtMatchDisciplinePipe().transform(match)).toBe('Herren A Finale');
     });
   });
 });

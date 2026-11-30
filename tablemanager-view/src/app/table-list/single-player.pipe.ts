@@ -4,6 +4,6 @@ import { Player } from './match/player.model';
 @Pipe({ name: 'singlePlayer' })
 export class SinglePlayerPipe implements PipeTransform {
   transform(value: Player): string {
-    return value.first_name + ' ' + value.last_name;
+    return value.firstName + ' ' + value.lastName;
   }
 }

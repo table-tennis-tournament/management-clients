@@ -1,4 +1,4 @@
-<mat-card [tomaTypeColor]="table?.matches[0]?.type?.id" [typeColors]="typeColors">
+<mat-card [tomaTypeColor]="disciplineId()" [typeColors]="typeColors">
   <mat-card-content class="p-2">
     <toma-tt-table-content
       [table]="table"
@@ -25,7 +25,7 @@
           @if (isGameAvailable()) {
             <button mat-button (click)="freeTable.emit(table)">Frei</button>
           }
-          @if (table?.matches?.length === 1) {
+          @if (hasSingleMatch()) {
             <button mat-button (click)="resultForTable.emit(table)">Eingeben</button>
           }
         </mat-panel-description>
@@ -45,7 +45,7 @@
                 <button mat-button (click)="removeFromTable.emit(table)">Entfernen</button>
               }
               <button mat-button (click)="printTable.emit(table)">Drucken</button>
-              @if (canUseSecondTable()) {
+              @if (table.secondTableAllowed) {
                 <button mat-button (click)="assignSecondTable.emit(table)">2.Tisch</button>
               }
             </span>

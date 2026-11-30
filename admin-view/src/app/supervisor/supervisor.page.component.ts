@@ -24,6 +24,7 @@ import {
   SelectDiscipline,
 } from './redux/matchlist.actions';
 import { ResultModalComponent } from '../table/table-list/result-modal/result-modal.component';
+import { resultEntryOf } from '../table/table-list/result-modal/ttmatch-result.model';
 import { ResultForMatch } from '../table/redux/table.actions';
 import { getDisciplineState } from '../discipline/redux';
 import { MatDialog } from '@angular/material/dialog';
@@ -87,7 +88,7 @@ export class SupervisorPageComponent implements OnInit {
   onResultForMatch(match: Match) {
     const dialogRef = this.dialog.open(ResultModalComponent, {
       width: '250px',
-      data: { match },
+      data: { match: resultEntryOf(match) },
     });
 
     dialogRef.afterClosed().subscribe((matchResult) => {

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { TableDto } from '../tabledto.model';
+import { TableStatus } from '../../shared/table-status/table-status';
 
 export enum TableActionTypes {
   Load = '[Table] Load',
@@ -43,7 +43,7 @@ export class LoadTables implements Action {
 export class LoadTablesSuccess implements Action {
   readonly type = TableActionTypes.LoadSuccess;
 
-  constructor(public payload: TableDto[]) {}
+  constructor(public payload: TableStatus[]) {}
 }
 
 export class LoadTablesError implements Action {

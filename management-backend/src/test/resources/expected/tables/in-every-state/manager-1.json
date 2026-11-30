@@ -1,122 +1,166 @@
 [ {
-  "table_id" : 1,
-  "table_number" : 1,
-  "table_manager_id" : 1,
-  "matches" : [ {
-    "match_id" : 2,
-    "result" : {
-      "games" : [ ],
-      "games_won_player_a" : 0,
-      "games_won_player_b" : 0
-    },
-    "players_a" : [ {
-      "player_id" : 3,
-      "first_name" : "First3",
-      "last_name" : "Last3",
-      "club" : "TTV Musterstadt",
-      "call_count" : 1,
-      "call_requested" : false
-    } ],
-    "players_b" : [ {
-      "player_id" : 4,
-      "first_name" : "First4",
-      "last_name" : "Last4",
-      "club" : "",
-      "call_count" : 1,
-      "call_requested" : false
-    } ],
-    "stage" : "Gruppenspiel",
-    "classification" : "Herren",
+  "id" : 1,
+  "number" : 1,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ {
+    "id" : 2,
     "state" : "OnTable",
+    "discipline" : {
+      "id" : 1,
+      "name" : "Herren"
+    },
+    "group" : {
+      "id" : 1,
+      "name" : "A"
+    },
+    "stage" : "Gruppenspiel",
+    "sides" : [ {
+      "players" : [ {
+        "id" : 3,
+        "firstName" : "First3",
+        "lastName" : "Last3",
+        "club" : "TTV Musterstadt",
+        "callNumber" : 1,
+        "callRequested" : false
+      } ]
+    }, {
+      "players" : [ {
+        "id" : 4,
+        "firstName" : "First4",
+        "lastName" : "Last4",
+        "club" : "",
+        "callNumber" : 1,
+        "callRequested" : false
+      } ]
+    } ],
+    "sets" : [ ],
+    "setsWon" : {
+      "player1" : 0,
+      "player2" : 0
+    },
+    "winner" : null,
     "callNumber" : 1,
     "requestedCallNumber" : 0,
-    "firstCallTime" : "2026-11-16T10:00:00+01:00"
+    "firstCallTime" : "2026-11-16T10:00:00+01:00",
+    "startTime" : "2026-11-16T10:00:00+01:00",
+    "otherTableNumber" : null
   } ]
 }, {
-  "table_id" : 2,
-  "table_number" : 2,
-  "table_manager_id" : 1,
-  "matches" : [ {
-    "match_id" : 4,
-    "result" : {
-      "games" : [ ],
-      "games_won_player_a" : 0,
-      "games_won_player_b" : 0
-    },
-    "players_a" : [ {
-      "player_id" : 1,
-      "first_name" : "First1",
-      "last_name" : "Last1",
-      "club" : "TTV Musterstadt",
-      "call_count" : 1,
-      "call_requested" : false
-    }, {
-      "player_id" : 2,
-      "first_name" : "First2",
-      "last_name" : "Last2",
-      "club" : "",
-      "call_count" : 1,
-      "call_requested" : false
-    } ],
-    "players_b" : [ {
-      "player_id" : 3,
-      "first_name" : "First3",
-      "last_name" : "Last3",
-      "club" : "TTV Musterstadt",
-      "call_count" : 2,
-      "call_requested" : false
-    }, {
-      "player_id" : 4,
-      "first_name" : "First4",
-      "last_name" : "Last4",
-      "club" : "",
-      "call_count" : 2,
-      "call_requested" : false
-    } ],
-    "stage" : "Finale",
-    "classification" : "Herren-Doppel",
+  "id" : 2,
+  "number" : 2,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ {
+    "id" : 4,
     "state" : "OnTable",
+    "discipline" : {
+      "id" : 2,
+      "name" : "Herren-Doppel"
+    },
+    "group" : null,
+    "stage" : "Finale",
+    "sides" : [ {
+      "players" : [ {
+        "id" : 1,
+        "firstName" : "First1",
+        "lastName" : "Last1",
+        "club" : "TTV Musterstadt",
+        "callNumber" : 1,
+        "callRequested" : false
+      }, {
+        "id" : 2,
+        "firstName" : "First2",
+        "lastName" : "Last2",
+        "club" : "",
+        "callNumber" : 1,
+        "callRequested" : false
+      } ]
+    }, {
+      "players" : [ {
+        "id" : 3,
+        "firstName" : "First3",
+        "lastName" : "Last3",
+        "club" : "TTV Musterstadt",
+        "callNumber" : 2,
+        "callRequested" : false
+      }, {
+        "id" : 4,
+        "firstName" : "First4",
+        "lastName" : "Last4",
+        "club" : "",
+        "callNumber" : 2,
+        "callRequested" : false
+      } ]
+    } ],
+    "sets" : [ ],
+    "setsWon" : {
+      "player1" : 0,
+      "player2" : 0
+    },
+    "winner" : null,
     "callNumber" : 2,
     "requestedCallNumber" : 0,
-    "firstCallTime" : "2026-11-16T10:00:00+01:00"
+    "firstCallTime" : "2026-11-16T10:00:00+01:00",
+    "startTime" : "2026-11-16T10:00:00+01:00",
+    "otherTableNumber" : null
   } ]
 }, {
-  "table_id" : 3,
-  "table_number" : 3,
-  "table_manager_id" : 1,
-  "matches" : [ {
-    "match_id" : 6,
-    "result" : {
-      "games" : [ ],
-      "games_won_player_a" : 0,
-      "games_won_player_b" : 0
-    },
-    "players_a" : [ {
-      "player_id" : 5,
-      "first_name" : "First5",
-      "last_name" : "Last5",
-      "club" : "",
-      "call_count" : 1,
-      "call_requested" : false
-    } ],
-    "players_b" : [ {
-      "player_id" : 6,
-      "first_name" : "First6",
-      "last_name" : "Last6",
-      "club" : "",
-      "call_count" : 3,
-      "call_requested" : false
-    } ],
-    "stage" : "Gruppenspiel",
-    "classification" : "Herren",
+  "id" : 3,
+  "number" : 3,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : {
+    "id" : 6,
     "state" : "Started",
+    "discipline" : {
+      "id" : 1,
+      "name" : "Herren"
+    },
+    "group" : {
+      "id" : 1,
+      "name" : "A"
+    },
+    "stage" : "Gruppenspiel",
+    "sides" : [ {
+      "players" : [ {
+        "id" : 5,
+        "firstName" : "First5",
+        "lastName" : "Last5",
+        "club" : "",
+        "callNumber" : 1,
+        "callRequested" : false
+      } ]
+    }, {
+      "players" : [ {
+        "id" : 6,
+        "firstName" : "First6",
+        "lastName" : "Last6",
+        "club" : "",
+        "callNumber" : 3,
+        "callRequested" : false
+      } ]
+    } ],
+    "sets" : [ ],
+    "setsWon" : {
+      "player1" : 0,
+      "player2" : 0
+    },
+    "winner" : null,
     "callNumber" : 3,
     "requestedCallNumber" : 0,
-    "firstCallTime" : "2026-11-16T10:00:00+01:00"
-  } ]
+    "firstCallTime" : "2026-11-16T10:00:00+01:00",
+    "startTime" : "2026-11-16T10:00:00+01:00",
+    "otherTableNumber" : null
+  },
+  "waiting" : [ ]
 }, {
-  "table_id" : 4,
-  "table_number" : 4,
-  "table_manager_id" : 1,
-  "matches" : [ ]
+  "id" : 4,
+  "number" : 4,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
 } ]

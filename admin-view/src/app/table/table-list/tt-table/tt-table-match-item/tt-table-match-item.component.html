@@ -1,49 +1,41 @@
-@if (matches?.length === 1) {
+@if (shown(); as match) {
   <span class="text-truncate">
     <div class="d-flex justify-content-center">
-      @if (!matches[0].playGroup) {
-        <b>{{ matches[0].matchType?.name }}</b>
-      }
-      @if (matches[0].playGroup) {
-        <b>Gruppe {{ matches[0].playGroup.name }}</b>
-      }
+      <b>{{ stage(match) }}</b>
     </div>
-    @if (matches[0].sets.length) {
+    @if (match.sets.length) {
       <div class="d-flex align-items-center gap-2">
-        <b>{{ matches[0].sets | resultPipe: 1 }}:{{ matches[0].sets | resultPipe: 2 }}</b>
-        <span class="set-points">{{ setPoints(matches[0]) }}</span>
+        <b>{{ match.setsWon.player1 }}:{{ match.setsWon.player2 }}</b>
+        <span class="set-points">{{ setPoints(match) }}</span>
       </div>
     }
-    @if (isPlaying(matches[0]) && playingMinutes(matches[0]) !== null) {
+    @if (isPlaying(match) && playingMinutes(match) !== null) {
       <div class="d-flex align-items-center call-info">
-        Läuft seit {{ matches[0].startTime | date: 'HH:mm' }} · {{ playingMinutes(matches[0]) }} min
+        Läuft seit {{ match.startTime | date: 'HH:mm' }} · {{ playingMinutes(match) }} min
       </div>
     }
     <div class="d-flex align-items-center text-truncate-custom">
-      {{ matches[0].team1 | ttPlayerNameReducer }}
+      {{ match.sides[0].players | ttPlayerNameReducer }}
     </div>
     <div class="d-flex align-items-center text-truncate-custom">
-      {{ matches[0].team2 | ttPlayerNameReducer }}
+      {{ match.sides[1].players | ttPlayerNameReducer }}
     </div>
-    @if (calls(matches[0]) > 0) {
-      <div class="d-flex align-items-center call-info" [class.last-call]="calls(matches[0]) >= 3">
-        {{ calls(matches[0]) }}. Aufruf · seit {{ waitingMinutes(matches[0]) }} min
-        @if (matches[0].requestedCallNumber) {
-          · {{ matches[0].requestedCallNumber }}. angefordert
+    @if (calls(match) > 0) {
+      <div class="d-flex align-items-center call-info" [class.last-call]="calls(match) >= 3">
+        {{ calls(match) }}. Aufruf · seit {{ waitingMinutes(match) }} min
+        @if (match.requestedCallNumber) {
+          · {{ match.requestedCallNumber }}. angefordert
         }
       </div>
     }
+    @if (waitingBesides() > 0) {
+      <div class="d-flex align-items-center call-info">+{{ waitingBesides() }} wartend</div>
+    }
   </span>
-}
-@if (matches?.length > 1) {
+} @else if (table.waiting.length > 1) {
   <span>
-    <b>
-      Gruppe
-      @if (matches[0].playGroup) {
-        {{ matches[0].playGroup.name }}
-      }
-    </b>
+    <b>{{ stage(table.waiting[0]) }}</b>
     <br />
-    Offene Spiele: {{ matches.length }}
+    Offene Spiele: {{ table.waiting.length }}
   </span>
 }

@@ -6,7 +6,8 @@ import { Table } from './table.model';
 import { TtTableComponent } from './tt-table.component';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
-import { aMatch, aPlayer, aResult, aTable } from '../../testing/test-data';
+import { aMatch, aPlayer, aTable } from '../../testing/test-data';
+import { matchWinner, SetScore, setsWon } from '../../shared/result-entry/result-entry';
 
 describe('the table card of a table manager', () => {
   let card: TtTableComponent;
@@ -14,20 +15,24 @@ describe('the table card of a table manager', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let emitted: Record<string, unknown[]>;
 
-  const anna = aPlayer({ player_id: 1, first_name: 'Anna', last_name: 'Berg', call_count: 1 });
-  const bernd = aPlayer({ player_id: 2, first_name: 'Bernd', last_name: 'Kurz', call_count: 1 });
-  const game = (a: number, b: number) => ({ score_player_a: a, score_player_b: b });
-  const started = (games = [game(11, 5), game(9, 11)]): Match =>
-    aMatch({
-      match_id: 7,
-      state: 'Started',
-      callNumber: 1,
-      players_a: [anna],
-      players_b: [bernd],
-      result: aResult({ games }),
+  const anna = aPlayer({ id: 1, firstName: 'Anna', lastName: 'Berg', callNumber: 1 });
+  const bernd = aPlayer({ id: 2, firstName: 'Bernd', lastName: 'Kurz', callNumber: 1 });
+  const game = (a: number, b: number): SetScore => ({ pointsPlayer1: a, pointsPlayer2: b });
+  /** The match being played, with the Sets won and the winner the backend sends for [sets]. */
+  const started = (sets = [game(11, 5), game(9, 11)]): Match =>
+    aMatch(
+      { id: 7, state: 'Started', callNumber: 1, sets, setsWon: setsWon(sets), winner: matchWinner(sets) },
+      [anna],
+      [bernd]
+    );
+  const waiting = (callNumber: number): Match => aMatch({ id: 8, state: 'OnTable', callNumber });
+  const tableWith = (...matches: Match[]): Table =>
+    aTable({
+      id: 30,
+      number: 3,
+      playing: matches.find((match) => match.state === 'Started') ?? null,
+      waiting: matches.filter((match) => match.state === 'OnTable'),
     });
-  const waiting = (callNumber: number): Match => aMatch({ match_id: 8, state: 'OnTable', callNumber });
-  const tableWith = (...matches: Match[]): Table => aTable({ table_id: 30, table_number: 3, matches });
 
   beforeEach(() => {
     dialogClosed = new Subject();
@@ -50,7 +55,7 @@ describe('the table card of a table manager', () => {
   it('shows the scoreboard of the started match with five Sets', () => {
     card.table = tableWith(started(), waiting(1));
 
-    expect(card.startedMatch?.match_id).toBe(7);
+    expect(card.startedMatch?.id).toBe(7);
     expect(card.scoreboard).toEqual({
       sets: [
         { pointsPlayer1: 11, pointsPlayer2: 5, winner: 1 },
@@ -113,10 +118,10 @@ describe('the table card of a table manager', () => {
 
     card.openResultDialog();
     dialogClosed.next(undefined);
-    dialogClosed.next({ games: [game(11, 1)] });
+    dialogClosed.next([game(11, 1)]);
 
     expect(dialog.open.mock.calls).toEqual([[ResultDialogComponent, { width: '400px', data: match }]]);
-    expect(emitted['updateMatchResult']).toEqual([{ matchId: 7, result: { games: [game(11, 1)] } }]);
+    expect(emitted['updateMatchResult']).toEqual([{ matchId: 7, sets: [game(11, 1)] }]);
   });
 
   it('adds the next Set won by a Side, with the loser points entered in the game dialog', () => {
@@ -128,9 +133,7 @@ describe('the table card of a table manager', () => {
     ]);
 
     dialogClosed.next({ isPlayerA: false, result: '10' });
-    expect(emitted['updateMatchResult']).toEqual([
-      { matchId: 7, result: { games: [game(11, 5), game(9, 11), game(10, 12)] } },
-    ]);
+    expect(emitted['updateMatchResult']).toEqual([{ matchId: 7, sets: [game(11, 5), game(9, 11), game(10, 12)] }]);
   });
 
   it('names an empty 0:0 Set when there is one', () => {

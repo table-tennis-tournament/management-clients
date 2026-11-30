@@ -59,8 +59,10 @@ Full system: `docker compose up -d --build` starts MariaDB, CUPS, the backend (p
   `tables`, `queue`, `players`, `settings`) at `/ttt-websocket`. Clients filter by the event's scope and re-fetch
   over REST (ADR 0002, ADR 0003). A new use case needs its domain event, its outbound mapping and an expected event
   file.
-- **Shared client modules are identical copies.** `src/app/shared/update-events/`, `result-entry/` and
-  `match-state/` exist in every client that uses them, byte for byte. Change all copies together.
+- **Shared client modules are identical copies.** `src/app/shared/update-events/`, `result-entry/`, `match-state/`
+  and `table-status/` exist in every client that uses them, byte for byte. Change all copies together.
+- **Clients render the Table status, they do not derive it.** What is at a table (the match being played, the waiting
+  matches, Sets won, calls, "2.Tisch") comes from `GET /api/v2/tables`, built by `tableStatuses` in the backend.
 - **Tests compare whole results.** Backend tests compare complete JSON bodies, events, database rows and objects
   (`ExpectedJson`, `DatabaseHelper`, fixed `Clock` and ids). Client specs reuse the backend's recorded events from
   `management-backend/src/test/resources/expected/events/`. A changed expected file is a behaviour change: review it.

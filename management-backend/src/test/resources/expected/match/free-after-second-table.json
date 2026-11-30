@@ -1,0 +1,8 @@
+[ {
+  "id" : 3,
+  "number" : 3,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+} ]

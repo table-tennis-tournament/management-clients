@@ -1,26 +1,26 @@
-<h1 mat-dialog-title>Match Nr. {{ match.match_id }}</h1>
+<h1 mat-dialog-title>Match Nr. {{ match.id }}</h1>
 <div mat-dialog-content>
   <div class="row">
     <div class="col-8">
-      <div class="mat-body-strong mb-0">{{ match.players_a | playerName }}</div>
-      @if (match.players_a.length === 1) {
-        <div>({{ match.players_a | clubName }})</div>
+      <div class="mat-body-strong mb-0">{{ match.sides[0].players | playerName }}</div>
+      @if (match.sides[0].players.length === 1) {
+        <div>({{ match.sides[0].players | clubName }})</div>
       }
     </div>
     <div class="col-4">
-      <div class="mat-display-1 mb-0">{{ match.result.games_won_player_a }}</div>
+      <div class="mat-display-1 mb-0">{{ match.setsWon.player1 }}</div>
     </div>
   </div>
   <mat-divider></mat-divider>
   <div class="row">
     <div class="col-8">
-      <div class="mat-body-strong mb-0">{{ match.players_b | playerName }}</div>
-      @if (match.players_b.length === 1) {
-        <div>({{ match.players_b | clubName }})</div>
+      <div class="mat-body-strong mb-0">{{ match.sides[1].players | playerName }}</div>
+      @if (match.sides[1].players.length === 1) {
+        <div>({{ match.sides[1].players | clubName }})</div>
       }
     </div>
     <div class="col-4">
-      <div class="mat-display-1 mb-0">{{ match.result.games_won_player_b }}</div>
+      <div class="mat-display-1 mb-0">{{ match.setsWon.player2 }}</div>
     </div>
   </div>
   <div class="row">

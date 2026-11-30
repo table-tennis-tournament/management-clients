@@ -1,8 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TableDto } from '../../tabledto.model';
+import { matchesAt, TableStatus } from '../../../shared/table-status/table-status';
 import { MatchToTable } from './tt-table-content/matchtotable.model';
 import { ShortNameMap, TypeColorMap } from '../../../settings/settings.model';
-import { canUseSecondTable, matchesOnTwoTables } from '../../table-actions';
 import { MatCard, MatCardContent, MatCardActions } from '@angular/material/card';
 import { TypeColorDirective } from '../../../shared/directives/type-color.directive';
 import { TtTableContentComponent } from './tt-table-content/tt-table-content.component';
@@ -34,7 +33,7 @@ import {
 })
 export class TtTableComponent {
   @Input({ required: true })
-  table!: TableDto;
+  table!: TableStatus;
 
   @Input()
   typeColors: TypeColorMap = {};
@@ -61,25 +60,25 @@ export class TtTableComponent {
   unLockTable = new EventEmitter<number>();
 
   @Output()
-  freeTable = new EventEmitter<TableDto>();
+  freeTable = new EventEmitter<TableStatus>();
 
   @Output()
-  takeBackTable = new EventEmitter<TableDto>();
+  takeBackTable = new EventEmitter<TableStatus>();
 
   @Output()
-  printTable = new EventEmitter<TableDto>();
+  printTable = new EventEmitter<TableStatus>();
 
   @Output()
-  assignSecondTable = new EventEmitter<TableDto>();
+  assignSecondTable = new EventEmitter<TableStatus>();
 
   @Output()
-  resultForTable = new EventEmitter<TableDto>();
+  resultForTable = new EventEmitter<TableStatus>();
 
   @Output()
   assignMatchToTable = new EventEmitter<MatchToTable>();
 
   @Output()
-  removeFromTable = new EventEmitter<TableDto>();
+  removeFromTable = new EventEmitter<TableStatus>();
 
   @Output()
   refreshTables = new EventEmitter<any>();
@@ -99,15 +98,21 @@ export class TtTableComponent {
   }
 
   public isGameAvailable() {
-    return this.table !== null && this.table.matches !== null && this.table.matches.length > 0;
+    return matchesAt(this.table).length > 0;
+  }
+
+  /** Exactly one match is at the table, so its result can be entered and it can be printed. */
+  public hasSingleMatch() {
+    return matchesAt(this.table).length === 1;
   }
 
   /** "Entfernen" only takes a match off this table when it also waits at another one. */
   public hasMatchOnTwoTables() {
-    return matchesOnTwoTables(this.table).length > 0;
+    return this.table.waiting.some((match) => match.otherTableNumber != null);
   }
 
-  public canUseSecondTable() {
-    return canUseSecondTable(this.table);
+  /** The discipline the card is coloured in: of the match being played, else of the first waiting one. */
+  public disciplineId(): number | undefined {
+    return (this.table.playing ?? this.table.waiting[0])?.discipline?.id;
   }
 }

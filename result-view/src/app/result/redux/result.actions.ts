@@ -2,7 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { DisciplineGroup } from '../data/discipline.group';
 import { DisciplineStage } from '../data/discipline.stage';
 import { Match } from '../data/match';
-import { ResultTable } from '../data/table';
+import { TableStatus } from '../../shared/table-status/table-status';
 import { Type } from '../data/type';
 
 export const loadTypes = createAction('[Types] Load');
@@ -28,6 +28,6 @@ export const selectTables = createAction('[Tables] Select');
 
 export const loadTables = createAction('[Tables] Load');
 
-export const loadTablesSuccess = createAction('[Tables] Load Success', props<{ tables: ResultTable[] }>());
+export const loadTablesSuccess = createAction('[Tables] Load Success', props<{ tables: TableStatus[] }>());
 
 export const loadTablesError = createAction('[Tables] Load Error');

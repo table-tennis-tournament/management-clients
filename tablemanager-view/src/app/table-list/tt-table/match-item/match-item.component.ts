@@ -32,7 +32,7 @@ export class MatchItemComponent {
 
   /** The highest call of a Side's players, for its badge from the Second call on. */
   highestCall(side: Player[]): number {
-    return Math.max(0, ...side.map((player) => player.call_count));
+    return Math.max(0, ...side.map((player) => player.callNumber));
   }
 
   canCall(): boolean {
@@ -46,7 +46,7 @@ export class MatchItemComponent {
   /** Asks who is missing and requests their next call. */
   callPlayers() {
     choosePlayersToCall(this.dialog, this.match).subscribe((playerIds) =>
-      this.callPlayersForMatch.emit({ matchId: this.match.match_id, playerIds })
+      this.callPlayersForMatch.emit({ matchId: this.match.id, playerIds })
     );
   }
 }

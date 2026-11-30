@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Match } from '../../../shared/data/match.model';
+import { TableMatch } from '../../../shared/table-status/table-status';
 
 import {
   MAT_DIALOG_DATA,
@@ -36,13 +36,13 @@ import { TtPlayerNameReducerPipe } from '../../../shared/pipes/tt-player-name-re
 })
 export class SelectMatchModalComponent {
   dialogRef = inject<MatDialogRef<SelectMatchModalComponent>>(MatDialogRef);
-  matches = inject<Match[]>(MAT_DIALOG_DATA);
+  matches = inject<TableMatch[]>(MAT_DIALOG_DATA);
 
   currentValues: boolean[] = [];
 
   getSelectedMatches() {
     // ugly solution because [(ngModel)]=match.isPlayable is not working
-    const result: Match[] = [];
+    const result: TableMatch[] = [];
     this.currentValues.forEach((x, index) => {
       if (x) {
         result.push(this.matches[index]);

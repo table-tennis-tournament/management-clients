@@ -19,8 +19,8 @@ export class MatchEffects {
   updateMatchResult$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MatchActions.updateMatchResult),
-      switchMap(({ matchId, result }) =>
-        this.matchService.updateMatchResult(matchId, result).pipe(
+      switchMap(({ matchId, sets }) =>
+        this.matchService.updateMatchResult(matchId, sets).pipe(
           map(() => MatchActions.updateMatchResultSuccess()),
           catchError(() => of(MatchActions.updateMatchResultError()))
         )
@@ -42,8 +42,8 @@ export class MatchEffects {
   finishMatch = createEffect(() =>
     this.actions$.pipe(
       ofType(MatchActions.finishMatch),
-      switchMap(({ matchId, result }) =>
-        this.matchService.finishMatch(matchId, result).pipe(
+      switchMap(({ matchId, sets }) =>
+        this.matchService.finishMatch(matchId, sets).pipe(
           map(() => MatchActions.finishMatchSuccess()),
           catchError(() => of(MatchActions.finishMatchError()))
         )

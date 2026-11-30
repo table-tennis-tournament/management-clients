@@ -47,8 +47,7 @@ A public-facing application intended for display on monitors or projectors in th
 
 Paths include the backend's `/api/v2` prefix; the full lists are in the other specifications.
 
-- `GET /api/v2/tables?table_manager={id}`: tables and matches of one table manager, used for resynchronization.
 - `GET /api/v2/match/typeid/{typeId}`: matches of a discipline, used by the result view.
-- `GET /api/v2/table/all`: every table with its matches, used by the result view's tables.
+- `GET /api/v2/tables`: the Table status of every table, used by the result view's tables (and with `?table_manager={id}` by the table manager).
 - `GET /api/v2/match/played/all`: recently finished matches.
 - `GET /api/v2/testsocket`: kept for the legacy clients; answers `{"success": true}` and sends nothing.

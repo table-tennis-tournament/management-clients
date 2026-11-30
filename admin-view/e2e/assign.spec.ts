@@ -304,7 +304,7 @@ test.describe('Zuweiser View', () => {
       await expect(tableCard(page, 2)).toContainText('Offene Spiele: 6', { timeout: 15000 });
 
       // the table manager of table 2 starts match 244 there
-      const tables: Array<{ id: number; number: number }> = await (await request.get('/api/v2/table/all')).json();
+      const tables: Array<{ id: number; number: number }> = await (await request.get('/api/v2/tables')).json();
       const table2 = tables.find((table) => table.number === 2)!;
       expect((await request.post(`/api/v2/match/start/244/${table2.id}`)).ok()).toBeTruthy();
 
@@ -339,7 +339,9 @@ test.describe('Zuweiser View', () => {
 
     await card.getByRole('button', { name: 'Sperren' }).click();
     await expect(card).toContainText('Gesperrt', { timeout: 15000 });
-    expect((await (await request.get('/api/v2/table/free')).json()).map((table: any) => table.number)).not.toContain(2);
+    expect(
+      (await (await request.get('/api/v2/tables?free=true')).json()).map((table: any) => table.number)
+    ).not.toContain(2);
 
     await card.getByRole('button', { name: 'Entsperren' }).click();
     await expect(card).toContainText('Frei', { timeout: 15000 });

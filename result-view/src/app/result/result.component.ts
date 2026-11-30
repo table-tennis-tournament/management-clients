@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { DisciplineGroup } from './data/discipline.group';
 import { DisciplineStage } from './data/discipline.stage';
 import { Match } from './data/match';
-import { ResultTable } from './data/table';
+import { TableStatus } from '../shared/table-status/table-status';
 import { Type } from './data/type';
 import * as ResultActions from './redux/result.actions';
 import {
@@ -37,7 +37,7 @@ export class ResultComponent implements OnInit {
   groups$: Observable<DisciplineGroup[]>;
   selectedTypeId$: Observable<number | null>;
   showsTables$: Observable<boolean>;
-  tables$: Observable<ResultTable[]>;
+  tables$: Observable<TableStatus[]>;
 
   constructor(private store: Store<AppState>) {
     this.types$ = store.pipe(select(getTypes));

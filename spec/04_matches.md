@@ -38,7 +38,8 @@ announces, 2 or 3; 0 while none waits) and `firstCallTime`. Like `startTime`
 Administrators use a "Match List" or "Supervisor View" to plan matches:
 - **Playability**: A match is *playable* when both Sides are present and none of its players is in a match on a table, in any discipline (`isPlayable` on every Match DTO).
 - **Queue**: Matches (or a group of matches) are added to the Queue at a position and can be moved or removed.
-- **Second table**: A group of at least four players may play on two tables ("2.Tisch"). Its matches at a table then
+- **Second table**: A group of at least four players may play on two tables ("2.Tisch"); the backend rejects it
+  otherwise (see `secondTableAllowed` in [Tables](03_tables.md)). Its matches at a table then
   wait at a second, free table as well (`secondTableId`, `secondTableNumber` on the Match DTO). A match is started at
   one of its two tables and leaves the other; it cannot be started at a third.
 - **Auto-start**: When the Queue is active, the system puts the first playable entry on a free table (At Table, as an assignment would); an entry that shares a player with an earlier, unplayable entry waits. Its matches are called there, and the table manager starts the one whose players have arrived.

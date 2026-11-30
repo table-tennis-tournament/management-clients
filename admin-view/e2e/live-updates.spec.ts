@@ -19,8 +19,7 @@ test.describe('Live updates of the newer topics and after a reconnect', () => {
     page,
     request,
   }) => {
-    const tables = await (await request.get('/api/v2/table/all')).json();
-    const free = tables.find((table: any) => table.matches.length === 0 && !table.isLocked);
+    const [free] = await (await request.get('/api/v2/tables?free=true')).json();
     expect(free).toBeTruthy();
 
     await page.goto('/admin-view/tableView');
