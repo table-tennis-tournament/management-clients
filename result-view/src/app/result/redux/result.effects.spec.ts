@@ -8,16 +8,17 @@ import { toArray } from 'rxjs/operators';
 import { describe, expect, it, vi } from 'vitest';
 import { DisciplineTabService } from '../services/discipline-tab.service';
 import { MatchService } from '../services/match.service';
+import { TableService } from '../services/table.service';
 import { TypeService } from '../services/type.service';
 import * as ResultActions from './result.actions';
 import { ResultEffects } from './result.effects';
-import { aType } from '../../testing/test-data';
+import { aTable, aType } from '../../testing/test-data';
 
 describe('the result effects', () => {
   const effectsWith = (
     action: Action,
     selectedTypeId: number | null,
-    services: { match?: object; type?: object; snackBar?: object } = {}
+    services: { match?: object; type?: object; table?: object; snackBar?: object } = {}
   ) => {
     TestBed.configureTestingModule({
       providers: [
@@ -28,11 +29,37 @@ describe('the result effects', () => {
         { provide: MatchService, useValue: services.match ?? {} },
         DisciplineTabService,
         { provide: TypeService, useValue: services.type ?? {} },
+        { provide: TableService, useValue: services.table ?? {} },
       ],
     });
     return TestBed.inject(ResultEffects);
   };
   const emitted = <T>(effect: Observable<T>) => lastValueFrom(effect.pipe(toArray()));
+
+  it('loads the tables once they are shown', async () => {
+    const effects = effectsWith(ResultActions.selectTables(), 1);
+    expect(await emitted(effects.loadSelectedTables$)).toStrictEqual([ResultActions.loadTables()]);
+  });
+
+  it('loads every table', async () => {
+    const tables = [aTable({ id: 3 })];
+    const effects = effectsWith(ResultActions.loadTables(), 1, { table: { getAllTables: () => of(tables) } });
+    expect(await emitted(effects.loadTables$)).toStrictEqual([ResultActions.loadTablesSuccess({ tables })]);
+  });
+
+  it('reports tables that do not load', async () => {
+    const effects = effectsWith(ResultActions.loadTables(), 1, {
+      table: { getAllTables: () => throwError(() => new Error()) },
+    });
+    expect(await emitted(effects.loadTables$)).toStrictEqual([ResultActions.loadTablesError()]);
+  });
+
+  it('tells the viewer when the tables do not load', async () => {
+    const open = vi.fn();
+    const effects = effectsWith(ResultActions.loadTablesError(), 1, { snackBar: { open } });
+    await emitted(effects.loadTablesError$);
+    expect(open).toHaveBeenCalledWith('Tische konnten nicht abgerufen werden.');
+  });
 
   it('loads the matches of the selected discipline', async () => {
     const effects = effectsWith(ResultActions.selectType({ typeId: 2 }), 2);

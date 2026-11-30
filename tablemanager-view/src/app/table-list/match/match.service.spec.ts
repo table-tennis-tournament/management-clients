@@ -35,7 +35,7 @@ describe('the match service', () => {
   });
 
   it('takes back a running match', () => {
-    expectRequest(service.takeBackMatch(7), 'POST', '/api/v2/match/takeBack/7', null);
+    expectRequest(service.undoStart(7), 'POST', '/api/v2/match/undoStart/7', null);
   });
 
   it('starts a match on a table', () => {

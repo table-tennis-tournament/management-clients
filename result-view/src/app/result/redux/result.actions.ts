@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { DisciplineGroup } from '../data/discipline.group';
 import { DisciplineStage } from '../data/discipline.stage';
 import { Match } from '../data/match';
+import { ResultTable } from '../data/table';
 import { Type } from '../data/type';
 
 export const loadTypes = createAction('[Types] Load');
@@ -21,3 +22,12 @@ export const loadMatchesSuccess = createAction(
 );
 
 export const loadMatchesError = createAction('[Matches] Load Error');
+
+/** Shows the tables ("Tische") instead of a discipline; they are loaded. */
+export const selectTables = createAction('[Tables] Select');
+
+export const loadTables = createAction('[Tables] Load');
+
+export const loadTablesSuccess = createAction('[Tables] Load Success', props<{ tables: ResultTable[] }>());
+
+export const loadTablesError = createAction('[Tables] Load Error');

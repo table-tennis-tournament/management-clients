@@ -1,0 +1,13 @@
+{
+  "type" : "MATCH_START_UNDONE",
+  "scope" : {
+    "matchIds" : [ 1 ],
+    "typeIds" : [ 1 ],
+    "tableIds" : [ 1 ]
+  },
+  "payload" : {
+    "matchId" : 1,
+    "tableId" : 1,
+    "typeId" : 1
+  }
+}

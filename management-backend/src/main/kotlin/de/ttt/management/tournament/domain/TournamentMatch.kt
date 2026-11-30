@@ -152,7 +152,8 @@ class TournamentMatch(
 
     /**
      * Starts the match on [tableId] (by default the table it is assigned to),
-     * transitioning it to [MatchState.Started].
+     * transitioning it to [MatchState.Started]. Every player has arrived at the table, so a call request still
+     * waiting for the caller is withdrawn; the calls announced so far stay.
      */
     fun start(tableId: Long? = this.tableId, now: OffsetDateTime) {
         require(!isPlayed) { "A completed match cannot be started" }
@@ -172,6 +173,20 @@ class TournamentMatch(
         startTime = now
         isPlaying = true
         waitingList = false
+        playerCalls = playerCalls.map { it.copy(requested = false) }
+    }
+
+    /**
+     * Undoes the start of the match (the table manager's "Zurück"), for example after the wrong match of a group
+     * was started: it waits at the table it was started at again, [MatchState.OnTable], with its calls as they
+     * were. Only a match without an entered Set can be undone; a second table it left on start stays left.
+     */
+    fun undoStart(now: OffsetDateTime) {
+        require(state == MatchState.Started) { "Only a started match can be undone" }
+        require(sets.isEmpty()) { "A match with an entered Set cannot be undone" }
+        isPlaying = false
+        startTime = now
+        clearResult()
     }
 
     /**
@@ -201,11 +216,12 @@ class TournamentMatch(
     }
 
     /**
-     * The table manager requests the next call of the players [requestedPlayerIds], who have not appeared. It
+     * The table manager requests the next call of the players [requestedPlayerIds], who have not appeared at the
+     * table; once the match is started they all have. It
      * waits for the caller to announce it ([announceRequestedCall]); only one request waits at a time.
      */
     fun requestCall(requestedPlayerIds: Collection<Long>) {
-        require(tableId != null && !isPlayed) { "Only the players of a match at a table are called" }
+        require(state == MatchState.OnTable) { "Only the players of a match waiting at a table are called" }
         require(callNumber >= 1) { "The first Call is announced before players are called again" }
         require(requestedCallNumber == 0) { "A requested call waits to be announced" }
         require(requestedPlayerIds.isNotEmpty()) { "A call names the players who have not appeared" }
@@ -301,7 +317,7 @@ class TournamentMatch(
 
     /**
      * Takes a match back from its table to [MatchState.Open] so it can be played again later.
-     * Used for the administrator's take back and the table manager's "Zurück". The match is played
+     * Only the administrator takes a match back. The match is played
      * again from the start, so its result and start time are cleared.
      */
     fun takeBack() {

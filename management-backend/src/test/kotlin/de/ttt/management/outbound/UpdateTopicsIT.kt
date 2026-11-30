@@ -132,9 +132,20 @@ class UpdateTopicsIT {
         matchService.startMatch(matchId, tableId)
         val messages = subscribe()
 
-        assertTrue(matchService.takeBackRunningMatch(matchId))
+        assertTrue(matchService.takeBackMatches(listOf(matchId)))
 
         assertNextEvent(messages, "matches", "match-taken-back")
+    }
+
+    @Test
+    fun `undoing the start of a match publishes MATCH_START_UNDONE with its table`() {
+        matchService.assignMatch(matchId, tableId)
+        matchService.startMatch(matchId, tableId)
+        val messages = subscribe()
+
+        assertTrue(matchService.undoStart(matchId))
+
+        assertNextEvent(messages, "matches", "match-start-undone")
     }
 
     @Test

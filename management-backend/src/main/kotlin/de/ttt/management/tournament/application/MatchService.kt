@@ -8,6 +8,7 @@ import de.ttt.management.tournament.MatchDeleted
 import de.ttt.management.tournament.MatchAssigned
 import de.ttt.management.tournament.MatchFreed
 import de.ttt.management.tournament.MatchResultUpdated
+import de.ttt.management.tournament.MatchStartUndone
 import de.ttt.management.tournament.MatchStarted
 import de.ttt.management.tournament.MatchTakenBack
 import de.ttt.management.tournament.domain.*
@@ -71,13 +72,12 @@ class MatchService(
             MatchStarted(matchId = matchId, tableId = tableId, typeId = t.match.typeId, previousTableId = t.movedFrom(tableId), affectedTypeIds = affectedTypeIds(listOf(t.match)))
         }
 
-    /**
-     * Takes a running match back from its table (the table manager's "back" action).
-     * Publishes [MatchTakenBack] like the administrator's take back.
-     */
+    /** Undoes the start of a match without an entered Set (the table manager's "Zurück"): it waits at its table again. */
     @Transactional
-    fun takeBackRunningMatch(matchId: Long): Boolean =
-        transition(listOf(matchId), { require(it.isPlaying) { "Only a running match can be taken back" }; it.takeBack() }, event = ::takenBackEvent)
+    fun undoStart(matchId: Long): Boolean =
+        transition(listOf(matchId), { it.undoStart(OffsetDateTime.now(clock)) }) { (t) ->
+            MatchStartUndone(matchId = matchId, tableId = t.match.tableId!!, typeId = t.match.typeId)
+        }
 
     /**
      * Takes matches that wait at two tables off table [tableId] ("Entfernen"); each keeps waiting at its other

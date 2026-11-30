@@ -2,6 +2,7 @@ import { Action, createFeatureSelector, createReducer, createSelector, on } from
 import { DisciplineGroup } from '../data/discipline.group';
 import { DisciplineStage } from '../data/discipline.stage';
 import { Match } from '../data/match';
+import { ResultTable } from '../data/table';
 import { Type } from '../data/type';
 import * as TableActions from './result.actions';
 
@@ -9,11 +10,14 @@ export interface TypesState {
   types: Type[];
   /** The displayed discipline; kept across reloads of the types. */
   selectedTypeId: number | null;
+  /** Whether the tables ("Tische") are shown instead of [selectedTypeId]. */
+  showsTables: boolean;
 }
 
 export const initialState: TypesState = {
   types: [],
   selectedTypeId: null,
+  showsTables: false,
 };
 
 export interface MatchState {
@@ -28,9 +32,18 @@ export const initialMatchState: MatchState = {
   stages: [],
 };
 
+export interface TablesState {
+  tables: ResultTable[];
+}
+
+export const initialTablesState: TablesState = {
+  tables: [],
+};
+
 export interface AppState {
   disciplines: TypesState;
   matches: MatchState;
+  tables: TablesState;
 }
 
 const typeReducer = createReducer(
@@ -43,7 +56,13 @@ const typeReducer = createReducer(
       ? state.selectedTypeId
       : (types[0]?.id ?? null),
   })),
-  on(TableActions.selectType, (state, { typeId }) => ({ ...state, selectedTypeId: typeId }))
+  on(TableActions.selectType, (state, { typeId }) => ({ ...state, selectedTypeId: typeId, showsTables: false })),
+  on(TableActions.selectTables, (state) => ({ ...state, showsTables: true }))
+);
+
+const tablesReducer = createReducer(
+  initialTablesState,
+  on(TableActions.loadTablesSuccess, (state, { tables }) => ({ ...state, tables }))
 );
 
 const matchesReducer = createReducer(
@@ -64,11 +83,18 @@ export function matchReducer(state: MatchState | undefined, action: Action) {
   return matchesReducer(state, action);
 }
 
+export function tableReducer(state: TablesState | undefined, action: Action) {
+  return tablesReducer(state, action);
+}
+
 export const selectFeature = createFeatureSelector<AppState, TypesState>('disciplines');
 export const selectMatchFeature = createFeatureSelector<AppState, MatchState>('matches');
+export const selectTablesFeature = createFeatureSelector<AppState, TablesState>('tables');
 
 export const getTypes = createSelector(selectFeature, (state: TypesState) => state.types);
 export const getSelectedTypeId = createSelector(selectFeature, (state: TypesState) => state.selectedTypeId);
+export const getShowsTables = createSelector(selectFeature, (state: TypesState) => state.showsTables);
+export const getTables = createSelector(selectTablesFeature, (state: TablesState) => state.tables);
 
 export const getMatches = createSelector(selectMatchFeature, (state: MatchState) => state.matches);
 

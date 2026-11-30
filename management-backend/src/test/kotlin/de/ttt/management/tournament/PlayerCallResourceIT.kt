@@ -109,6 +109,21 @@ class PlayerCallResourceIT {
     }
 
     @Test
+    fun `starting the match withdraws a requested call, its players have arrived`() {
+        api.post("/playercall/1", listOf(2)).expectStatus().isOk
+        api.post("/match/start/1/1").expectStatus().isOk
+        api.expectMatch(1, "after-start-called")
+        api.get("/matchaggregates/secondCall").expectStatus().isOk.expectExactJson("[]")
+    }
+
+    @Test
+    fun `rejects a request for a started match`() {
+        api.post("/match/start/1/1").expectStatus().isOk
+        api.post("/playercall/1", listOf(2)).expectStatus().isBadRequest.expectExactJson(failure("Could not request the call."))
+        api.expectMatch(1, "after-start-called")
+    }
+
+    @Test
     fun `taking the match back clears its calls`() {
         api.post("/playercall/1", listOf(2)).expectStatus().isOk
         api.post("/match/takeBack", listOf(1)).expectStatus().isOk

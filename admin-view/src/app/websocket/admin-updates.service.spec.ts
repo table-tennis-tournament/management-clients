@@ -20,6 +20,7 @@ import matchFreed from '../../../../management-backend/src/test/resources/expect
 import matchSidesSet from '../../../../management-backend/src/test/resources/expected/events/matches/match-sides-set.json';
 import matchResultUpdated from '../../../../management-backend/src/test/resources/expected/events/matches/match-result-updated.json';
 import matchStarted from '../../../../management-backend/src/test/resources/expected/events/matches/match-started.json';
+import matchStartUndone from '../../../../management-backend/src/test/resources/expected/events/matches/match-start-undone.json';
 import matchTakenBack from '../../../../management-backend/src/test/resources/expected/events/matches/match-taken-back.json';
 import playerActiveChanged from '../../../../management-backend/src/test/resources/expected/events/players/player-active-changed.json';
 import playerPaid from '../../../../management-backend/src/test/resources/expected/events/players/player-paid.json';
@@ -62,6 +63,7 @@ const BACKEND_EVENTS: { name: string; topic: UpdateTopic; event: any; reloads: A
   { name: 'match-result-updated', topic: 'matches', event: matchResultUpdated, reloads: MATCH_CHANGED },
   { name: 'match-sides-set', topic: 'matches', event: matchSidesSet, reloads: MATCH_CHANGED },
   { name: 'match-started', topic: 'matches', event: matchStarted, reloads: MATCH_CHANGED },
+  { name: 'match-start-undone', topic: 'matches', event: matchStartUndone, reloads: MATCH_CHANGED },
   { name: 'match-taken-back', topic: 'matches', event: matchTakenBack, reloads: MATCH_CHANGED },
   { name: 'player-active-changed', topic: 'players', event: playerActiveChanged, reloads: ['players', 'discipline'] },
   { name: 'player-paid', topic: 'players', event: playerPaid, reloads: ['players'] },

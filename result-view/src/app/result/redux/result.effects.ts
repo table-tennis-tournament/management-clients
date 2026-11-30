@@ -6,6 +6,7 @@ import { forkJoin, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { DisciplineTabService } from '../services/discipline-tab.service';
 import { MatchService } from '../services/match.service';
+import { TableService } from '../services/table.service';
 import { TypeService } from '../services/type.service';
 import * as ResultActions from './result.actions';
 import { AppState, getSelectedTypeId } from './result.reducer';
@@ -80,12 +81,44 @@ export class ResultEffects {
     { dispatch: false }
   );
 
+  /** Loads the tables when they are shown. */
+  loadSelectedTables$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResultActions.selectTables),
+      map(() => ResultActions.loadTables())
+    )
+  );
+
+  loadTables$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResultActions.loadTables),
+      switchMap(() =>
+        this.tableService.getAllTables().pipe(
+          map((tables) => ResultActions.loadTablesSuccess({ tables })),
+          catchError(() => of(ResultActions.loadTablesError()))
+        )
+      )
+    )
+  );
+
+  loadTablesError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(ResultActions.loadTablesError),
+        tap(() => {
+          this.snackBar.open('Tische konnten nicht abgerufen werden.');
+        })
+      ),
+    { dispatch: false }
+  );
+
   constructor(
     private actions$: Actions,
     private store: Store<AppState>,
     private snackBar: MatSnackBar,
     private matchService: MatchService,
     private tabService: DisciplineTabService,
-    private typesService: TypeService
+    private typesService: TypeService,
+    private tableService: TableService
   ) {}
 }

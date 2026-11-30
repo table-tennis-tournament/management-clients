@@ -18,6 +18,7 @@ import de.ttt.management.tournament.MatchDeleted
 import de.ttt.management.tournament.MatchFreed
 import de.ttt.management.tournament.MatchListChanged
 import de.ttt.management.tournament.MatchResultUpdated
+import de.ttt.management.tournament.MatchStartUndone
 import de.ttt.management.tournament.MatchStarted
 import de.ttt.management.tournament.MatchTakenBack
 import de.ttt.management.tournament.TableLockChanged
@@ -45,6 +46,11 @@ class OutboundEventListeners(private val outboundService: OutboundService) {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchStarted) {
         push(Topic.MATCHES, "MATCH_STARTED", scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId, event.previousTableId)), event)
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
+    fun on(event: MatchStartUndone) {
+        push(Topic.MATCHES, "MATCH_START_UNDONE", scope(listOf(event.matchId), listOfNotNull(event.typeId), listOf(event.tableId)), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)

@@ -162,14 +162,47 @@ class MatchResourceIT {
             api.post("/match/start/9999/1").expectStatus().isBadRequest.expectExactJson(failure("Could not start match."))
         }
 
-        // --- take back -----------------------------------------------------------------
+        // --- undo start ----------------------------------------------------------------
 
         @Test
-        fun `takes back a running match`() {
+        fun `undoes the start of a match, which waits at its table again`() {
             api.post("/match/start/1/3").expectStatus().isOk
-            api.post("/match/takeBack/1").expectStatus().isOk.expectExactJson(success)
-            api.expectMatch(1, "after-take-back-running")
+            api.post("/match/undoStart/1").expectStatus().isOk.expectExactJson(success)
+            api.expectMatch(1, "after-undo-start")
         }
+
+        @Test
+        fun `undoing the start keeps the calls`() {
+            api.post("/match/matchtotable/1", listOf(1)).expectStatus().isOk
+            api.post("/match/call", listOf(1)).expectStatus().isOk
+            api.post("/match/start/1/1").expectStatus().isOk
+            api.post("/match/undoStart/1").expectStatus().isOk.expectExactJson(success)
+            api.expectMatch(1, "after-undo-start-called")
+        }
+
+        @Test
+        fun `rejects undoing the start once a Set has been entered`() {
+            api.post("/match/start/1/3").expectStatus().isOk
+            api.post("/match/updateResult/1", listOf(listOf(11, 5))).expectStatus().isOk
+            api.post("/match/undoStart/1").expectStatus().isBadRequest
+                .expectExactJson(failure("Could not undo the start of the match."))
+            api.expectMatch(1, "after-undo-start-rejected")
+        }
+
+        @Test
+        fun `rejects undoing the start of a match that is not started`() {
+            api.post("/match/undoStart/1").expectStatus().isBadRequest
+                .expectExactJson(failure("Could not undo the start of the match."))
+            api.expectMatch(1, "open")
+        }
+
+        @Test
+        fun `rejects undoing the start of an unknown match`() {
+            api.post("/match/undoStart/9999").expectStatus().isBadRequest
+                .expectExactJson(failure("Could not undo the start of the match."))
+        }
+
+        // --- take back -----------------------------------------------------------------
 
         @Test
         fun `the removed stop path is not found`() {
@@ -178,14 +211,9 @@ class MatchResourceIT {
         }
 
         @Test
-        fun `rejects taking back a match that is not running`() {
-            api.post("/match/takeBack/1").expectStatus().isBadRequest.expectExactJson(failure("Could not take back the match."))
-            api.expectMatch(1, "open")
-        }
-
-        @Test
-        fun `rejects taking back an unknown match`() {
-            api.post("/match/takeBack/9999").expectStatus().isBadRequest.expectExactJson(failure("Could not take back the match."))
+        fun `the table manager's take back of a single match is gone`() {
+            api.post("/match/start/1/3").expectStatus().isOk
+            api.post("/match/takeBack/1").expectStatus().isNotFound
         }
 
         @Test

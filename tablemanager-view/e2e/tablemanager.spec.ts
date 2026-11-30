@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Table Manager UI Tests', () => {
   test.beforeEach(async ({ page }) => {
     // Listen for console logs
-    page.on('console', msg => {
+    page.on('console', (msg) => {
       console.log(`BROWSER LOG: ${msg.text()}`);
     });
 
@@ -131,7 +131,10 @@ test.describe('Table Manager UI Tests', () => {
     await expect(firstTable).toContainText('Kein Spiel aktiv');
   });
 
-  test('should clear a started match when the table manager takes it back with "Zurück"', async ({ page, request }) => {
+  test('should let a started match wait at its table again when the table manager presses "Zurück"', async ({
+    page,
+    request,
+  }) => {
     const firstTable = page.locator('app-tt-table').first();
 
     const resetResponse = await request.post('/api/v2/match/takeBack', { data: [3, 4] });
@@ -146,10 +149,12 @@ test.describe('Table Manager UI Tests', () => {
     const zurueckButton = firstTable.locator('button:has-text("Zurück")');
     await expect(zurueckButton).toBeVisible({ timeout: 15000 });
 
-    // taking the match back publishes MATCH_TAKEN_BACK and reloads the tables of the initiating client
+    // undoing the start publishes MATCH_START_UNDONE and reloads the tables of the initiating client:
+    // the match waits at the table again, ready to be started
     await zurueckButton.click();
     await expect(zurueckButton).toBeHidden({ timeout: 15000 });
     await expect(firstTable).toContainText('Kein Spiel aktiv', { timeout: 15000 });
+    await expect(firstTable.locator('app-match-item')).toHaveCount(1, { timeout: 15000 });
   });
 
   test('should follow a take back made by another client (admin)', async ({ page, request }) => {

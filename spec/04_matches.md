@@ -5,9 +5,10 @@ This document specifies the functionality for the tournament match lifecycle.
 ## Match Lifecycle States
 A match progresses through several states (the backend `MatchState`, sent as `state` on every Match DTO):
 - **Open**: The match is eligible to be played but neither queued nor assigned to a table.
-- **InQueue**: The match is in the Queue and is started automatically when a table becomes free.
+- **InQueue**: The match is in the Queue and is put on a table automatically when one becomes free.
 - **OnTable** (At Table): The match has been assigned to a table but has not started; its players are being called.
-- **Started**: The match is being played.
+- **Started**: The match is being played. The table manager starts it once every player of both Sides has arrived at
+  the table.
 - **Completed**: The match is over, and the final result has been recorded.
 - **Finished**: The match has been played and has left its table ("Frei"); its result is entered later.
 - **Walkover**: The match is not played ("kampflos"): a Side did not appear, and the other wins it with 3:0 sets and 33:0 points.
@@ -25,8 +26,9 @@ announces, 2 or 3; 0 while none waits) and `firstCallTime`. Like `startTime`
   (`POST /playercall/{matchId}` with their ids). The request waits on the caller's list (`/matchaggregates/secondCall` or
   `/thirdCall`, by the call it announces, naming only the requested players) until the caller announces it ("OK",
   `POST /playercall/announce`); then each requested player's call goes up by one. One request per match waits at a time;
-  the Third call is a player's last. The table manager requests calls only for a match that has not started: once it is
-  started, its call button is gone.
+  the Third call is a player's last. The table manager requests calls only for a match waiting at a table: starting it
+  means every player has arrived, so a request still waiting is withdrawn (the calls announced so far stay), and a
+  started match cannot be called again.
 - **Waiting time**: the tablemanager, the Assign view and the caller's lists show the minutes since the first Call.
 - Leaving the table (take back, reassignment, result, Frei) clears the calls. The administrator ends a match kampflos
   in the Assign view, usually after the Third call (see Walkover below).
@@ -39,10 +41,11 @@ Administrators use a "Match List" or "Supervisor View" to plan matches:
 - **Second table**: A group of at least four players may play on two tables ("2.Tisch"). Its matches at a table then
   wait at a second, free table as well (`secondTableId`, `secondTableNumber` on the Match DTO). A match is started at
   one of its two tables and leaves the other; it cannot be started at a third.
-- **Auto-start**: When the Queue is active, the system starts the first playable entry on a free table; an entry that shares a player with an earlier, unplayable entry waits.
+- **Auto-start**: When the Queue is active, the system puts the first playable entry on a free table (At Table, as an assignment would); an entry that shares a player with an earlier, unplayable entry waits. Its matches are called there, and the table manager starts the one whose players have arrived.
 
-## Take Back and Free
-- **Take back**: A match on a table (assigned or being played) is taken back to Open; its call and its result are cleared, so it is played again from the start. The table manager's "Zurück" takes back a running match.
+## Undo Start, Take Back and Free
+- **Undo start** ("Zurück"): The table manager started the wrong match, for example of a group waiting at the table. The started match waits At Table again, at the table it was started at, with its calls as they were (a match that was never called goes back on the caller's list). A call request withdrawn on start stays withdrawn, and a second table the match left on start is not restored. Only a match without an entered Set can be undone.
+- **Take back**: The administrator takes a match on a table (assigned or being played) back to Open; its call and its result are cleared, so it is played again from the start.
 - **Free** ("Frei"): A played match leaves its table before its result is entered; it becomes Finished and waits in the
   administrator's result list. Entering the result completes it.
 - **Walkover** ("Kampflos"): In the Assign view the administrator enters the result of the Side that was there, usually `0 0 0` (or `-0 -0 -0`), and ticks "Kampflos". The match becomes Walkover with that winner and result, leaves its table, counts in the group standings and moves its winner on in the knockout stage. When neither Side appeared, the administrator still names a winner; if that player misses the next knockout match too, it is entered kampflos in the same way. Result displays show "kampflos" for the winner instead of the Sets.
@@ -79,7 +82,7 @@ Sets are sent as `[[pointsSide1, pointsSide2], ...]`, for example `[[11,5],[11,7
 | `GET` | `/match/open/all`, `/match/open/typeid/{typeId}` | Matches that are not played yet. |
 | `GET` | `/match/played/all`, `/match/played/typeid/{typeId}` | Played matches. |
 | `POST` | `/match/start/{id}/{tableId}` | Start a match on the table with the **id** `{tableId}`. |
-| `POST` | `/match/takeBack/{id}` | Take back a running match (the table manager's "Zurück"). |
+| `POST` | `/match/undoStart/{id}` | Undo the start of a match without an entered Set (the table manager's "Zurück"): it waits at its table again. |
 | `POST` | `/match/takeBack` | Take back matches. Body: `[matchId, ...]`. |
 | `POST` | `/match/free` | Free matches: they leave their table and wait for their result (Finished). Body: `[matchId, ...]`. |
 | `POST` | `/match/updateResult/{id}` | Enter an interim result; the match keeps running. Body: sets. |
@@ -91,14 +94,14 @@ Sets are sent as `[[pointsSide1, pointsSide2], ...]`, for example `[[11,5],[11,7
 | `DELETE` | `/match/{id}` | Delete a match. |
 | `GET` | `/match/loadnew` | Kept for the legacy clients; does nothing. |
 | `GET` | `/matchlist/all` | The Queue: `[{"uuid", "matchIds", "asGroup", "position"}]`. |
-| `GET` | `/matchlist/next` | The entry auto-start would start next (none while the Queue is inactive). |
+| `GET` | `/matchlist/next` | The entry auto-start would put on a table next (none while the Queue is inactive). |
 | `POST` | `/matchlist/add` | Add to the Queue. Body: `{"matchIds", "asGroup", "position"}`; only Open matches are added. |
 | `POST` | `/matchlist/move/{uuid}/{position}` | Move a Queue entry. |
 | `DELETE` | `/matchlist/{uuid}` | Remove a Queue entry; its matches become Open. |
 | `POST` | `/matchlist/active/{true\|false}` | Switch auto-start on or off. |
-| `POST` | `/matchlist/auto-start` | Start the next playable Queue entry now. |
+| `POST` | `/matchlist/auto-start` | Put the next playable Queue entries on the free tables now. |
 
-Every change is published on the `matches` topic (`MATCH_ASSIGNED`, `MATCH_STARTED`, `MATCH_RESULT_UPDATED`,
+Every change is published on the `matches` topic (`MATCH_ASSIGNED`, `MATCH_STARTED`, `MATCH_START_UNDONE`, `MATCH_RESULT_UPDATED`,
 `MATCH_COMPLETED`, `MATCH_FREED`, `MATCH_TAKEN_BACK`, `MATCH_CALLED`, `MATCH_CALL_REQUESTED`, `MATCH_SIDES_SET`,
 `MATCH_DELETED`) or, for the Queue, as
 `MATCH_LIST_CHANGED` on the `queue` topic (see [Real-time Updates](06_live_updates.md)).

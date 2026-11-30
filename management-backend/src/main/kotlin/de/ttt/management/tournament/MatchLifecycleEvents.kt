@@ -27,6 +27,15 @@ data class MatchStarted(
 )
 
 /**
+ * Published when the start of a match is undone (the table manager's "Zurück"): it waits at [tableId] again.
+ */
+data class MatchStartUndone(
+    val matchId: Long,
+    val tableId: Long,
+    val typeId: Long? = null
+)
+
+/**
  * Published once per bulk operation when played matches are freed from their tables ("Frei") and wait for
  * their result. [typeIds] and [tableIds] are the disciplines and the tables the matches were on before the
  * operation.
@@ -41,7 +50,7 @@ data class MatchFreed(
 
 /**
  * Published once per operation when matches are taken back from their table to the open
- * state, either by an administrator or by a table manager. [tableIds] are the tables the
+ * state by the administrator. [tableIds] are the tables the
  * matches were on before the operation.
  */
 data class MatchTakenBack(

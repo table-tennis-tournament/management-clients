@@ -24,7 +24,9 @@ Resolved: `container.puml` and `backend-components.puml` show the Kotlin/Spring 
 
 ## 6. Rename "stop" to "take back"
 
-Resolved: the table manager's "Zurück" calls `POST /api/v2/match/takeBack/{id}`, which maps to `MatchService.takeBackRunningMatch`. The deprecated alias `POST /api/v2/match/stop/{id}` shipped in v8.0.0-alpha and v8.0.2-beta and is removed (`MatchResourceIT` checks it is not found).
+Resolved, then superseded: the table manager's "Zurück" no longer takes a match back. It is **Undo start**
+(`POST /api/v2/match/undoStart/{id}`, `MatchService.undoStart`): the match waits at its table again. Take back is the
+administrator's (`POST /api/v2/match/takeBack`); `POST /api/v2/match/takeBack/{id}` is removed. The deprecated alias `POST /api/v2/match/stop/{id}` shipped in v8.0.0-alpha and v8.0.2-beta and is removed (`MatchResourceIT` checks it is not found).
 
 ## 7. Group standings in result-view
 
@@ -57,3 +59,9 @@ Resolved:
 - **The caller's `tableNumbers` held table ids.** `MatchAggregate.tableNumbers` now holds the table's number, as players see it; the caller showed the id before, which differs in real data (`MatchAggregatesResourceIT`, "names the table by its number, not its id").
 - **No needless nulls in the API.** The backend sends a value wherever it has one (empty names, `requestedCallNumber` 0, ids always set) and leaves out what no client reads (a match's `player1`, `player2`, `winner`, `winnerSideId`, `nextKnockoutMatchNr`, `resultRaw`, set and ball counts; the players' contact fields, which are no longer read or written back either). The client models say `T | null` where the backend sends `null` and are required everywhere else; specs build them with `src/app/testing/test-data.ts`. See "Missing values" in `spec/README.md`.
 - **Angular strict mode.** All three clients also use the rest of Angular's strict options: `strictTemplates`, `strictInputAccessModifiers`, `strictInjectionParameters`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `noImplicitReturns` and `noFallthroughCasesInSwitch`.
+
+## 10. Result-view rotation
+
+Open: the result view's "Stop" checkbox suggests the display cycles through the disciplines (and "Tische") on its own,
+but `ResultComponent.startTimer()` is empty, so it never rotates and "Stop" does nothing. Either implement the rotation
+or remove the checkbox.
