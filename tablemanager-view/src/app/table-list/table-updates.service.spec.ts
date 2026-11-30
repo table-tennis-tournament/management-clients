@@ -1,3 +1,4 @@
+import { aTable } from '../testing/test-data';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,10 +21,7 @@ describe('the table updates service', () => {
           initialState: {
             tables: {
               tableManagerId: 2,
-              tables: [
-                { table_id: 6, matches: [] },
-                { table_id: 7, matches: [] },
-              ],
+              tables: [aTable({ id: 6 }), aTable({ id: 7 })],
             },
           },
         }),

@@ -2,8 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
-import { StartDialogComponent } from './start-dialog/start-dialog.component';
-import { aMatch, aResult } from '../../testing/test-data';
+import { aMatch } from '../../testing/test-data';
 
 describe('the table manager dialogs', () => {
   let close: ReturnType<typeof vi.fn>;
@@ -19,36 +18,33 @@ describe('the table manager dialogs', () => {
     return TestBed.runInInjectionContext(() => new type());
   }
 
-  const game = (a: number, b: number) => ({ score_player_a: a, score_player_b: b });
+  const set = (a: number, b: number) => ({ pointsPlayer1: a, pointsPlayer2: b });
 
   describe('the result dialog', () => {
     it('starts with the Sets entered so far', () => {
-      const dialog = open(
-        ResultDialogComponent,
-        aMatch({ match_id: 7, result: aResult({ games: [game(11, 5), game(7, 11)] }) })
-      );
+      const dialog = open(ResultDialogComponent, aMatch({ id: 7, sets: [set(11, 5), set(7, 11)] }));
       dialog.ngOnInit();
 
       expect(dialog.resultString).toBe('5 -7');
     });
 
     it('starts empty for a match without Sets', () => {
-      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
+      const dialog = open(ResultDialogComponent, aMatch({ id: 7 }));
       dialog.ngOnInit();
 
       expect(dialog.resultString).toBe('');
     });
 
     it('closes with the entered Sets, also an interim result', () => {
-      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
+      const dialog = open(ResultDialogComponent, aMatch({ id: 7 }));
       dialog.resultString = '5 -9';
       dialog.onOk();
 
-      expect(close.mock.calls).toEqual([[{ games: [game(11, 5), game(9, 11)] }]]);
+      expect(close.mock.calls).toEqual([[[set(11, 5), set(9, 11)]]]);
     });
 
     it('stays open for input with an invalid Set', () => {
-      const dialog = open(ResultDialogComponent, aMatch({ match_id: 7 }));
+      const dialog = open(ResultDialogComponent, aMatch({ id: 7 }));
       dialog.resultString = '5 x';
       dialog.onOk();
       dialog.onCancel();
@@ -90,17 +86,6 @@ describe('the table manager dialogs', () => {
       open(GameDialogComponent, data).onCancel();
 
       expect(close.mock.calls).toEqual([[]]);
-    });
-  });
-
-  describe('the start dialog', () => {
-    it('closes with the chosen match, or with nothing on cancel', () => {
-      const dialog = open(StartDialogComponent, [{ match_id: 7 }, { match_id: 8 }]);
-      dialog.selectedMatch = aMatch({ match_id: 8 });
-      dialog.onOk();
-      dialog.onCancel();
-
-      expect(close.mock.calls).toEqual([[8], []]);
     });
   });
 });

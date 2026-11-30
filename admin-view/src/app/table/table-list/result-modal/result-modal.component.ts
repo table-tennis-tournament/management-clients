@@ -1,5 +1,4 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Match } from '../../../shared/data/match.model';
 import {
   MAT_DIALOG_DATA,
   MatDialogRef,
@@ -16,7 +15,7 @@ import {
   SetScore,
   Side,
 } from '../../../shared/result-entry/result-entry';
-import { ResultModalData, TTMatchResult } from './ttmatch-result.model';
+import { ResultEntryMatch, ResultModalData, TTMatchResult } from './ttmatch-result.model';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -24,7 +23,6 @@ import { MatInput } from '@angular/material/input';
 import { MatButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TtPlayerNameReducerPipe } from '../../../shared/pipes/tt-player-name-reducer.pipe';
-import { TtMatchDisciplinePipe } from '../../../shared/pipes/tt-match-discipline.pipe';
 
 /**
  * Enters the final result of a match. Closes with a [TTMatchResult], or with nothing on cancel. Where
@@ -49,13 +47,12 @@ import { TtMatchDisciplinePipe } from '../../../shared/pipes/tt-match-discipline
     MatCheckbox,
     MatDialogClose,
     TtPlayerNameReducerPipe,
-    TtMatchDisciplinePipe,
   ],
 })
 export class ResultModalComponent {
   dialogRef = inject<MatDialogRef<ResultModalComponent>>(MatDialogRef);
   private data = inject<ResultModalData>(MAT_DIALOG_DATA);
-  currentMatch: Match = this.data.match;
+  currentMatch: ResultEntryMatch = this.data.match;
   kampflosAllowed = this.data.kampflosAllowed ?? false;
 
   currentInput: string;

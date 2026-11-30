@@ -1,12 +1,12 @@
-@if (table?.matches?.length > 0) {
+@if (hasMatches()) {
   <div>
     <mat-card-header class="p-0">
       <mat-card-title class="d-flex align-items-center">
         @if (table.number) {
           <span class="circle">{{ table.number }}</span>
         }
-        <div class="flex-grow-1 text-truncate text-center" [title]="table.matches[0].type?.name">
-          {{ table.matches[0].type | disciplineName: shortNames }}
+        <div class="flex-grow-1 text-truncate text-center" [title]="discipline()?.name">
+          {{ discipline() | disciplineName: shortNames }}
         </div>
       </mat-card-title>
     </mat-card-header>
@@ -17,11 +17,11 @@
           <br />
         </b>
       }
-      <toma-tt-table-match-item [matches]="table.matches"></toma-tt-table-match-item>
+      <toma-tt-table-match-item [table]="table"></toma-tt-table-match-item>
     </p>
   </div>
 }
-@if (table?.matches?.length < 1) {
+@if (!hasMatches()) {
   <span class="card-title activator" cdkDropList (cdkDropListDropped)="drop($event)">
     <h5>
       <mat-card-title>

@@ -15,18 +15,14 @@ import { PlayerNamePipe } from '../../player-name.pipe';
 import { Match } from '../../match/match.model';
 import { Player } from '../../match/player.model';
 import { callNumber } from '../../../shared/match-state/match-state';
+import { playersOf } from '../../../shared/table-status/table-status';
 
 /** The Third call is a player's last. */
 export const LAST_CALL_NUMBER = 3;
 
-/** The players of both Sides of [match]. */
-export function playersOf(match: Match): Player[] {
-  return [...match.players_a, ...match.players_b];
-}
-
 /** Whether [player] can still be called again: the Third call is the last. */
 export function canBeCalledAgain(player: Player): boolean {
-  return player.call_count < LAST_CALL_NUMBER;
+  return player.callNumber < LAST_CALL_NUMBER;
 }
 
 /**
@@ -66,9 +62,9 @@ export class PlayerDialogComponent {
 
   toggle(player: Player, checked: boolean) {
     if (checked) {
-      this.missing.add(player.player_id);
+      this.missing.add(player.id);
     } else {
-      this.missing.delete(player.player_id);
+      this.missing.delete(player.id);
     }
   }
 

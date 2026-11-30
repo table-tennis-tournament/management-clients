@@ -1,9 +1,2 @@
-import { Match } from '../match/match.model';
-
-export interface Table {
-  table_id: number;
-  /** The table's number, as players see it; `null` only if mktt's table name is not a number. */
-  table_number: number | null;
-  table_manager_id: number;
-  matches: Match[];
-}
+/** A table of the table manager: its Table status. */
+export type { TableStatus as Table } from '../../shared/table-status/table-status';

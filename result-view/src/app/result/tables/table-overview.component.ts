@@ -1,14 +1,7 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { setsWon, setWinner, SetScore, SetsWon, Side } from '../../shared/result-entry/result-entry';
-import { Match } from '../data/match';
-import { ResultTable } from '../data/table';
-import { repeatCalls, RepeatCall, tableEntries, TableEntry } from './table-overview';
-
-/** A played match as the overview shows it. */
-interface Scoreboard {
-  sets: (SetScore & { winner: Side | null })[];
-  setsWon: SetsWon;
-}
+import { setWinner } from '../../shared/result-entry/result-entry';
+import { TableMatch, TablePlayer, TableStatus } from '../../shared/table-status/table-status';
+import { repeatCalls, RepeatCall, shownTables } from './table-overview';
 
 /** "Tische": every table with the match being played and its result, beside the Second and Third calls. */
 @Component({
@@ -19,36 +12,40 @@ interface Scoreboard {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TableOverviewComponent {
-  entries: TableEntry[] = [];
+  shown: TableStatus[] = [];
   calls: RepeatCall[] = [];
-  private scoreboards = new Map<number, Scoreboard>();
 
   @Input({ required: true })
-  set tables(tables: ResultTable[]) {
-    this.entries = tableEntries(tables);
+  set tables(tables: TableStatus[]) {
+    this.shown = shownTables(tables);
     this.calls = repeatCalls(tables);
-    this.scoreboards = new Map(
-      this.entries.flatMap((entry) => (entry.match ? [[entry.match.id, scoreboard(entry.match)] as const] : []))
-    );
   }
 
-  scoreboard(match: Match): Scoreboard {
-    return this.scoreboards.get(match.id) ?? scoreboard(match);
+  /** The discipline and the stage of the match: its group, or its knockout round. */
+  title(match: TableMatch): string {
+    const stage = match.group ? `Gruppe ${match.group.name}` : (match.stage ?? '');
+    return [match.discipline?.name, stage].filter((part) => !!part).join(' · ');
   }
 
-  /** The stage of the match: its group, or its knockout round. */
-  stage(match: Match): string {
-    return match.playGroup?.name ?? match.matchType?.name ?? '';
+  /** A player with the club for Singles, a Double by the last names. */
+  sideName(players: TablePlayer[]): string {
+    if (players.length === 0) {
+      return '[Frei]';
+    }
+    if (players.length > 1) {
+      return players.map((player) => player.lastName).join(' / ');
+    }
+    const [player] = players;
+    const name = `${player.firstName} ${player.lastName}`;
+    return player.club ? `${name} (${player.club})` : name;
   }
 
-  trackByNumber(index: number, entry: TableEntry): number {
-    return entry.number ?? -index;
+  /** Whether Side [side] won Set [index] of [match]. */
+  wonSet(match: TableMatch, index: number, side: 1 | 2): boolean {
+    return setWinner(match.sets[index]) === side;
   }
-}
 
-function scoreboard(match: Match): Scoreboard {
-  return {
-    sets: match.sets.map((set) => ({ ...set, winner: setWinner(set) })),
-    setsWon: setsWon(match.sets),
-  };
+  trackById(_index: number, table: TableStatus): number {
+    return table.id;
+  }
 }

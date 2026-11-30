@@ -20,11 +20,9 @@ import {
   UnLockTable,
 } from './redux/table.actions';
 
-import { canUseSecondTable, matchesOnTwoTables } from './table-actions';
+import { matchesAt, TableMatch, TableStatus } from '../shared/table-status/table-status';
 
-import { Match } from '../shared/data/match.model';
-
-import { TableDto } from './tabledto.model';
+import { resultEntryOfTableMatch } from './table-list/result-modal/ttmatch-result.model';
 
 import { TableMatchEvent } from './redux/table.match.event';
 
@@ -66,7 +64,7 @@ export class TableListPageComponent {
   @Input()
   kampflosEntry = false;
 
-  tables: Observable<TableDto[]> = this.store.select(getTableState);
+  tables: Observable<TableStatus[]> = this.store.select(getTableState);
   tablesLoading: Observable<boolean> = this.store.select(getTablesLoading);
   typeColors: Observable<TypeColorMap> = this.store.select(getTypeColorsMapState);
   shortNames: Observable<ShortNameMap> = this.store.select(getShortNamesState);
@@ -79,22 +77,23 @@ export class TableListPageComponent {
     this.store.dispatch(new UnLockTable(tableNr));
   }
 
-  onFreeTable(table: TableDto) {
-    this.chooseMatches(table.matches, (matchIds) =>
+  onFreeTable(table: TableStatus) {
+    this.chooseMatches(matchesAt(table), (matchIds) =>
       this.store.dispatch(new FreeTable(new TableMatchEvent(matchIds, table.id)))
     );
   }
 
-  onTakeBackTable(table: TableDto) {
-    this.chooseMatches(table.matches, (matchIds) =>
+  onTakeBackTable(table: TableStatus) {
+    this.chooseMatches(matchesAt(table), (matchIds) =>
       this.store.dispatch(new TakeBackTable(new TableMatchEvent(matchIds, table.id)))
     );
   }
 
   /** "Entfernen": a match that waits at two tables leaves this one and stays at the other. */
-  onRemoveFromTable(table: TableDto) {
-    this.chooseMatches(matchesOnTwoTables(table), (matchIds) =>
-      this.store.dispatch(new RemoveMatchFromTable(new TableMatchEvent(matchIds, table.id)))
+  onRemoveFromTable(table: TableStatus) {
+    this.chooseMatches(
+      table.waiting.filter((match) => match.otherTableNumber != null),
+      (matchIds) => this.store.dispatch(new RemoveMatchFromTable(new TableMatchEvent(matchIds, table.id)))
     );
   }
 
@@ -102,23 +101,24 @@ export class TableListPageComponent {
     this.store.dispatch(new LoadTables(null));
   }
 
-  onPrintTable(table: TableDto) {
-    if (this.isSingleMatchOnTable(table)) {
-      this.store.dispatch(new PrintTable({ matchId: table.matches[0].id }));
+  onPrintTable(table: TableStatus) {
+    const match = this.singleMatchAt(table);
+    if (match) {
+      this.store.dispatch(new PrintTable({ matchId: match.id }));
     }
   }
 
   /** "2.Tisch": the group's matches wait at a second, free table as well. */
-  onAssignSecondTable(table: TableDto) {
-    if (!canUseSecondTable(table)) {
+  onAssignSecondTable(table: TableStatus) {
+    if (!table.secondTableAllowed) {
       this.notifications.error('Nur eine Gruppe mit mindestens vier Spielern kann an zwei Tischen spielen.');
       return;
     }
-    const selectedMatchIds = table.matches.map((match) => match.id);
+    const selectedMatchIds = table.waiting.map((match) => match.id);
     this.tableService.getFreeTables().subscribe((tables) => this.onFreeTablesLoaded(selectedMatchIds, tables));
   }
 
-  onFreeTablesLoaded(selectedMatchIds: number[], tables: TableDto[]) {
+  onFreeTablesLoaded(selectedMatchIds: number[], tables: TableStatus[]) {
     if (!this.freeTablesAvailable(tables)) {
       this.notifications.error('Es sind keine freien Tische verfügbar.');
       return;
@@ -134,11 +134,12 @@ export class TableListPageComponent {
     });
   }
 
-  onResultForTable(table: TableDto) {
-    if (this.isSingleMatchOnTable(table)) {
+  onResultForTable(table: TableStatus) {
+    const match = this.singleMatchAt(table);
+    if (match) {
       const dialogRef = this.dialog.open(ResultModalComponent, {
         width: '500px',
-        data: { match: table.matches[0], kampflosAllowed: this.kampflosEntry },
+        data: { match: resultEntryOfTableMatch(match), kampflosAllowed: this.kampflosEntry },
       });
 
       dialogRef.afterClosed().subscribe((matchResult) => {
@@ -151,12 +152,14 @@ export class TableListPageComponent {
     this.notifications.error('Ergebnis für zwei Tische kann nicht eingegeben werden.');
   }
 
-  private freeTablesAvailable(tables: TableDto[]) {
+  private freeTablesAvailable(tables: TableStatus[]) {
     return tables && tables.length > 0;
   }
 
-  private isSingleMatchOnTable(table: TableDto) {
-    return table.matches.length === 1;
+  /** The one match at [table], or `null` when none or several are there. */
+  private singleMatchAt(table: TableStatus): TableMatch | null {
+    const matches = matchesAt(table);
+    return matches.length === 1 ? matches[0] : null;
   }
 
   onAssignMatchToTable(event: MatchToTable) {
@@ -164,7 +167,7 @@ export class TableListPageComponent {
   }
 
   /** Runs [onChosen] with the one match, or with the matches chosen in a dialog when there are several. */
-  private chooseMatches(matches: Match[], onChosen: (matchIds: number[]) => void) {
+  private chooseMatches(matches: TableMatch[], onChosen: (matchIds: number[]) => void) {
     if (matches.length === 1) {
       onChosen([matches[0].id]);
       return;
@@ -173,7 +176,7 @@ export class TableListPageComponent {
       width: '400px',
       data: matches,
     });
-    dialogRef.afterClosed().subscribe((chosen: Match[] | undefined) => {
+    dialogRef.afterClosed().subscribe((chosen: TableMatch[] | undefined) => {
       if (chosen?.length) {
         onChosen(chosen.map((match) => match.id));
       }

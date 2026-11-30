@@ -280,15 +280,19 @@ class MatchResourceIT {
 
         // --- a group on two tables -----------------------------------------------------------
 
+        /** Group A gets a fourth player: matches 1 (1 vs 2), 2 (1 vs 3) and 4 (3 vs 4) wait at table 1. */
+        private fun groupOfFourAtTable1() {
+            db.insertMatch(4, 3, 4, disciplineId = 1, groupId = 1, matchTypeId = 1)
+            api.post("/match/matchtotable/1", listOf(1, 2, 4)).expectStatus().isOk
+        }
+
         @Test
         fun `puts waiting matches on a second table`() {
-            api.post("/match/matchtotable/1", listOf(1, 2)).expectStatus().isOk
-            api.post("/match/matchtosecondtable/2", listOf(1, 2)).expectStatus().isOk.expectExactJson(success)
+            groupOfFourAtTable1()
+            api.post("/match/matchtosecondtable/2", listOf(1, 2, 4)).expectStatus().isOk.expectExactJson(success)
             api.expectMatch(1, "after-assign-second-table")
             // the second table is in use
-            api.get("/table/free").expectStatus().isOk.expectExactJson(
-                """[{"id": 3, "number": 3, "isLocked": false, "matches": []}]"""
-            )
+            api.get("/tables?free=true").expectStatus().isOk.expectJson("match/free-after-second-table")
         }
 
         @Test
@@ -308,23 +312,19 @@ class MatchResourceIT {
 
         @Test
         fun `a match at two tables is started at its second table and leaves the first`() {
-            api.post("/match/matchtotable/1", listOf(1)).expectStatus().isOk
+            groupOfFourAtTable1()
             api.post("/match/matchtosecondtable/2", listOf(1)).expectStatus().isOk
 
             api.post("/match/start/1/2").expectStatus().isOk.expectExactJson(success)
 
             api.expectMatch(1, "after-start-at-second-table")
-            api.get("/table/free").expectStatus().isOk.expectExactJson(
-                """[
-                    {"id": 1, "number": 1, "isLocked": false, "matches": []},
-                    {"id": 3, "number": 3, "isLocked": false, "matches": []}
-                ]"""
-            )
+            // matches 2 and 4 still wait at table 1
+            api.get("/tables?free=true").expectStatus().isOk.expectJson("match/free-after-start-at-second-table")
         }
 
         @Test
         fun `rejects starting a match at a table it is not at, while it waits at two`() {
-            api.post("/match/matchtotable/1", listOf(1)).expectStatus().isOk
+            groupOfFourAtTable1()
             api.post("/match/matchtosecondtable/2", listOf(1)).expectStatus().isOk
 
             api.post("/match/start/1/3").expectStatus().isBadRequest.expectExactJson(failure("Could not start match."))
@@ -333,7 +333,7 @@ class MatchResourceIT {
 
         @Test
         fun `takes a match off one of its two tables`() {
-            api.post("/match/matchtotable/1", listOf(1)).expectStatus().isOk
+            groupOfFourAtTable1()
             api.post("/match/matchtosecondtable/2", listOf(1)).expectStatus().isOk
 
             api.post("/match/remove/1", listOf(1)).expectStatus().isOk.expectExactJson(success)

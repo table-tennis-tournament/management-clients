@@ -1,11 +1,11 @@
 <h1 mat-dialog-title>Wer fehlt?</h1>
 <div mat-dialog-content>
-  @for (player of players; track player.player_id) {
+  @for (player of players; track player.id) {
     <div>
       <mat-checkbox [disabled]="!canBeCalledAgain(player)" (change)="toggle(player, $event.checked)">
         {{ [player] | playerName }}
-        @if (player.call_count > 1) {
-          ({{ player.call_count }}. Aufruf)
+        @if (player.callNumber > 1) {
+          ({{ player.callNumber }}. Aufruf)
         }
       </mat-checkbox>
     </div>

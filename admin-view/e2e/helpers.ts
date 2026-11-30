@@ -34,10 +34,15 @@ export async function clearMatchList(request: APIRequestContext): Promise<void> 
 export async function resetTournament(request: APIRequestContext, matchIds: number[] = []): Promise<void> {
   await clearMatchList(request);
   await request.post('/api/v2/matchlist/active/false');
-  const tables: Array<{ number: number; isLocked: boolean; matches: Array<{ id: number }> }> = await (
-    await request.get('/api/v2/table/all')
-  ).json();
-  const onTables = tables.flatMap((table) => table.matches.map((match) => match.id));
+  const tables: Array<{
+    number: number;
+    isLocked: boolean;
+    playing: { id: number } | null;
+    waiting: Array<{ id: number }>;
+  }> = await (await request.get('/api/v2/tables')).json();
+  const onTables = tables.flatMap((table) =>
+    [table.playing, ...table.waiting].flatMap((match) => (match ? [match.id] : []))
+  );
   const takeBack = [...new Set([...onTables, ...matchIds])];
   if (takeBack.length > 0) {
     await request.post('/api/v2/match/takeBack', { data: takeBack });

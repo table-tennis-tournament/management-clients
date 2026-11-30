@@ -6,7 +6,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { FormsModule } from '@angular/forms';
 import { MaterialModule } from '../material/material.module';
 import { TtPlayerNameReducerPipe } from './pipes/tt-player-name-reducer.pipe';
-import { TtMatchDisciplinePipe } from './pipes/tt-match-discipline.pipe';
 import { ResultPipe } from './pipes/result.pipe';
 import { TeamItemComponent } from './team-item/team-item.component';
 import { DisciplineTypePipe } from './pipes/discipline-type.pipe';
@@ -14,14 +13,7 @@ import { TypeColorDirective } from './directives/type-color.directive';
 
 const modules = [CommonModule, RouterModule, BrowserModule, MaterialModule, BrowserAnimationsModule, FormsModule];
 
-const providers = [
-  TtPlayerNameReducerPipe,
-  ResultPipe,
-  TtMatchDisciplinePipe,
-  TeamItemComponent,
-  DisciplineTypePipe,
-  TypeColorDirective,
-];
+const providers = [TtPlayerNameReducerPipe, ResultPipe, TeamItemComponent, DisciplineTypePipe, TypeColorDirective];
 
 @NgModule({
   imports: [...modules, ...providers],

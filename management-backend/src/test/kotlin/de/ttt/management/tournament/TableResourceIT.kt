@@ -17,7 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.context.annotation.Import
 import org.springframework.test.context.ActiveProfiles
 
-/** `/api/v2/table`: tables, their matches and locks. */
+/** `/api/v2/table`: locking a table. The tables are read under `/api/v2/tables` ([TablesResourceIT]). */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureRestTestClient
 @ActiveProfiles("test")
@@ -46,60 +46,18 @@ class TableResourceIT {
         db.jdbc.queryForList("SELECT tabl_id FROM mgmt_table_lock ORDER BY tabl_id", Long::class.java).filterNotNull()
 
     @Nested
-    inner class `tables with matches in every state` {
-
-        @BeforeEach
-        fun setup() = scenarios.givenMatchesInEveryState()
-
-        @Test
-        fun `all tables with their matches`() {
-            api.get("/table/all").expectStatus().isOk.expectJson("table/in-every-state/all")
-        }
-
-        @Test
-        fun `only the table without a match is free`() {
-            api.get("/table/free").expectStatus().isOk.expectJson("table/in-every-state/free")
-        }
-
-        @Test
-        fun `a table with a doubles match in the second call`() {
-            api.get("/table/2").expectStatus().isOk.expectJson("table/in-every-state/2")
-        }
-    }
-
-    @Nested
     inner class `twelve tables` {
 
         @BeforeEach
         fun setup() = scenarios.givenTwelveTables()
 
         @Test
-        fun `all tables`() {
-            api.get("/table/all").expectStatus().isOk.expectJson("table/all")
-        }
-
-        @Test
-        fun `the free tables`() {
-            api.get("/table/free").expectStatus().isOk.expectJson("table/free")
-        }
-
-        @Test
-        fun `a table by id`() {
-            api.get("/table/1").expectStatus().isOk.expectJson("table/1")
-        }
-
-        @Test
-        fun `an unknown table is not found`() {
-            api.get("/table/9999").expectStatus().isNotFound.expectBody().isEmpty()
-        }
-
-        @Test
         fun `locks and unlocks a table`() {
             api.post("/table/1/lock").expectStatus().isOk.expectExactJson(success)
-            api.get("/table/1").expectStatus().isOk.expectJson("table/1-locked")
+            assertEquals(listOf(1L), lockedTableIds())
 
             api.post("/table/1/unlock").expectStatus().isOk.expectExactJson(success)
-            api.get("/table/1").expectStatus().isOk.expectJson("table/1")
+            assertEquals(emptyList(), lockedTableIds())
         }
 
         @Test
@@ -124,12 +82,6 @@ class TableResourceIT {
 
             api.post("/table/20/unlock").expectStatus().isOk.expectExactJson(success)
             assertEquals(emptyList(), lockedTableIds())
-        }
-
-        @Test
-        fun `a locked table is not free`() {
-            api.post("/table/1/lock").expectStatus().isOk
-            api.get("/table/free").expectStatus().isOk.expectJson("table/free-table-1-locked")
         }
 
         @Test

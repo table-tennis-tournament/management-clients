@@ -3,7 +3,7 @@ import { RegisteredPlayer } from '../player/data/player.model';
 import { CallerMatch, MatchAggregate } from '../shared/data/match.aggregate';
 import { Match } from '../shared/data/match.model';
 import { Player, SidePlayer } from '../shared/data/player.model';
-import { TableDto } from '../table/tabledto.model';
+import { TableMatch, TablePlayer, TableStatus } from '../shared/table-status/table-status';
 
 /**
  * Complete models for specs and test data: every field the backend always sends, with neutral values. Pass what
@@ -69,11 +69,46 @@ export const aMatch = (match: Partial<Match> = {}): Match => ({
   ...match,
 });
 
-export const aTable = (table: Partial<TableDto> = {}): TableDto => ({
+export const aTablePlayer = (player: Partial<TablePlayer> = {}): TablePlayer => ({
+  id: 1,
+  firstName: '',
+  lastName: '',
+  club: '',
+  callNumber: 0,
+  callRequested: false,
+  ...player,
+});
+
+/** A match at a table with [side1] and [side2] as its Sides. */
+export const aTableMatch = (
+  match: Partial<TableMatch> = {},
+  side1: TablePlayer[] = [],
+  side2: TablePlayer[] = []
+): TableMatch => ({
+  id: 1,
+  state: 'OnTable',
+  discipline: null,
+  group: null,
+  stage: null,
+  sides: [{ players: side1 }, { players: side2 }],
+  sets: [],
+  setsWon: { player1: 0, player2: 0 },
+  winner: null,
+  callNumber: 0,
+  requestedCallNumber: 0,
+  firstCallTime: null,
+  startTime: null,
+  otherTableNumber: null,
+  ...match,
+});
+
+export const aTable = (table: Partial<TableStatus> = {}): TableStatus => ({
   id: 1,
   number: 1,
   isLocked: false,
-  matches: [],
+  secondTableAllowed: false,
+  playing: null,
+  waiting: [],
   ...table,
 });
 

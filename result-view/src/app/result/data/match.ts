@@ -3,7 +3,6 @@ import { SetScore } from '../../shared/result-entry/result-entry';
 import { Group } from './group';
 import { MatchType } from './matchType';
 import { Player } from './player';
-import { PlayerCall } from './player-call';
 import { Type } from './type';
 
 export interface Match {
@@ -19,8 +18,6 @@ export interface Match {
   waitingList: boolean;
   /** The table the match is at; `null` while it is at none. */
   tableId: number | null;
-  /** The number of [tableId], as players see it; show this one. */
-  tableNumber: number | null;
   /** The players of each side; the backend always sends both lists, empty for a side not yet known. */
   team1: Player[];
   team2: Player[];
@@ -35,10 +32,8 @@ export interface Match {
   playGroup: Group | null;
   /** The lifecycle state; ask `shared/match-state` instead of comparing it. */
   state: MatchStateName;
-  /** How many Calls have been announced (0-3): the highest of [playerCalls]. */
+  /** How many Calls have been announced (0-3). */
   callNumber: number;
-  /** The calls of each player; empty until the first Call. */
-  playerCalls: PlayerCall[];
   /** When the first Call was announced; `null` before it. */
   firstCallTime: string | null;
 }

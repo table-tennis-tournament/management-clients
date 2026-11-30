@@ -1,8 +1,13 @@
 <div class="row">
-  @for (side of [match.players_a, match.players_b]; track $index) {
+  @for (side of match.sides; track $index) {
     <div class="col-6">
-      <span matBadge="{{ highestCall(side) }}" [matBadgeHidden]="highestCall(side) < 2" matBadgeColor="warn" matBadgeOverlap="false">
-        {{ side | playerName }}
+      <span
+        matBadge="{{ highestCall(side.players) }}"
+        [matBadgeHidden]="highestCall(side.players) < 2"
+        matBadgeColor="warn"
+        matBadgeOverlap="false"
+      >
+        {{ side.players | playerName }}
       </span>
     </div>
   }
@@ -20,7 +25,7 @@
     <mat-icon aria-hidden="false">alarm</mat-icon>
   </button>
 
-  <button mat-mini-fab color="warn" (click)="startMatch.emit(match.match_id)" class="float-right">
+  <button mat-mini-fab color="warn" (click)="startMatch.emit(match.id)" class="float-right">
     <mat-icon aria-hidden="false">play_arrow</mat-icon>
   </button>
 </div>

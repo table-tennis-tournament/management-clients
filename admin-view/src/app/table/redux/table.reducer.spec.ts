@@ -5,6 +5,7 @@ import {
   LockTable,
   LockTableError,
   LockTableSuccess,
+  FreeTableSuccess,
 } from './table.actions';
 import { reduceTableState, TableState } from './table.reducer';
 import { TableTestData } from './test-data';
@@ -70,6 +71,19 @@ describe('the table reducer', () => {
 
     const newState = reduceTableState(twoTableState, new LockTableSuccess(5));
     expect(newState).toEqual(expectedState);
+  });
+
+  it('takes freed matches off their tables at once, the one being played as well as waiting ones', () => {
+    const state = { tables: TableTestData.withMatches, tablesLoading: false };
+
+    const newState = reduceTableState(state, new FreeTableSuccess({ matchIds: [1, 3] }));
+
+    expect(newState.tables.map((table) => [table.playing?.id ?? null, table.waiting.map((match) => match.id)])).toEqual(
+      [
+        [null, [2]],
+        [null, []],
+      ]
+    );
   });
 
   it('should handle the LockTablesError action correctly', () => {

@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TableDto } from '../tabledto.model';
+import { TableStatus } from '../../shared/table-status/table-status';
 import { MatchToTable } from './tt-table/tt-table-content/matchtotable.model';
 import { ShortNameMap, TypeColorMap } from '../../settings/settings.model';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
@@ -14,7 +14,7 @@ import { TtTableComponent } from './tt-table/tt-table.component';
 })
 export class TableListComponent {
   @Input()
-  tables: TableDto[] = [];
+  tables: TableStatus[] = [];
 
   @Input()
   tablesLoading: boolean = false;
@@ -32,23 +32,23 @@ export class TableListComponent {
   unLockTable = new EventEmitter<number>();
 
   @Output()
-  freeTable = new EventEmitter<TableDto>();
+  freeTable = new EventEmitter<TableStatus>();
 
   @Output()
-  takeBackTable = new EventEmitter<TableDto>();
+  takeBackTable = new EventEmitter<TableStatus>();
 
   @Output()
-  printTable = new EventEmitter<TableDto>();
+  printTable = new EventEmitter<TableStatus>();
 
   @Output()
-  assignSecondTable = new EventEmitter<TableDto>();
+  assignSecondTable = new EventEmitter<TableStatus>();
 
   @Output()
-  resultForTable = new EventEmitter<TableDto>();
+  resultForTable = new EventEmitter<TableStatus>();
 
   @Output()
   assignMatchToTable = new EventEmitter<MatchToTable>();
 
   @Output()
-  removeFromTable = new EventEmitter<TableDto>();
+  removeFromTable = new EventEmitter<TableStatus>();
 }

@@ -5,7 +5,7 @@ import { of } from 'rxjs';
 import { TableListComponent } from './table-list.component';
 import * as MatchActions from './match/redux/match.actions';
 import * as TableActions from './redux/table-list.actions';
-import { aMatch, aResult } from '../testing/test-data';
+import { aMatch } from '../testing/test-data';
 
 describe('the table list of a table manager', () => {
   let dispatched: unknown[];
@@ -29,17 +29,17 @@ describe('the table list of a table manager', () => {
   });
 
   it('turns the events of a table card into commands', () => {
-    const result = aResult({ games: [{ score_player_a: 11, score_player_b: 3 }] });
+    const sets = [{ pointsPlayer1: 11, pointsPlayer2: 3 }];
 
-    list.onUpdateMatchResult({ matchId: 7, result });
-    list.onFinishMatch(aMatch({ match_id: 7, result }));
+    list.onUpdateMatchResult({ matchId: 7, sets });
+    list.onFinishMatch(aMatch({ id: 7, sets }));
     list.onMatchOnTableStarted({ tableId: 30, matchId: 8 });
     list.onCallPlayersForMatch({ matchId: 8, playerIds: [2] });
     list.onUndoStart({ matchId: 7 });
 
     expect(dispatched).toStrictEqual([
-      MatchActions.updateMatchResult({ matchId: 7, result }),
-      MatchActions.finishMatch({ matchId: 7, result }),
+      MatchActions.updateMatchResult({ matchId: 7, sets }),
+      MatchActions.finishMatch({ matchId: 7, sets }),
       MatchActions.startMatchOnTable({ tableId: 30, matchId: 8 }),
       MatchActions.callPlayerForMatch({ matchId: 8, playerIds: [2] }),
       MatchActions.undoStart({ matchId: 7 }),

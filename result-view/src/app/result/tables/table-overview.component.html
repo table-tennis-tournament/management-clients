@@ -1,24 +1,21 @@
 <div class="overview">
   <div class="tables">
-    <mat-card *ngFor="let entry of entries; trackBy: trackByNumber" class="table-card" [class.free]="!entry.match">
+    <mat-card *ngFor="let table of shown; trackBy: trackById" class="table-card" [class.free]="!table.playing">
       <mat-card-title class="table-title">
-        <span>Tisch {{ entry.number }}</span>
-        <span *ngIf="entry.match" class="discipline">{{ entry.match.type?.name }} · {{ stage(entry.match) }}</span>
+        <span>Tisch {{ table.number }}</span>
+        <span *ngIf="table.playing as match" class="discipline">{{ title(match) }}</span>
       </mat-card-title>
       <mat-card-content>
-        <ng-container *ngIf="entry.match as match; else free">
-          <ng-container *ngIf="scoreboard(match) as board">
-            <div class="side">
-              <app-team-item class="name" [team]="match.team1"></app-team-item>
-              <span *ngFor="let set of board.sets" class="set" [class.won]="set.winner === 1">{{ set.pointsPlayer1 }}</span>
-              <span class="sets-won">{{ board.setsWon.player1 }}</span>
-            </div>
-            <div class="side">
-              <app-team-item class="name" [team]="match.team2"></app-team-item>
-              <span *ngFor="let set of board.sets" class="set" [class.won]="set.winner === 2">{{ set.pointsPlayer2 }}</span>
-              <span class="sets-won">{{ board.setsWon.player2 }}</span>
-            </div>
-          </ng-container>
+        <ng-container *ngIf="table.playing as match; else free">
+          <div *ngFor="let side of match.sides; let sideIndex = index" class="side">
+            <span class="name">{{ sideName(side.players) }}</span>
+            <ng-container *ngFor="let set of match.sets; let setIndex = index">
+              <span class="set" [class.won]="wonSet(match, setIndex, sideIndex === 0 ? 1 : 2)">
+                {{ sideIndex === 0 ? set.pointsPlayer1 : set.pointsPlayer2 }}
+              </span>
+            </ng-container>
+            <span class="sets-won">{{ sideIndex === 0 ? match.setsWon.player1 : match.setsWon.player2 }}</span>
+          </div>
         </ng-container>
         <ng-template #free><p class="free-text">frei</p></ng-template>
       </mat-card-content>
@@ -31,7 +28,7 @@
       <div *ngFor="let call of calls" class="call">
         <span class="call-number">{{ call.callNumber }}. Aufruf</span>
         <span class="call-player">{{ call.player.firstName }} {{ call.player.lastName }}</span>
-        <span class="call-table">Tisch {{ call.tableNumber }}</span>
+        <span class="call-table">Tisch {{ call.tableNumbers.join(' / ') }}</span>
       </div>
     </mat-card-content>
   </mat-card>

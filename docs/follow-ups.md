@@ -68,8 +68,14 @@ or remove the checkbox.
 
 ## 11. Architecture review of 2026-11-30: deepening opportunities
 
-Open. The review looked at the modules changed most in the preceding 60 commits. Candidate 1, one read model for
-what is at a Table, is being worked on; these remain:
+The review looked at the modules changed most in the preceding 60 commits.
+
+Resolved: candidate 1, one read model for what is at a Table. The backend builds the **Table status**
+(`tableStatuses`, `GET /api/v2/tables[?table_manager=|?free=true]`); the table manager, the admin tables and the
+result view's "Tische" render it from the shared `table-status` module. `/table/all`, `/table/free`, `/table/{id}`,
+`TableInfo` and the snake_case `TableManagerTableInfo` are gone, and the "2.Tisch" rule is enforced by the backend.
+
+Open:
 
 - **An update-event catalogue the compiler checks.** Every update event type is a string literal in
   `OutboundEventListeners.kt` and again in the reload config of each client (`admin-view/src/app/websocket/admin-updates.ts`,

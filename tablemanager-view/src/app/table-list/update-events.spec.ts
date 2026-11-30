@@ -3,7 +3,7 @@ import { Table } from './tt-table/table.model';
 import { tablemanagerUpdates } from './update-events';
 import { aTable } from '../testing/test-data';
 
-const tables = (...ids: number[]): Table[] => ids.map((id) => aTable({ table_id: id }));
+const tables = (...ids: number[]): Table[] => ids.map((id) => aTable({ id }));
 
 /** The reload targets of [event] while [displayed] tables are shown. */
 const reloadsFor = (event: UpdateEvent, displayed: Table[]) =>

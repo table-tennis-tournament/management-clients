@@ -3,10 +3,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { Store } from '@ngrx/store';
 import { NotificationService } from '../shared/notification.service';
 import { of, Subject } from 'rxjs';
-import { Match } from '../shared/data/match.model';
 import { TableListPageComponent } from './table-list.page.component';
 import { TableService } from './table.service';
-import { TableDto } from './tabledto.model';
+import { TableMatch, TableStatus } from '../shared/table-status/table-status';
+import { resultEntryOfTableMatch } from './table-list/result-modal/ttmatch-result.model';
 import { TableMatchEvent } from './redux/table.match.event';
 import {
   AssignMatchToTable,
@@ -23,7 +23,7 @@ import {
 import { ResultModalComponent } from './table-list/result-modal/result-modal.component';
 import { SelectMatchModalComponent } from './table-list/select-match-modal/select-match-modal.component';
 import { SelectTableModalComponent } from './table-list/select-table-modal/select-table-modal.component';
-import { aMatch, aSidePlayer, aTable } from '../testing/test-data';
+import { aTable, aTableMatch } from '../testing/test-data';
 
 describe('the tables page', () => {
   let page: TableListPageComponent;
@@ -31,24 +31,19 @@ describe('the tables page', () => {
   let notifications: { error: ReturnType<typeof vi.fn> };
   let dialogClosed: Subject<unknown>;
   let dialog: { open: ReturnType<typeof vi.fn> };
-  let freeTables: TableDto[];
+  let freeTables: TableStatus[];
 
-  const match = (id: number, groupId = 1, players = [id, id + 10], secondTableId: number | null = null): Match =>
-    aMatch({
-      id,
-      playGroup: { id: groupId, name: 'A' },
-      team1: [aSidePlayer({ id: players[0] })],
-      team2: [aSidePlayer({ id: players[1] })],
-      secondTableId,
-    });
-  const table = (...matches: Match[]): TableDto => aTable({ id: 30, number: 3, isLocked: false, matches });
+  const match = (id: number, otherTableNumber: number | null = null): TableMatch =>
+    aTableMatch({ id, otherTableNumber });
+  /** Table 3 with [matches] waiting. */
+  const table = (...matches: TableMatch[]): TableStatus => aTable({ id: 30, number: 3, waiting: matches });
 
   beforeEach(() => {
     dispatched = [];
     notifications = { error: vi.fn() };
     dialogClosed = new Subject();
     dialog = { open: vi.fn(() => ({ afterClosed: () => dialogClosed })) };
-    freeTables = [{ id: 50, number: 5, isLocked: false, matches: [] } as TableDto];
+    freeTables = [aTable({ id: 50, number: 5 })];
     TestBed.configureTestingModule({
       providers: [
         { provide: Store, useValue: { dispatch: (action: unknown) => dispatched.push(action), select: vi.fn() } },
@@ -82,6 +77,15 @@ describe('the tables page', () => {
       expect(dialog.open).not.toHaveBeenCalled();
     });
 
+    it('offers the match being played first, then the waiting ones', () => {
+      const playing = aTableMatch({ id: 1, state: 'Started' });
+      page.onFreeTable(aTable({ id: 30, playing, waiting: [match(2)] }));
+
+      expect(dialog.open.mock.calls).toEqual([
+        [SelectMatchModalComponent, { width: '400px', data: [playing, match(2)] }],
+      ]);
+    });
+
     it('asks which matches to take back when a table has several', () => {
       const matches = [match(1), match(2)];
       page.onTakeBackTable(table(...matches));
@@ -100,7 +104,7 @@ describe('the tables page', () => {
     });
 
     it('takes only the matches waiting at two tables off this table ("Entfernen")', () => {
-      page.onRemoveFromTable(table(match(1), match(2, 1, [2, 12], 40)));
+      page.onRemoveFromTable(table(match(1), match(2, 4)));
 
       expect(dispatched).toEqual([new RemoveMatchFromTable(new TableMatchEvent([2], 30))]);
     });
@@ -120,7 +124,10 @@ describe('the tables page', () => {
       page.onResultForTable(table(single));
 
       expect(dialog.open.mock.calls).toEqual([
-        [ResultModalComponent, { width: '500px', data: { match: single, kampflosAllowed: true } }],
+        [
+          ResultModalComponent,
+          { width: '500px', data: { match: resultEntryOfTableMatch(single), kampflosAllowed: true } },
+        ],
       ]);
       const result = { match: single, result: [], kampflos: false };
       dialogClosed.next(result);
@@ -143,7 +150,7 @@ describe('the tables page', () => {
   });
 
   describe('a second table ("2.Tisch")', () => {
-    const groupOfFour = () => table(match(1, 1, [1, 2]), match(2, 1, [3, 4]));
+    const groupOfFour = () => ({ ...table(match(1), match(2)), secondTableAllowed: true });
 
     it('lets the group choose a free table and puts its matches there as well', () => {
       page.onAssignSecondTable(groupOfFour());
@@ -160,8 +167,8 @@ describe('the tables page', () => {
       expect(dispatched).toEqual([]);
     });
 
-    it('refuses a table that is not one group of at least four players', () => {
-      page.onAssignSecondTable(table(match(1, 1, [1, 2]), match(2, 1, [1, 3])));
+    it('refuses a table whose matches may not get a second table', () => {
+      page.onAssignSecondTable(table(match(1), match(2)));
 
       expect(dialog.open).not.toHaveBeenCalled();
       expect(notifications.error.mock.calls).toEqual([

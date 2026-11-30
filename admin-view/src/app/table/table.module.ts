@@ -4,7 +4,6 @@ import { TableListComponent } from './table-list/table-list.component';
 import { TtTableComponent } from './table-list/tt-table/tt-table.component';
 import { TtTableContentComponent } from './table-list/tt-table/tt-table-content/tt-table-content.component';
 import { TtTableMatchItemComponent } from './table-list/tt-table/tt-table-match-item/tt-table-match-item.component';
-import { ShowMatchModalComponent } from './table-list/show-match-modal/show-match-modal.component';
 import { SelectTableModalComponent } from './table-list/select-table-modal/select-table-modal.component';
 import { SelectMatchModalComponent } from './table-list/select-match-modal/select-match-modal.component';
 import { ResultModalComponent } from './table-list/result-modal/result-modal.component';
@@ -16,7 +15,6 @@ const components = [
   TtTableComponent,
   TtTableContentComponent,
   TtTableMatchItemComponent,
-  ShowMatchModalComponent,
   SelectTableModalComponent,
   SelectMatchModalComponent,
   ResultModalComponent,

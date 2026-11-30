@@ -1,0 +1,78 @@
+[ {
+  "id" : 1,
+  "number" : 1,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 3,
+  "number" : 3,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 4,
+  "number" : 4,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 5,
+  "number" : 5,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 6,
+  "number" : 6,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 7,
+  "number" : 7,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 8,
+  "number" : 8,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 9,
+  "number" : 9,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 10,
+  "number" : 10,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 11,
+  "number" : 11,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+}, {
+  "id" : 12,
+  "number" : 12,
+  "isLocked" : false,
+  "secondTableAllowed" : false,
+  "playing" : null,
+  "waiting" : [ ]
+} ]

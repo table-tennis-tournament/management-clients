@@ -1,52 +1,46 @@
-import { isAtTable, isBeingPlayed } from '../../shared/match-state/match-state';
-import { Match } from '../data/match';
-import { Player } from '../data/player';
-import { ResultTable } from '../data/table';
+import { TablePlayer, TableStatus } from '../../shared/table-status/table-status';
 
-/** A table on the overview: the match being played at it, or `null` while it is free. */
-export interface TableEntry {
-  number: number | null;
-  match: Match | null;
-}
-
-/** A player whose Second or Third call has been announced and who has not appeared at [tableNumber] yet. */
+/** A player whose Second or Third call has been announced and who has not appeared at the table yet. */
 export interface RepeatCall {
-  player: Player;
-  tableNumber: number | null;
+  player: TablePlayer;
+  /** The table the match waits at, and its other table for a match waiting at two. */
+  tableNumbers: number[];
   /** 2 (Second call) or 3 (Third call). */
   callNumber: number;
 }
 
-/** The tables to show, by number: locked tables are left out. */
-export function tableEntries(tables: ResultTable[]): TableEntry[] {
-  return tables
-    .filter((table) => !table.isLocked)
-    .sort((a, b) => (a.number ?? Number.MAX_SAFE_INTEGER) - (b.number ?? Number.MAX_SAFE_INTEGER))
-    .map((table) => ({ number: table.number, match: table.matches.find(isBeingPlayed) ?? null }));
+/** The tables to show: locked tables are left out. */
+export function shownTables(tables: TableStatus[]): TableStatus[] {
+  return tables.filter((table) => !table.isLocked);
 }
 
 /**
- * The announced Second and Third calls whose players have not appeared: the players of matches waiting at a
- * table with a call above the first. Once the match is started, its players have arrived. The Third calls
- * come first, then by table.
+ * The announced Second and Third calls whose players have not appeared: the players of the waiting matches with a
+ * call above the first. Once a match is started, its players have arrived. The Third calls come first, then by
+ * table. A match waiting at two tables is listed once, with both.
  */
-export function repeatCalls(tables: ResultTable[]): RepeatCall[] {
-  // a match waiting at two tables is listed under both
-  const waiting = new Map<number, Match>();
-  tables
-    .flatMap((table) => table.matches)
-    .filter(isAtTable)
-    .forEach((match) => waiting.set(match.id, match));
-  return [...waiting.values()]
-    .flatMap((match) =>
-      [...match.team1, ...match.team2].flatMap((player) => {
-        const callNumber = match.playerCalls.find((call) => call.playerId === player.id)?.callNumber ?? 0;
-        return callNumber >= 2 ? [{ player, tableNumber: match.tableNumber, callNumber }] : [];
+export function repeatCalls(tables: TableStatus[]): RepeatCall[] {
+  const listed = new Set<number>();
+  return tables
+    .flatMap((table) =>
+      table.waiting.flatMap((match) => {
+        if (listed.has(match.id)) {
+          return [];
+        }
+        listed.add(match.id);
+        return match.sides
+          .flatMap((side) => side.players)
+          .filter((player) => player.callNumber >= 2)
+          .map((player) => ({
+            player,
+            tableNumbers: [table.number, match.otherTableNumber].filter((nr): nr is number => nr != null),
+            callNumber: player.callNumber,
+          }));
       })
     )
     .sort(
       (a, b) =>
         b.callNumber - a.callNumber ||
-        (a.tableNumber ?? Number.MAX_SAFE_INTEGER) - (b.tableNumber ?? Number.MAX_SAFE_INTEGER)
+        (a.tableNumbers[0] ?? Number.MAX_SAFE_INTEGER) - (b.tableNumbers[0] ?? Number.MAX_SAFE_INTEGER)
     );
 }

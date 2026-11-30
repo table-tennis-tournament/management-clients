@@ -1,10 +1,10 @@
 import { Action } from '@ngrx/store';
-import { TableDto } from '../tabledto.model';
+import { TableStatus } from '../../shared/table-status/table-status';
 import { TableActionsUnion, TableActionTypes } from './table.actions';
 import { TTMatchResult } from '../table-list/result-modal/ttmatch-result.model';
 
 export interface TableState {
-  tables: TableDto[];
+  tables: TableStatus[];
   tablesLoading: boolean;
 }
 
@@ -40,7 +40,6 @@ export function reduceTableState(state: TableState = initialState, incoming: Act
           if (table.number === action.payload) {
             return {
               ...table,
-              matches: [...table.matches],
               isLocked: true,
             };
           }
@@ -54,7 +53,6 @@ export function reduceTableState(state: TableState = initialState, incoming: Act
           if (table.number === action.payload) {
             return {
               ...table,
-              matches: [...table.matches],
               isLocked: false,
             };
           }
@@ -63,29 +61,24 @@ export function reduceTableState(state: TableState = initialState, incoming: Act
       };
     case TableActionTypes.ResultForMatchSuccess: {
       const resultForMatch: TTMatchResult = action.payload;
-      return {
-        ...state,
-        tables: state.tables.map((table) => {
-          return {
-            ...table,
-            matches: [...table.matches.filter((match) => resultForMatch.match.id !== match.id)],
-          };
-        }),
-      };
+      return { ...state, tables: state.tables.map((table) => withoutMatches(table, [resultForMatch.match.id])) };
     }
     case TableActionTypes.FreeSuccess: {
       const matchIds: number[] = action.payload.matchIds;
-      return {
-        ...state,
-        tables: state.tables.map((table) => ({
-          ...table,
-          matches: table.matches.filter((match) => !matchIds.includes(match.id)),
-        })),
-      };
+      return { ...state, tables: state.tables.map((table) => withoutMatches(table, matchIds)) };
     }
     default:
       return state;
   }
+}
+
+/** [table] without the matches [matchIds], which have left it; the next reload confirms it. */
+function withoutMatches(table: TableStatus, matchIds: number[]): TableStatus {
+  return {
+    ...table,
+    playing: table.playing && matchIds.includes(table.playing.id) ? null : table.playing,
+    waiting: table.waiting.filter((match) => !matchIds.includes(match.id)),
+  };
 }
 
 export const getTables = (state: TableState) => state.tables;

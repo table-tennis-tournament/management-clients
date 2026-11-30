@@ -1,6 +1,5 @@
 import { Match } from '../table-list/match/match.model';
 import { Player } from '../table-list/match/player.model';
-import { Result } from '../table-list/match/result.model';
 import { Table } from '../table-list/tt-table/table.model';
 
 /**
@@ -8,40 +7,40 @@ import { Table } from '../table-list/tt-table/table.model';
  * about; the rest stays as it is here.
  */
 export const aPlayer = (player: Partial<Player> = {}): Player => ({
-  player_id: 1,
-  first_name: '',
-  last_name: '',
+  id: 1,
+  firstName: '',
+  lastName: '',
   club: '',
-  call_count: 0,
-  call_requested: false,
+  callNumber: 0,
+  callRequested: false,
   ...player,
 });
 
-export const aResult = (result: Partial<Result> = {}): Result => ({
-  games: [],
-  games_won_player_a: 0,
-  games_won_player_b: 0,
-  ...result,
-});
-
-export const aMatch = (match: Partial<Match> = {}): Match => ({
-  match_id: 1,
-  result: aResult(),
-  players_a: [],
-  players_b: [],
-  stage: null,
-  classification: '',
+/** A match with [side1] and [side2] as its Sides. */
+export const aMatch = (match: Partial<Match> = {}, side1: Player[] = [], side2: Player[] = []): Match => ({
+  id: 1,
   state: 'OnTable',
+  discipline: null,
+  group: null,
+  stage: null,
+  sides: [{ players: side1 }, { players: side2 }],
+  sets: [],
+  setsWon: { player1: 0, player2: 0 },
+  winner: null,
   callNumber: 0,
   requestedCallNumber: 0,
   firstCallTime: null,
+  startTime: null,
+  otherTableNumber: null,
   ...match,
 });
 
 export const aTable = (table: Partial<Table> = {}): Table => ({
-  table_id: 1,
-  table_number: 1,
-  table_manager_id: 1,
-  matches: [],
+  id: 1,
+  number: 1,
+  isLocked: false,
+  secondTableAllowed: false,
+  playing: null,
+  waiting: [],
   ...table,
 });
