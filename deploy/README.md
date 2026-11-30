@@ -1,15 +1,15 @@
 # Production deployment
 
-`docker-compose.yml` here runs the tagged release `v8.0.2-beta` from published images. It builds nothing from the
+`docker-compose.yml` here runs the tagged release `v8.1.0` from published images. It builds nothing from the
 working tree. The development stack in the repository root builds from source and seeds test data; don't use it for a
 tournament.
 
 | Service | Image | Reachable |
 |---|---|---|
-| `clients` | `holzleube/ttt-clients:v8.0.2-beta` | `http://<host>:80/admin-view`, `/tablemanager-view`, `/result-view` |
-| `management-backend` | `holzleube/ttt-management:v8.0.2-beta` | internal only, through the clients' nginx (`/api/v2`, `/ttt-websocket`) |
+| `clients` | `holzleube/ttt-clients:v8.1.0` | `http://<host>:80/admin-view`, `/tablemanager-view`, `/result-view` |
+| `management-backend` | `holzleube/ttt-management:v8.1.0` | internal only, through the clients' nginx (`/api/v2`, `/ttt-websocket`) |
 | `mariadb` | `mariadb:13` | host `127.0.0.1:3306` by default |
-| `cups` | built from `cups/` at tag `v8.0.2-beta` | internal only |
+| `cups` | built from `cups/` at tag `v8.1.0` | internal only |
 
 The published images are `linux/amd64` only.
 
@@ -65,7 +65,7 @@ For a network printer, set `CUPS_PRINTER_URI`, `CUPS_PRINTER_NAME` and `DEFAULT_
 
 ## Update to a new release
 
-Replace `v8.0.2-beta` in `docker-compose.yml` (three images and the cups build context), then:
+Replace `v8.1.0` in `docker-compose.yml` (three images and the cups build context), then:
 
 ```bash
 docker compose pull && docker compose up -d --build

@@ -1,4 +1,4 @@
-# Production stack for the table tennis tournament manager, release v8.0.2-beta.
+# Production stack for the table tennis tournament manager, release v8.1.0.
 #
 #   cp .env.example .env    # then set the passwords and the database name
 #   docker compose up -d
@@ -67,8 +67,8 @@ services:
   cups:
     # no CUPS image is published: build it from the cups/ folder of the same release
     build:
-      context: https://github.com/table-tennis-tournament/management-clients.git#v8.0.2-beta:cups
-    image: ttt-cups:v8.0.2-beta
+      context: https://github.com/table-tennis-tournament/management-clients.git#v8.1.0:cups
+    image: ttt-cups:v8.1.0
     restart: unless-stopped
     environment:
       CUPS_PRINTER_URI: ${CUPS_PRINTER_URI:-}
@@ -82,7 +82,7 @@ services:
     logging: *logging
 
   management-backend:
-    image: holzleube/ttt-management:v8.0.2-beta
+    image: holzleube/ttt-management:v8.1.0
     restart: unless-stopped
     environment:
       SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/${TTT_DATABASE}
@@ -112,7 +112,7 @@ services:
     logging: *logging
 
   clients:
-    image: holzleube/ttt-clients:v8.0.2-beta
+    image: holzleube/ttt-clients:v8.1.0
     restart: unless-stopped
     ports:
       - "${HTTP_BIND_ADDRESS:-0.0.0.0}:${HTTP_PORT:-80}:8080"

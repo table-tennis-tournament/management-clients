@@ -10,7 +10,7 @@
     </parent>
     <groupId>de.ttt.management</groupId>
     <artifactId>management-backend</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>8.1.0</version>
     <name>management-backend</name>
     <description>management-backend</description>
     <properties>
