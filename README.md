@@ -12,11 +12,11 @@ The [admin-view](./admin-view/README.md) is designed to manage the tournament fl
 
 ## result-view
 
-The [result-view](./result-view/README.md) is designed to show current results of the tournament, including a live bracket view for the knockout stage. It updates on its own when a result changes.
+The [result-view](./result-view/README.md) is designed to show current results of the tournament, including a live bracket view for the knockout stage, and the tables ("Tische") with the matches being played and the Second and Third calls. It updates on its own.
 
 ## tablemanager-view
 
-The [tablemanager-view](./tablemanager-view/README.md) is designed to manage the tables of one table manager. You can start a match, enter a result (set and match), call the players again if they don't appear and take a match back.
+The [tablemanager-view](./tablemanager-view/README.md) is designed to manage the tables of one table manager. You can start a match once its players have arrived, undo a start made by mistake, enter a result (set and match) and call the players again if they don't appear.
 
 ## backend (legacy)
 

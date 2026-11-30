@@ -33,10 +33,18 @@
   "isPlaying" : false,
   "isKampflos" : false,
   "waitingList" : false,
-  "playerCalls" : [ ],
-  "firstCallTime" : null,
-  "tableId" : null,
-  "tableNumber" : null,
+  "playerCalls" : [ {
+    "playerId" : 1,
+    "callNumber" : 1,
+    "requested" : false
+  }, {
+    "playerId" : 2,
+    "callNumber" : 1,
+    "requested" : false
+  } ],
+  "firstCallTime" : "2026-11-16T10:00:00+01:00",
+  "tableId" : 1,
+  "tableNumber" : 1,
   "secondTableId" : null,
   "secondTableNumber" : null,
   "typeId" : 1,
@@ -49,11 +57,11 @@
   "groupId" : 1,
   "nr" : 1,
   "roundNumber" : 1,
-  "startTime" : null,
-  "callNumber" : 0,
-  "isBlocking" : false,
-  "isPlayable" : true,
+  "startTime" : "2026-11-16T10:00:00+01:00",
+  "callNumber" : 1,
+  "isBlocking" : true,
+  "isPlayable" : false,
   "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "Open"
+  "state" : "OnTable"
 }

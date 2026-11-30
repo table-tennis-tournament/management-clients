@@ -40,7 +40,7 @@ describe('the table card of a table manager', () => {
       'finishMatch',
       'startMatchOnTable',
       'callPlayersForMatch',
-      'takeBackMatch',
+      'undoStart',
     ]) {
       emitted[output] = [];
       (card as any)[output].subscribe((value: unknown) => emitted[output].push(value));
@@ -78,17 +78,33 @@ describe('the table card of a table manager', () => {
     expect([card.secondCall, card.thirdCall]).toEqual([false, true]);
   });
 
-  it('starts a waiting match at this table, ends and takes back the started one', () => {
+  it('starts a waiting match at this table and ends the started one', () => {
     const match = started();
     card.table = tableWith(match);
 
     card.startMatch(8);
     card.endMatch();
-    card.takeBack();
 
     expect(emitted['startMatchOnTable']).toEqual([{ tableId: 30, matchId: 8 }]);
     expect(emitted['finishMatch']).toEqual([match]);
-    expect(emitted['takeBackMatch']).toEqual([{ matchId: 7 }]);
+  });
+
+  it('undoes the start of a match without an entered Set ("Zurück")', () => {
+    card.table = tableWith(started([]));
+    expect(card.canUndoStart).toBe(true);
+
+    card.undoStartOfMatch();
+
+    expect(emitted['undoStart']).toEqual([{ matchId: 7 }]);
+  });
+
+  it('does not undo the start once a Set is entered', () => {
+    card.table = tableWith(started());
+    expect(card.canUndoStart).toBe(false);
+
+    card.undoStartOfMatch();
+
+    expect(emitted['undoStart']).toEqual([]);
   });
 
   it('enters the result of the started match in the result dialog', () => {

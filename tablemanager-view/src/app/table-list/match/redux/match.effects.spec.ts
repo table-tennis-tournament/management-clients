@@ -14,7 +14,7 @@ describe('the match effects', () => {
     TestBed.configureTestingModule({
       providers: [
         MatchEffects,
-        provideMockActions(() => of(MatchActions.takeBackMatchSuccess())),
+        provideMockActions(() => of(MatchActions.undoStartSuccess())),
         provideMockStore({ initialState: { tables: { tableManagerId, tables: [] } } }),
         { provide: MatSnackBar, useValue: { open: () => undefined } },
         { provide: MatchService, useValue: {} },
@@ -25,13 +25,13 @@ describe('the match effects', () => {
 
   it('reloads the tables of the displayed manager after a match was taken back', async () => {
     const effects = setup(3);
-    expect(await firstValueFrom(effects.reloadTablesAfterTakeBack$)).toEqual(loadTables({ tableManagerId: 3 }));
+    expect(await firstValueFrom(effects.reloadTablesAfterUndoStart$)).toEqual(loadTables({ tableManagerId: 3 }));
   });
 
   it('does not reload when no table manager is displayed', async () => {
     const effects = setup(null);
     const result = await Promise.race([
-      firstValueFrom(effects.reloadTablesAfterTakeBack$, { defaultValue: 'none' }),
+      firstValueFrom(effects.reloadTablesAfterUndoStart$, { defaultValue: 'none' }),
       new Promise((resolve) => setTimeout(() => resolve('none'), 50)),
     ]);
     expect(result).toBe('none');

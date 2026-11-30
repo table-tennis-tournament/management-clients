@@ -108,33 +108,33 @@ export class MatchEffects {
     { dispatch: false }
   );
 
-  takeBackMatch$ = createEffect(() =>
+  undoStart$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MatchActions.takeBackMatch),
+      ofType(MatchActions.undoStart),
       switchMap(({ matchId }) =>
-        this.matchService.takeBackMatch(matchId).pipe(
-          map(() => MatchActions.takeBackMatchSuccess()),
-          catchError(() => of(MatchActions.takeBackMatchError()))
+        this.matchService.undoStart(matchId).pipe(
+          map(() => MatchActions.undoStartSuccess()),
+          catchError(() => of(MatchActions.undoStartError()))
         )
       )
     )
   );
 
-  takeBackMatchError$ = createEffect(
+  undoStartError$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(MatchActions.takeBackMatchError),
+        ofType(MatchActions.undoStartError),
         tap(() => {
-          this.snackBar.open('Spiel konnte nicht zurück genommen werden.');
+          this.snackBar.open('Start konnte nicht zurückgenommen werden.');
         })
       ),
     { dispatch: false }
   );
 
-  // the initiating table manager must not depend on the websocket event to see the match taken back
-  reloadTablesAfterTakeBack$ = createEffect(() =>
+  // the initiating table manager must not depend on the websocket event to see the match waiting again
+  reloadTablesAfterUndoStart$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(MatchActions.takeBackMatchSuccess),
+      ofType(MatchActions.undoStartSuccess),
       withLatestFrom(this.store.select(getTableManagerId)),
       filter(([, tableManagerId]) => tableManagerId != null),
       map(([, tableManagerId]) => loadTables({ tableManagerId: tableManagerId as number }))

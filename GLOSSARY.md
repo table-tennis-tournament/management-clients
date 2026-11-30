@@ -40,7 +40,7 @@ This glossary defines the canonical domain language of the Table Tennis Tourname
 
 **Stage** — where a match sits within its discipline: either the Group stage (Gruppenspiel) or a specific Knockout stage (Final, Semi-final, Quarter-final, Round of 16, Rounds 0–3, Third-place match, Placement matches, Top48/ER rounds). Stored in the `matchtype` table. In the knockout stage, the round number identifies the round within the bracket.
 
-**Queue** — the ordered waiting list of matches used to let the tournament run without manual interaction. Matches in the queue are started automatically as tables become free. *Deprecated code name: "MatchList".*
+**Queue** — the ordered waiting list of matches used to let the tournament run without manual interaction. Matches in the queue are put on a table automatically as tables become free; they are started there once their players have arrived. *Deprecated code name: "MatchList".*
 
 **Call** — the announcement of a match and its players at the caller desk. A match at a table is due for its first call; announcing it makes the match Called. **Second call** and **Third call** are repeat announcements for single players who have not appeared: the table manager requests one for the missing players, the caller announces it. Each player of a match has their own call count; the match's call is the highest of them. The time since the first call shows how long the players have been waited for.
 
@@ -66,9 +66,11 @@ The lifecycle of a Match is expressed through its state:
 
 **Second call** / **Third call** — a repeat call has been announced for a player who has not appeared. Usually the administrator ends the match as a Walkover after the Third call, but may do so at any time.
 
-**Take back** — returning a match from its Table to Open, either by the administrator or by the table manager ("Zurück"). *Deprecated: "stop".*
+**Take back** — returning a match from its Table to Open. Only the administrator takes a match back. *Deprecated: "stop".*
 
-**Started** — the match is being played.
+**Started** — the match is being played. The table manager starts a match once every player of both Sides has arrived at the table; a call still waiting for them is then no longer needed.
+
+**Undo start** — the table manager's "Zurück": returning a Started match to its table as if it had not been started, for example after starting the wrong match of a group. Its calls stay as they were; it is possible only while no Set has been entered.
 
 **Completed** — the result has been entered and the match is finished.
 

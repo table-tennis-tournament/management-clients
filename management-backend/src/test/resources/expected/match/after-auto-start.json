@@ -30,7 +30,7 @@
   },
   "result" : null,
   "isPlayed" : false,
-  "isPlaying" : true,
+  "isPlaying" : false,
   "isKampflos" : false,
   "waitingList" : false,
   "playerCalls" : [ ],
@@ -55,5 +55,5 @@
   "isPlayable" : false,
   "requestedCallNumber" : 0,
   "sets" : [ ],
-  "state" : "Started"
+  "state" : "OnTable"
 }

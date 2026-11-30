@@ -16,20 +16,26 @@ import matchFreed from '../../../../management-backend/src/test/resources/expect
 import matchResultUpdated from '../../../../management-backend/src/test/resources/expected/events/matches/match-result-updated.json';
 import matchSidesSet from '../../../../management-backend/src/test/resources/expected/events/matches/match-sides-set.json';
 import matchStarted from '../../../../management-backend/src/test/resources/expected/events/matches/match-started.json';
+import matchStartUndone from '../../../../management-backend/src/test/resources/expected/events/matches/match-start-undone.json';
 import matchTakenBack from '../../../../management-backend/src/test/resources/expected/events/matches/match-taken-back.json';
+import tableLocked from '../../../../management-backend/src/test/resources/expected/events/tables/table-locked.json';
+import tableUnlocked from '../../../../management-backend/src/test/resources/expected/events/tables/table-unlocked.json';
 
 const RESULT_CHANGES = { matchCompleted, matchDeleted, matchFreed, matchResultUpdated, matchSidesSet, matchTakenBack };
-const NO_RESULT_CHANGES = { matchAssigned, matchCalled, matchCallRequested, matchStarted };
+const NO_RESULT_CHANGES = { matchAssigned, matchCalled, matchCallRequested, matchStarted, matchStartUndone };
+const TABLE_EVENTS = { tableLocked, tableUnlocked };
+/** Every event that changes what the tables show: what is played, its result and the announced calls. */
+const TABLE_CHANGES = { ...RESULT_CHANGES, matchAssigned, matchCalled, matchStarted, matchStartUndone };
 
 describe('the result updates service', () => {
   let transport: InMemoryUpdateTransport;
   let dispatched: unknown[];
   let service: ResultUpdatesService | undefined;
 
-  const start = (selectedTypeId: number | null) => {
+  const start = (selectedTypeId: number | null, showsTables = false) => {
     TestBed.configureTestingModule({
       providers: [
-        provideMockStore({ initialState: { disciplines: { types: [], selectedTypeId } } }),
+        provideMockStore({ initialState: { disciplines: { types: [], selectedTypeId, showsTables } } }),
         { provide: UPDATE_TRANSPORT, useValue: transport },
       ],
     });
@@ -53,9 +59,9 @@ describe('the result updates service', () => {
     vi.useRealTimers();
   });
 
-  it('listens to the matches topic only', () => {
+  it('listens to the matches and the tables topics', () => {
     start(1);
-    expect(transport.topics).toStrictEqual(['matches']);
+    expect(transport.topics).toStrictEqual(['matches', 'tables']);
   });
 
   Object.entries(RESULT_CHANGES).forEach(([name, event]) => {
@@ -83,10 +89,43 @@ describe('the result updates service', () => {
     });
   });
 
-  it('knows every match event the backend publishes', () => {
-    const config = resultUpdates(() => 1);
+  Object.entries(TABLE_EVENTS).forEach(([name, event]) => {
+    it(`does not reload a discipline for the backend's ${name} event`, () => {
+      start(1);
+      transport.publish('tables', event as any);
+      vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+      expect(dispatched).toStrictEqual([]);
+    });
+  });
+
+  Object.entries({ ...TABLE_CHANGES, ...TABLE_EVENTS }).forEach(([name, event]) => {
+    it(`reloads the shown tables, and only them, for the backend's ${name} event`, () => {
+      start(1, true);
+      transport.publish(name.startsWith('table') ? 'tables' : 'matches', event as any);
+      vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+      expect(dispatched).toStrictEqual([ResultActions.loadTables()]);
+    });
+  });
+
+  it('does not reload the tables for a requested call, which is shown once it is announced', () => {
+    start(1, true);
+    transport.publish('matches', matchCallRequested as any);
+    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+    expect(dispatched).toStrictEqual([]);
+  });
+
+  it('reloads the shown tables as well after a reconnect', () => {
+    start(1, true);
+    transport.drop();
+    transport.reconnect();
+    vi.advanceTimersByTime(DEFAULT_AUDIT_MS);
+    expect(dispatched).toStrictEqual([ResultActions.loadTypes(), ResultActions.loadTables()]);
+  });
+
+  it('knows every match and table event the backend publishes', () => {
+    const config = resultUpdates(() => ({ typeId: 1, showsTables: false }));
     const handled = [...Object.keys(config.reloads), ...(config.ignored ?? [])].sort();
-    const backend = Object.values({ ...RESULT_CHANGES, ...NO_RESULT_CHANGES })
+    const backend = Object.values({ ...RESULT_CHANGES, ...NO_RESULT_CHANGES, ...TABLE_EVENTS })
       .map((event) => event.type)
       .sort();
     expect(handled).toStrictEqual(backend);

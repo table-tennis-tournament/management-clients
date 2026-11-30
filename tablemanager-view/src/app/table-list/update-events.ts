@@ -8,6 +8,7 @@ export type TablemanagerReloadTarget = 'tables';
 const TABLE_SCOPED_EVENTS = [
   'MATCH_ASSIGNED',
   'MATCH_STARTED',
+  'MATCH_START_UNDONE',
   'MATCH_RESULT_UPDATED',
   'MATCH_COMPLETED',
   'MATCH_FREED',

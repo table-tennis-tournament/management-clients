@@ -27,7 +27,7 @@ export class MatchService {
     return this.http.post<any>(`/api/v2/playercall/${matchId}`, playerIds);
   }
 
-  takeBackMatch(matchId: number) {
-    return this.http.post<any>(`/api/v2/match/takeBack/${matchId}`, null);
+  undoStart(matchId: number) {
+    return this.http.post<any>(`/api/v2/match/undoStart/${matchId}`, null);
   }
 }

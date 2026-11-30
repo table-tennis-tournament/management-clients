@@ -1,5 +1,6 @@
 import { Match } from '../result/data/match';
 import { Player } from '../result/data/player';
+import { ResultTable } from '../result/data/table';
 import { Type } from '../result/data/type';
 
 /**
@@ -32,6 +33,7 @@ export const aMatch = (match: Partial<Match> = {}): Match => ({
   isPlayable: false,
   waitingList: false,
   tableId: null,
+  tableNumber: null,
   team1: [],
   team2: [],
   side1Id: null,
@@ -41,6 +43,15 @@ export const aMatch = (match: Partial<Match> = {}): Match => ({
   playGroup: null,
   state: 'Open',
   callNumber: 0,
+  playerCalls: [],
   firstCallTime: null,
   ...match,
+});
+
+export const aTable = (table: Partial<ResultTable> = {}): ResultTable => ({
+  id: 1,
+  number: 1,
+  isLocked: false,
+  matches: [],
+  ...table,
 });

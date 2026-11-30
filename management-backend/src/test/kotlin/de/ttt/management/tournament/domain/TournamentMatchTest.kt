@@ -397,13 +397,82 @@ class TournamentMatchTest {
     }
 
     @Test
-    fun `players of a started match are still called, as after an auto-start`() {
+    fun `players of a started match have all arrived and are not called again`() {
         val match = calledMatch()
         match.start(now = later)
-        match.requestCall(listOf(1L))
-        match.announceRequestedCall()
 
-        assertEquals(listOf(PlayerCall(1L, 2), PlayerCall(2L, 1)), match.playerCalls)
+        assertFailsWith<IllegalArgumentException> { match.requestCall(listOf(1L)) }
+    }
+
+    @Test
+    fun `starting a match withdraws a requested call and keeps the announced ones`() {
+        val match = calledMatch()
+        match.requestCall(listOf(2L))
+        match.start(now = later)
+
+        assertEquals(listOf(PlayerCall(1L, 1), PlayerCall(2L, 1)), match.playerCalls)
+        assertEquals(0, match.requestedCallNumber)
+        assertEquals(callTime, match.firstCallTime)
+    }
+
+    @Test
+    fun `undoing the start lets the match wait at its table again with its calls`() {
+        val match = calledMatch()
+        match.requestCall(listOf(2L))
+        match.announceRequestedCall()
+        match.start(now = later)
+        match.undoStart(now = later)
+
+        assertEquals(MatchState.OnTable, match.state)
+        assertEquals(listOf(PlayerCall(1L, 1), PlayerCall(2L, 2)), match.playerCalls)
+        assertEquals(callTime, match.firstCallTime)
+        assertEquals(7L, match.tableId)
+        // waiting again, so its players can be called again
+        match.requestCall(listOf(2L))
+        assertEquals(3, match.requestedCallNumber)
+    }
+
+    @Test
+    fun `undoing the start of a match that was never called puts it back to be called`() {
+        val match = match()
+        match.start(tableId = 4L, now = now)
+        match.undoStart(now = later)
+
+        assertMatch(match) {
+            tableId = 4L
+            startTime = later
+        }
+        assertEquals(0, match.callNumber)
+    }
+
+    @Test
+    fun `undoing the start keeps the match off the second table it left`() {
+        val match = match()
+        match.assign(tableId = 7, now = now)
+        match.assignSecondTable(8)
+        match.start(tableId = 8, now = now)
+        match.undoStart(now = later)
+
+        assertEquals(8L, match.tableId)
+        assertEquals(null, match.secondTableId)
+    }
+
+    @Test
+    fun `rejects undoing the start once a Set has been entered`() {
+        val match = match()
+        match.start(tableId = 4L, now = now)
+        match.enterResult(listOf(SetResult(11, 5)))
+
+        assertFailsWith<IllegalArgumentException> { match.undoStart(now = later) }
+        assertEquals(MatchState.Started, match.state)
+    }
+
+    @Test
+    fun `rejects undoing the start of a match that is not started`() {
+        val waiting = match().apply { assign(tableId = 7, now = now) }
+        assertFailsWith<IllegalArgumentException> { waiting.undoStart(now = later) }
+        val completed = match().apply { complete(threeNil) }
+        assertFailsWith<IllegalArgumentException> { completed.undoStart(now = later) }
     }
 
     @Test

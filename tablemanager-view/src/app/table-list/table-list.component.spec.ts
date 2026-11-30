@@ -35,14 +35,14 @@ describe('the table list of a table manager', () => {
     list.onFinishMatch(aMatch({ match_id: 7, result }));
     list.onMatchOnTableStarted({ tableId: 30, matchId: 8 });
     list.onCallPlayersForMatch({ matchId: 8, playerIds: [2] });
-    list.onTakeBackMatch({ matchId: 7 });
+    list.onUndoStart({ matchId: 7 });
 
     expect(dispatched).toStrictEqual([
       MatchActions.updateMatchResult({ matchId: 7, result }),
       MatchActions.finishMatch({ matchId: 7, result }),
       MatchActions.startMatchOnTable({ tableId: 30, matchId: 8 }),
       MatchActions.callPlayerForMatch({ matchId: 8, playerIds: [2] }),
-      MatchActions.takeBackMatch({ matchId: 7 }),
+      MatchActions.undoStart({ matchId: 7 }),
     ]);
   });
 });

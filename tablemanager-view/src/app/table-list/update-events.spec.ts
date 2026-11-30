@@ -37,6 +37,11 @@ describe('the tablemanager update events', () => {
     expect(reloadsFor(event, tables(1, 2, 3))).toEqual(['tables']);
   });
 
+  it('reloads when a match waits at a displayed table again after its start was undone', () => {
+    const event = { type: 'MATCH_START_UNDONE', scope: { matchIds: [1], tableIds: [3] } };
+    expect(reloadsFor(event, tables(1, 2, 3))).toEqual(['tables']);
+  });
+
   it('reloads when the event carries no scope', () => {
     expect(reloadsFor({ type: 'MATCH_COMPLETED' }, tables(1))).toEqual(['tables']);
   });

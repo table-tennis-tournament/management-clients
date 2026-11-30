@@ -4,8 +4,8 @@ import { take } from 'rxjs/operators';
 import { StompUpdateTransport } from '../shared/update-events/stomp-transport';
 import { connectUpdates, UpdateConnection, UpdateTransport } from '../shared/update-events/update-events';
 import * as ResultActions from '../result/redux/result.actions';
-import { getSelectedTypeId } from '../result/redux/result.reducer';
-import { ResultReloadTarget, resultUpdates } from './result-updates';
+import { getSelectedTypeId, getShowsTables } from '../result/redux/result.reducer';
+import { DisplayedView, ResultReloadTarget, resultUpdates } from './result-updates';
 
 /** The transport for update events; tests provide an `InMemoryUpdateTransport`. */
 export const UPDATE_TRANSPORT = new InjectionToken<UpdateTransport>('UpdateTransport', {
@@ -23,7 +23,7 @@ export class ResultUpdatesService {
   start(): void {
     this.connection ??= connectUpdates(
       this.transport,
-      resultUpdates(() => this.selectedTypeId()),
+      resultUpdates(() => this.displayed()),
       (target) => this.reload(target)
     );
   }
@@ -31,6 +31,19 @@ export class ResultUpdatesService {
   stop(): void {
     this.connection?.disconnect();
     this.connection = undefined;
+  }
+
+  private displayed(): DisplayedView {
+    return { typeId: this.selectedTypeId(), showsTables: this.showsTables() };
+  }
+
+  private showsTables(): boolean {
+    let showsTables = false;
+    this.store
+      .select(getShowsTables)
+      .pipe(take(1))
+      .subscribe((current) => (showsTables = current));
+    return showsTables;
   }
 
   private selectedTypeId(): number | null {
@@ -43,6 +56,13 @@ export class ResultUpdatesService {
   }
 
   private reload(target: ResultReloadTarget): void {
+    if (target === 'tables') {
+      // after a reconnect the tables are reloaded only while they are shown
+      if (this.showsTables()) {
+        this.store.dispatch(ResultActions.loadTables());
+      }
+      return;
+    }
     if (target === 'types') {
       // loadTypesSuccess also reloads the matches of the displayed discipline
       this.store.dispatch(ResultActions.loadTypes());

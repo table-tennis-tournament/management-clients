@@ -10,8 +10,9 @@ describe('ResultComponent', () => {
   let component: ResultComponent;
   let fixture: ComponentFixture<ResultComponent>;
   const initialState = {
-    disciplines: { types: [], selectedTypeId: null },
+    disciplines: { types: [], selectedTypeId: null, showsTables: false },
     matches: { matches: [], groups: [], stages: [] },
+    tables: { tables: [] },
   };
 
   beforeEach(async () => {

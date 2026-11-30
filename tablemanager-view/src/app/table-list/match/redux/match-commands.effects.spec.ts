@@ -57,14 +57,14 @@ const commands = [
   },
   {
     name: 'taking back a match',
-    action: MatchActions.takeBackMatch({ matchId: 7 }),
-    service: 'takeBackMatch',
+    action: MatchActions.undoStart({ matchId: 7 }),
+    service: 'undoStart',
     args: [7],
-    effect: 'takeBackMatch$',
-    success: MatchActions.takeBackMatchSuccess(),
-    error: MatchActions.takeBackMatchError(),
-    errorEffect: 'takeBackMatchError$',
-    message: 'Spiel konnte nicht zurück genommen werden.',
+    effect: 'undoStart$',
+    success: MatchActions.undoStartSuccess(),
+    error: MatchActions.undoStartError(),
+    errorEffect: 'undoStartError$',
+    message: 'Start konnte nicht zurückgenommen werden.',
   },
 ];
 

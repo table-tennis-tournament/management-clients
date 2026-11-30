@@ -12,6 +12,10 @@ class AutoStartService(
     private val matchListService: MatchListService
 ) {
 
+    /**
+     * Puts the next playable Queue entries on the free tables. Each match waits there (At Table) to be called;
+     * the table manager starts it once its players have arrived.
+     */
     @Transactional
     fun autoStart(): Boolean {
         if (!matchListService.isActive()) {
@@ -24,7 +28,7 @@ class AutoStartService(
             val matchesById = matchService.getAllMatches().associateBy { it.id }
             val next = AutoStartHeuristic.selectNext(entries, matchesById) ?: break
             for (matchId in next.matchIds) {
-                if (!matchService.startMatch(matchId, table.id)) {
+                if (!matchService.assignMatch(matchId, table.id)) {
                     allStarted = false
                 }
             }

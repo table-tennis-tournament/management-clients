@@ -62,6 +62,8 @@ export class TtTableComponent {
   startedMatch: Match | null = null;
   /** The scoreboard of [startedMatch]. */
   scoreboard: Scoreboard | null = null;
+  /** Whether the start of [startedMatch] can be undone: no Set has been entered yet. */
+  canUndoStart = false;
   /** Whether a match waiting at the table has had its second or third call. */
   secondCall = false;
   thirdCall = false;
@@ -73,6 +75,7 @@ export class TtTableComponent {
     this.secondCall = table.matches.some((match) => isAtTable(match) && callNumber(match) === 2);
     this.thirdCall = table.matches.some((match) => isAtTable(match) && callNumber(match) === 3);
     this.scoreboard = this.buildScoreboard();
+    this.canUndoStart = this.startedMatch !== null && this.startedMatch.result.games.length === 0;
   }
 
   get table(): Table {
@@ -92,7 +95,7 @@ export class TtTableComponent {
   callPlayersForMatch = new EventEmitter();
 
   @Output()
-  takeBackMatch = new EventEmitter();
+  undoStart = new EventEmitter();
 
   maxGames = [0, 1, 2, 3, 4];
 
@@ -176,9 +179,10 @@ export class TtTableComponent {
     return index >= 0 ? index : sets.length;
   }
 
-  takeBack() {
-    if (this.startedMatch) {
-      this.takeBackMatch.emit({ matchId: this.startedMatch.match_id });
+  /** "Zurück": the match was started by mistake and waits at the table again, as long as no Set is entered. */
+  undoStartOfMatch() {
+    if (this.startedMatch && this.canUndoStart) {
+      this.undoStart.emit({ matchId: this.startedMatch.match_id });
     }
   }
 }

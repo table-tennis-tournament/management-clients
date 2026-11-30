@@ -73,19 +73,19 @@ class TournamentMatchController(
         }
     }
 
-    @PostMapping("/match/takeBack/{id}")
+    @PostMapping("/match/undoStart/{id}")
     @Operation(
-        summary = "Take back a running match",
-        description = "Takes a running match back from its table (the table manager's \"Zurück\")."
+        summary = "Undo the start of a match",
+        description = "The table manager's \"Zurück\": a started match without an entered Set waits at its table again, with its calls as they were."
     )
-    fun takeBackRunningMatch(
+    fun undoStart(
         @Parameter(description = "ID of the match") @PathVariable id: Long
     ): ResponseEntity<Map<String, Any>> {
-        val success = matchService.takeBackRunningMatch(id)
+        val success = matchService.undoStart(id)
         return if (success) {
             ResponseEntity.ok(mapOf("success" to true))
         } else {
-            ResponseEntity.badRequest().body(mapOf("success" to false, "message" to "Could not take back the match."))
+            ResponseEntity.badRequest().body(mapOf("success" to false, "message" to "Could not undo the start of the match."))
         }
     }
 

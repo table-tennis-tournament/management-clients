@@ -31,8 +31,8 @@ export const callPlayerForMatchSuccess = createAction('[Match] Call Player for M
 
 export const callPlayerForMatchError = createAction('[Match] Call Player for Match Error');
 
-export const takeBackMatch = createAction('[Match] Take back', props<{ matchId: number }>());
+export const undoStart = createAction('[Match] Undo start', props<{ matchId: number }>());
 
-export const takeBackMatchSuccess = createAction('[Match] Take back Success');
+export const undoStartSuccess = createAction('[Match] Undo start Success');
 
-export const takeBackMatchError = createAction('[Match] Take back Error');
+export const undoStartError = createAction('[Match] Undo start Error');

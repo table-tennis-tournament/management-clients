@@ -55,7 +55,7 @@ export class TableListComponent implements OnInit {
     this.store.dispatch(MatchActions.callPlayerForMatch($event));
   }
 
-  onTakeBackMatch($event: any) {
-    this.store.dispatch(MatchActions.takeBackMatch($event));
+  onUndoStart($event: any) {
+    this.store.dispatch(MatchActions.undoStart($event));
   }
 }

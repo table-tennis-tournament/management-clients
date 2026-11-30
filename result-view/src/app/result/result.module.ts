@@ -12,6 +12,7 @@ import { StageViewComponent } from './stage-view/stage-view.component';
 import { TabItemComponent } from './tab-item/tab-item.component';
 import { TeamItemComponent } from './match-item/team-item/team-item.component';
 import { BracketViewComponent } from './bracket-view/bracket-view.component';
+import { TableOverviewComponent } from './tables/table-overview.component';
 
 @NgModule({
   declarations: [
@@ -23,11 +24,13 @@ import { BracketViewComponent } from './bracket-view/bracket-view.component';
     MatchItemComponent,
     TabItemComponent,
     TeamItemComponent,
+    TableOverviewComponent,
   ],
   imports: [
     SharedModule,
     StoreModule.forFeature('disciplines', fromResults.reducer),
     StoreModule.forFeature('matches', fromResults.matchReducer),
+    StoreModule.forFeature('tables', fromResults.tableReducer),
     EffectsModule.forFeature([ResultEffects]),
   ],
   exports: [ResultComponent],

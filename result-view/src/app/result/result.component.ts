@@ -4,9 +4,19 @@ import { Observable } from 'rxjs';
 import { DisciplineGroup } from './data/discipline.group';
 import { DisciplineStage } from './data/discipline.stage';
 import { Match } from './data/match';
+import { ResultTable } from './data/table';
 import { Type } from './data/type';
 import * as ResultActions from './redux/result.actions';
-import { AppState, getGroups, getMatches, getSelectedTypeId, getStages, getTypes } from './redux/result.reducer';
+import {
+  AppState,
+  getGroups,
+  getMatches,
+  getSelectedTypeId,
+  getShowsTables,
+  getStages,
+  getTables,
+  getTypes,
+} from './redux/result.reducer';
 
 @Component({
   standalone: false,
@@ -26,6 +36,8 @@ export class ResultComponent implements OnInit {
   stages$: Observable<DisciplineStage[]>;
   groups$: Observable<DisciplineGroup[]>;
   selectedTypeId$: Observable<number | null>;
+  showsTables$: Observable<boolean>;
+  tables$: Observable<ResultTable[]>;
 
   constructor(private store: Store<AppState>) {
     this.types$ = store.pipe(select(getTypes));
@@ -33,6 +45,8 @@ export class ResultComponent implements OnInit {
     this.matches$ = store.pipe(select(getMatches));
     this.stages$ = store.pipe(select(getStages));
     this.groups$ = store.pipe(select(getGroups));
+    this.showsTables$ = store.pipe(select(getShowsTables));
+    this.tables$ = store.pipe(select(getTables));
   }
 
   ngOnInit() {
@@ -42,6 +56,10 @@ export class ResultComponent implements OnInit {
 
   onTabSelected(selectedTab: Type) {
     this.store.dispatch(ResultActions.selectType({ typeId: selectedTab.id }));
+  }
+
+  onTablesSelected() {
+    this.store.dispatch(ResultActions.selectTables());
   }
 
   onSubscribed() {
@@ -63,7 +81,7 @@ export class ResultComponent implements OnInit {
     return group.name;
   }
 
-  getColor(currentType: Type, selectedTypeId: number | null) {
-    return currentType.id === selectedTypeId ? 'warn' : 'accent';
+  getColor(currentType: Type, selectedTypeId: number | null, showsTables: boolean | null) {
+    return !showsTables && currentType.id === selectedTypeId ? 'warn' : 'accent';
   }
 }
