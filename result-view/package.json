@@ -1,6 +1,6 @@
 {
   "name": "result-view",
-  "version": "8.1.1",
+  "version": "8.1.2",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config backend/proxy.conf.json --port=4202",
