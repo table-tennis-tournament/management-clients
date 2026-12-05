@@ -1,4 +1,3 @@
-// Part of the update-events module; keep identical in every client (see update-events.ts).
 import { Client, IMessage } from '@stomp/stompjs';
 import { parseUpdateEvent, UpdateTopic, UpdateTransport, UpdateTransportListener } from './update-events';
 

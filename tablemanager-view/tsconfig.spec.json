@@ -3,8 +3,14 @@
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
     "types": ["vitest/globals"],
-    "typeRoots": ["node_modules/@types", "node_modules"]
+    "typeRoots": ["node_modules/@types", "node_modules"],
+    "resolveJsonModule": true
   },
   "files": ["src/test-setup.ts"],
-  "include": ["src/**/*.spec.ts", "src/**/*.d.ts", "vite.config.ts"]
+  "include": [
+    "src/**/*.spec.ts",
+    "../clients-shared/src/**/*.spec.ts",
+    "src/**/*.d.ts",
+    "vite.config.ts"
+  ]
 }

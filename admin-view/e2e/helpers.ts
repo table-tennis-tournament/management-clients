@@ -16,6 +16,27 @@ export async function dragAndDrop(page: Page, source: Locator, target: Locator):
   await page.mouse.up();
 }
 
+/**
+ * Opens [url] and waits until the page has connected to the update events and finished the reload that follows
+ * every connect: [reloadPaths] are requests of that reload. Before that, the reload can replace what the page shows,
+ * and a drag in progress can lose its drop target.
+ */
+export async function gotoConnected(page: Page, url: string, ...reloadPaths: string[]): Promise<void> {
+  let connected = false;
+  page.on('websocket', (ws) => {
+    if (ws.url().includes('/ttt-websocket')) {
+      ws.on('framereceived', (frame) => {
+        if (String(frame.payload).startsWith('CONNECTED')) connected = true;
+      });
+    }
+  });
+  const resynced = Promise.all(
+    reloadPaths.map((path) => page.waitForResponse((response) => connected && response.url().endsWith(path)))
+  );
+  await page.goto(url);
+  await resynced;
+}
+
 export async function clearMatchList(request: APIRequestContext): Promise<void> {
   const response = await request.get('/api/v2/matchlist/all');
   const items: Array<{ uuid?: string }> = await response.json();

@@ -142,10 +142,9 @@ survivors in `TournamentMatch`, `AutoStartHeuristic`, `GroupStandingsCalculator`
 - **Services:** `describeRequests(Service, cases)` (`admin-view/src/app/testing/http-testing.ts`, excluded from the
   app build) pins method, URL, body and the mapped response of every HTTP call with `HttpTestingController`.
 - **Backend fixtures:** `admin-updates.service.spec.ts` imports every `expected/events/**` envelope (relative path,
-  `resolveJsonModule`) and checks the exact reloads per event, and that admin-view handles exactly the backend's
-  event types.
-- The shared `result-entry` and `match-state` specs (identical copies in all clients) keep `toEqual`; switch all
-  three copies together if wanted. The result-view component test ("should create") stays until result-view gets
+  `resolveJsonModule`) and checks the exact reloads per event, and that it tests an event of every type in the
+  catalogue.
+- The shared `result-entry` and `match-state` specs (`clients-shared/src/`, run by every client) keep `toEqual`. The result-view component test ("should create") stays until result-view gets
   live updates (`docs/follow-ups.md` 4).
 - Leave the Playwright e2e tests on visibility/text checks.
 

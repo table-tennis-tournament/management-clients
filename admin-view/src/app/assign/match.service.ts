@@ -3,7 +3,7 @@ import { StatusDto } from '../shared/statusdto.model';
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { TTMatchResult } from '../table/table-list/result-modal/ttmatch-result.model';
-import { toRequestBody } from '../shared/result-entry/result-entry';
+import { toRequestBody } from '@ttt/shared/result-entry/result-entry';
 import { Match } from '../shared/data/match.model';
 import { MatchToTable } from '../table/table-list/tt-table/tt-table-content/matchtotable.model';
 import { TableMatchEvent } from '../table/redux/table.match.event';

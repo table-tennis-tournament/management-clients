@@ -7,7 +7,7 @@ import {
   MatDialogActions,
 } from '@angular/material/dialog';
 import { Match } from '../../match/match.model';
-import { formatResult, parseResult } from '../../../shared/result-entry/result-entry';
+import { formatResult, parseResult } from '@ttt/shared/result-entry/result-entry';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { MatDivider } from '@angular/material/list';
 import { MatFormField } from '@angular/material/form-field';

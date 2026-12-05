@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { SetScore, SetsWon, setWinner, setWonBy, Side } from '../../shared/result-entry/result-entry';
-import { callNumber } from '../../shared/match-state/match-state';
+import { SetScore, SetsWon, setWinner, setWonBy, Side } from '@ttt/shared/result-entry/result-entry';
+import { callNumber } from '@ttt/shared/match-state/match-state';
 import { Match } from '../match/match.model';
 import { Player } from '../match/player.model';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';

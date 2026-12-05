@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs/internal/Observable';
 import { StatusDto } from '../shared/statusdto.model';
-import { TableStatus } from '../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 
 @Injectable()
 export class TableService {

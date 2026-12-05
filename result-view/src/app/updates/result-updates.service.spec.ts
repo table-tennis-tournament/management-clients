@@ -1,11 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InMemoryUpdateTransport } from '../shared/update-events/in-memory-transport';
-import { DEFAULT_AUDIT_MS } from '../shared/update-events/update-events';
+import { InMemoryUpdateTransport } from '@ttt/shared/update-events/in-memory-transport';
+import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES } from '@ttt/shared/update-events/update-events';
 import * as ResultActions from '../result/redux/result.actions';
 import { ResultUpdatesService, UPDATE_TRANSPORT } from './result-updates.service';
-import { resultUpdates } from './result-updates';
 // The envelopes the backend publishes, recorded by its UpdateTopicsIT; they all concern discipline 1.
 import matchAssigned from '../../../../management-backend/src/test/resources/expected/events/matches/match-assigned.json';
 import matchCallRequested from '../../../../management-backend/src/test/resources/expected/events/matches/match-call-requested.json';
@@ -126,13 +125,11 @@ describe('the result updates service', () => {
     expect(dispatched).toStrictEqual([ResultActions.loadTypes(), ResultActions.loadTables()]);
   });
 
-  it('knows every match and table event the backend publishes', () => {
-    const config = resultUpdates(() => ({ typeId: 1, showsTables: false }));
-    const handled = [...Object.keys(config.reloads), ...(config.ignored ?? [])].sort();
-    const backend = Object.values({ ...RESULT_CHANGES, ...NO_RESULT_CHANGES, ...TABLE_EVENTS })
+  it('checks a recorded event of every match and table type in the catalogue', () => {
+    const tested = Object.values({ ...RESULT_CHANGES, ...NO_RESULT_CHANGES, ...TABLE_EVENTS })
       .map((event) => event.type)
       .sort();
-    expect(handled).toStrictEqual(backend);
+    expect(tested).toStrictEqual([...UPDATE_EVENT_TYPES.matches, ...UPDATE_EVENT_TYPES.tables].sort());
   });
 
   it('reloads the types on the first connect, as an event may come between loading and connecting', () => {

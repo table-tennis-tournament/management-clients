@@ -1,8 +1,7 @@
 /*
  * Table status: a Table with what is happening at it (GLOSSARY.md), as `GET /api/v2/tables` sends it.
  *
- * This folder is copied verbatim into admin-view, result-view and tablemanager-view
- * (`src/app/shared/table-status/`). Keep the copies identical; change them together.
+ * Part of clients-shared, used by admin-view, tablemanager-view and result-view as `@ttt/shared/...`.
  *
  * The backend derives everything here (the match being played, the waiting matches, Sets won, the winner, each
  * player's calls, the other table of a match at two tables); clients render it and do not derive it again.

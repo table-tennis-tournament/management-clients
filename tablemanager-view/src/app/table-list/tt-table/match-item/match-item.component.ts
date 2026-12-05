@@ -4,7 +4,7 @@ import { Match } from '../../match/match.model';
 import { canRequestCall, choosePlayersToCall } from '../player-dialog/player-dialog.component';
 import { Player } from '../../match/player.model';
 import { MinuteClock } from '../../../shared/clock/minute-clock.service';
-import { minutesSinceFirstCall } from '../../../shared/match-state/match-state';
+import { minutesSinceFirstCall } from '@ttt/shared/match-state/match-state';
 import { MatBadge } from '@angular/material/badge';
 import { MatMiniFabButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { InMemoryUpdateTransport } from '../shared/update-events/in-memory-transport';
-import { DEFAULT_AUDIT_MS, UpdateTopic } from '../shared/update-events/update-events';
+import { InMemoryUpdateTransport } from '@ttt/shared/update-events/in-memory-transport';
+import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES, UpdateTopic } from '@ttt/shared/update-events/update-events';
 import { MatchActionTypes } from '../assign/redux/match.actions';
 import { CallerActionTypes } from '../caller/redux/caller.actions';
 import { ResultActionTypes } from '../result/redux/result.actions';
@@ -124,9 +124,9 @@ describe('the admin updates service', () => {
     expect(transport.topics).toEqual(['matches', 'tables', 'queue', 'players', 'settings']);
   });
 
-  it('handles exactly the event types the backend publishes', () => {
-    const backendTypes = [...new Set(BACKEND_EVENTS.map(({ event }) => event.type))].sort();
-    expect(Object.keys(ADMIN_UPDATES.reloads).sort()).toEqual(backendTypes);
+  it('checks a recorded event of every type in the catalogue', () => {
+    const tested = [...new Set(BACKEND_EVENTS.map(({ event }) => event.type))].sort();
+    expect(tested).toEqual(Object.values(UPDATE_EVENT_TYPES).flat().sort());
   });
 
   BACKEND_EVENTS.forEach(({ name, topic, event, reloads }) => {

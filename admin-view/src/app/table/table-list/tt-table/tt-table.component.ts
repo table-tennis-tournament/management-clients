@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { matchesAt, TableStatus } from '../../../shared/table-status/table-status';
+import { matchesAt, TableStatus } from '@ttt/shared/table-status/table-status';
 import { MatchToTable } from './tt-table-content/matchtotable.model';
 import { ShortNameMap, TypeColorMap } from '../../../settings/settings.model';
 import { MatCard, MatCardContent, MatCardActions } from '@angular/material/card';

@@ -1,11 +1,16 @@
 import { APIRequestContext, expect, Page, test } from '@playwright/test';
 import { resetDatabase } from './db-helper';
-import { dragAndDrop, errorNotification, getMatch, resetTournament, tableCard } from './helpers';
+import { dragAndDrop, errorNotification, getMatch, gotoConnected, resetTournament, tableCard } from './helpers';
 
 // Herren A, group A: match 1 Nicolas Kowalska vs Babajide Santos, 2 Nicolas Kowalska vs Priyanka Sow,
 // 3 Priyanka Sow vs Babajide Santos; group B: match 4 Ji-hoon Mensah vs Mei Castro. Tables 1 to 9 are free.
 // Matches 244 to 249 are a group of four players, which may play on two tables.
 const groupOfFour = [244, 245, 246, 247, 248, 249];
+
+/** Opens the assign view once its reload after connecting is done, so a drag is not cut short by it. */
+async function openAssignView(page: Page): Promise<void> {
+  await gotoConnected(page, '/admin-view/assignView', '/api/v2/match/all', '/api/v2/tables', '/api/v2/matchlist/all');
+}
 
 async function chooseDiscipline(page: Page, name: string): Promise<void> {
   await page.locator('toma-discipline-match-list mat-select').click();
@@ -46,7 +51,7 @@ test.describe('Zuweiser View', () => {
   });
 
   test('should assign a match to a table via drag and drop with "Alle" selected', async ({ page }) => {
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
 
     // Open the discipline dropdown and check the menu entries.
     const select = page.locator('toma-discipline-match-list mat-select');
@@ -73,7 +78,7 @@ test.describe('Zuweiser View', () => {
   });
 
   test('lists only the matches of the selected discipline', async ({ page }) => {
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
 
     await chooseDiscipline(page, 'Herren A');
     await expect(matchItem(page, 'Priyanka Sow', 'Babajide Santos')).toBeVisible({ timeout: 15000 });
@@ -84,7 +89,7 @@ test.describe('Zuweiser View', () => {
   });
 
   test('blocks a match whose player is already at a table', async ({ page, request }) => {
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     await chooseDiscipline(page, 'Herren A');
     const blocked = matchItem(page, 'Nicolas Kowalska', 'Babajide Santos');
     await expect(blocked).toBeVisible({ timeout: 15000 });
@@ -100,7 +105,7 @@ test.describe('Zuweiser View', () => {
   });
 
   test('assigns a whole group to a table by dragging its group square', async ({ page, request }) => {
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     await chooseDiscipline(page, 'Herren A');
     const row = page.locator('.mat-list-item').filter({ has: matchItem(page, 'Priyanka Sow', 'Babajide Santos') });
     await expect(row).toBeVisible({ timeout: 15000 });
@@ -122,7 +127,7 @@ test.describe('Zuweiser View', () => {
     expect(
       (await request.post('/api/v2/matchlist/add', { data: { matchIds: [4], asGroup: null, position: 0 } })).ok()
     ).toBeTruthy();
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     await chooseDiscipline(page, 'Warteschlange');
 
     const queued = page.locator('toma-single-item').filter({ hasText: 'Ji-hoon Mensah' });
@@ -136,7 +141,7 @@ test.describe('Zuweiser View', () => {
 
   test('rejects a match dropped on a locked table', async ({ page, request }) => {
     expect((await request.post('/api/v2/table/1/lock')).ok()).toBeTruthy();
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     await chooseDiscipline(page, 'Herren A');
     const item = matchItem(page, 'Priyanka Sow', 'Babajide Santos');
     await expect(item).toBeVisible({ timeout: 15000 });
@@ -156,7 +161,7 @@ test.describe('Zuweiser View', () => {
     });
 
     test('"Frei" frees the table and the match waits for its result', async ({ page, request }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 1)).toContainText('Priyanka Sow', { timeout: 15000 });
 
       await tableCard(page, 1).getByRole('button', { name: 'Frei', exact: true }).click();
@@ -166,7 +171,7 @@ test.describe('Zuweiser View', () => {
     });
 
     test('"Eingeben" completes the match with the entered result', async ({ page, request }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await tableCard(page, 1).getByRole('button', { name: 'Eingeben', exact: true }).click({ timeout: 15000 });
 
       await typeResult(page, '5 7 3');
@@ -183,7 +188,7 @@ test.describe('Zuweiser View', () => {
     });
 
     test('"Eingeben" accepts no result without a winner, and cancelling changes nothing', async ({ page, request }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await tableCard(page, 1).getByRole('button', { name: 'Eingeben', exact: true }).click({ timeout: 15000 });
       const ok = dialog(page).getByRole('button', { name: 'Ok' });
 
@@ -200,7 +205,7 @@ test.describe('Zuweiser View', () => {
     });
 
     test('"Zurück" takes the match back to the open matches', async ({ page, request }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 1)).toContainText('Priyanka Sow', { timeout: 15000 });
 
       await openTableActions(page, 1);
@@ -214,7 +219,7 @@ test.describe('Zuweiser View', () => {
       page,
       request,
     }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await tableCard(page, 1).getByRole('button', { name: 'Eingeben', exact: true }).click({ timeout: 15000 });
 
       await typeResult(page, '0 0 0');
@@ -245,7 +250,7 @@ test.describe('Zuweiser View', () => {
     });
 
     test('a single match is offered neither "2.Tisch" nor "Entfernen"', async ({ page }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 1)).toContainText('Priyanka Sow', { timeout: 15000 });
 
       await openTableActions(page, 1);
@@ -266,7 +271,7 @@ test.describe('Zuweiser View', () => {
     };
 
     test('"2.Tisch" lets the matches wait at a chosen free table as well', async ({ page, request }) => {
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 1)).toContainText('Offene Spiele: 6', { timeout: 15000 });
       await expect(tableCard(page, 1).getByRole('button', { name: 'Entfernen' })).toHaveCount(0);
 
@@ -285,7 +290,7 @@ test.describe('Zuweiser View', () => {
 
     test('"Entfernen" takes a match off one of its two tables', async ({ page, request }) => {
       expect((await request.post('/api/v2/match/matchtosecondtable/2', { data: groupOfFour })).ok()).toBeTruthy();
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 2)).toContainText('Offene Spiele: 6', { timeout: 15000 });
 
       await openTableActions(page, 2);
@@ -300,7 +305,7 @@ test.describe('Zuweiser View', () => {
 
     test('a match started at one of its two tables leaves the other', async ({ page, request }) => {
       expect((await request.post('/api/v2/match/matchtosecondtable/2', { data: groupOfFour })).ok()).toBeTruthy();
-      await page.goto('/admin-view/assignView');
+      await openAssignView(page);
       await expect(tableCard(page, 2)).toContainText('Offene Spiele: 6', { timeout: 15000 });
 
       // the table manager of table 2 starts match 244 there
@@ -316,7 +321,7 @@ test.describe('Zuweiser View', () => {
 
   test('"Frei" on a table with a group asks which match to free', async ({ page, request }) => {
     expect((await request.post('/api/v2/match/matchtotable/1', { data: [1, 2, 3] })).ok()).toBeTruthy();
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     await expect(tableCard(page, 1)).toContainText('Offene Spiele: 3', { timeout: 15000 });
 
     await tableCard(page, 1).getByRole('button', { name: 'Frei', exact: true }).click();
@@ -333,7 +338,7 @@ test.describe('Zuweiser View', () => {
   });
 
   test('locks and unlocks a free table', async ({ page, request }) => {
-    await page.goto('/admin-view/assignView');
+    await openAssignView(page);
     const card = tableCard(page, 2);
     await expect(card).toContainText('Frei', { timeout: 15000 });
 

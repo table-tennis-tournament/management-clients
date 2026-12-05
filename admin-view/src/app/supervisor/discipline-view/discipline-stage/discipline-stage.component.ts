@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { DisciplineStage } from '../models/discipline.stage.model';
 import { Match } from '../../../shared/data/match.model';
 import { TypeColorMap } from '../../../settings/settings.model';
-import { isInProgress, isOpen } from '../../../shared/match-state/match-state';
+import { isInProgress, isOpen } from '@ttt/shared/match-state/match-state';
 import { MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle } from '@angular/material/expansion';
 import { CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { MatIcon } from '@angular/material/icon';

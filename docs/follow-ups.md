@@ -46,13 +46,17 @@ All resolved:
 
 ## 9. After the Angular 22 update
 
-Open:
+All resolved:
 
-- **Zoneless.** Every component uses `OnPush` now; zone.js could be dropped (zoneless is Angular's default since
-  v21). Needs a check of everything that relies on zone-triggered change detection outside templates and signals.
-
-Resolved:
-
+- **Zoneless.** zone.js is gone from all three clients (dependency, polyfills, test setup). Angular 22 is zoneless by
+  default; tablemanager-view and result-view already ran zoneless and only loaded zone.js, and admin-view dropped its
+  `provideZoneChangeDetection()`. Nothing relied on zone-triggered change detection: state reaches the templates through
+  the store (`async` pipe, `toSignal`) or template events, and no component sets fields from timers or callbacks.
+  Without zone.js the first load renders before the reload that follows the first connect, which exposed two
+  reload flickers the e2e tests then hit: the admin table grid and the caller's match list were replaced by a spinner
+  on every reload, so a drag onto a table failed when an update event arrived. Both keep their content while
+  reloading now; the spinner shows only before the first load. A knockout stage closed in the supervisor view came
+  back whenever the view rebuilt its tab (any reload of the matches); it stays closed now until the page is reloaded.
 - **OnPush everywhere.** Every component in the three clients uses `ChangeDetectionStrategy.OnPush`, and the lint rule
   `@angular-eslint/prefer-on-push-component-change-detection` is on again. team-item's discipline colors and the
   supervisor page's color are signals (`toSignal`), not fields set in a subscription.
@@ -76,9 +80,9 @@ Resolved:
 
 ## 10. Result-view rotation
 
-Open: the result view's "Stop" checkbox suggests the display cycles through the disciplines (and "Tische") on its own,
-but `ResultComponent.startTimer()` is empty, so it never rotates and "Stop" does nothing. Either implement the rotation
-or remove the checkbox.
+Resolved by removal: the result view's "Stop" checkbox suggested the display cycles through the disciplines on its own,
+but `ResultComponent.startTimer()` was empty. The checkbox and the unused timer fields are gone; the display shows the
+discipline (or "Tische") chosen by its buttons.
 
 ## 11. Architecture review of 2026-11-30: deepening opportunities
 
@@ -89,17 +93,21 @@ Resolved: candidate 1, one read model for what is at a Table. The backend builds
 result view's "Tische" render it from the shared `table-status` module. `/table/all`, `/table/free`, `/table/{id}`,
 `TableInfo` and the snake_case `TableManagerTableInfo` are gone, and the "2.Tisch" rule is enforced by the backend.
 
-Open:
+Resolved: an update-event catalogue the compiler checks. The backend's `UpdateEventType` names every type and its
+Topic (`OutboundService.pushUpdate` takes it), and `UpdateEventCatalogueTest` records it in
+`expected/events/catalogue.json` and checks that each type has a recorded event. The clients' `UPDATE_EVENT_TYPES`
+must equal that file, and each client's `reloads` is a `Record` over the types of its Topics, `[]` for a type it does
+not render, so a new type fails the client tests and then the build until every client has decided about it (ADR 0003,
+amended).
 
-- **An update-event catalogue the compiler checks.** Every update event type is a string literal in
-  `OutboundEventListeners.kt` and again in the reload config of each client (`admin-view/src/app/websocket/admin-updates.ts`,
-  `tablemanager-view/src/app/table-list/update-events.ts`, `result-view/src/app/updates/result-updates.ts`). A type a
-  client misses only logs `console.warn` (`targetsFor` in `shared/update-events/update-events.ts`), and that client stays
-  stale. Idea: one catalogue of types in the backend; the clients get a union type and declare every type as reloaded or
-  ignored (`Record<UpdateEventType, …>`), so a gap fails the build. Keeps ADR 0003's thin events.
-- **One shared client package.** `src/app/shared/{update-events,result-entry,match-state}` are three hand-synced copies
-  (about 815 lines each, specs included); only AGENTS.md asks to keep them identical, CI does not check it. Idea: an npm
-  workspace package (or a tsconfig path into a sibling folder) used by all three builds and by `Dockerfile-clients`.
+Resolved: one shared client package. `update-events`, `result-entry`, `match-state` and `table-status` live once in
+`clients-shared/src/` and are imported as `@ttt/shared/...` through a tsconfig path and a vite alias; their imports of
+`rxjs` and `@stomp/stompjs` resolve from the importing client's `node_modules` (tsconfig `paths`, vite `dedupe`), so
+each client keeps its own lockfile. Every client's `npm test` runs the shared specs and `format:check` checks the
+folder; admin-view's `npm run lint` lints it, and `Dockerfile-clients` copies it. npm workspaces were not used: one root
+lockfile would have re-resolved the dependencies of all three clients.
+
+Open:
 - **Match lifecycle and playability decided in one place.** The state is derived in `TournamentMatch.state` and again as
   SQL predicates in `JdbcTournamentMatchRepository` (`matc_played = 0`, `matc_tabl_id > 0`, …); playability exists as
   `TournamentMatch.isPlayableAgainst` and as the repository's `withPlayability`/`blockingPlayerIds`. The domain and

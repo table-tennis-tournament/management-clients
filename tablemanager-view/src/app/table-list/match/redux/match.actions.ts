@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { SetScore } from '../../../shared/result-entry/result-entry';
+import { SetScore } from '@ttt/shared/result-entry/result-entry';
 
 export const updateMatchResult = createAction(
   '[Match] Update Match Result',

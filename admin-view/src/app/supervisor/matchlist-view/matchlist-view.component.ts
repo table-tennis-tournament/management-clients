@@ -3,7 +3,7 @@ import { MatchList } from '../matchlist.model';
 import { MatchListItem } from '../matchlistitem.model';
 import { Match } from '../../shared/data/match.model';
 import { TypeColorMap } from '../../settings/settings.model';
-import { isOpen } from '../../shared/match-state/match-state';
+import { isOpen } from '@ttt/shared/match-state/match-state';
 import { FormsModule } from '@angular/forms';
 import { MatList } from '@angular/material/list';
 import { CdkDropList, CdkDrag, CdkDragDrop } from '@angular/cdk/drag-drop';

@@ -1,4 +1,4 @@
-import { enableProdMode, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
+import { enableProdMode, importProvidersFrom } from '@angular/core';
 
 import { environment } from './environments/environment';
 import { TableService } from './app/table/table.service';
@@ -28,8 +28,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    // Angular defaults to zoneless since v21; the admin view relies on zone.js change detection.
-    provideZoneChangeDetection(),
     importProvidersFrom(
       AppRoutingModule,
       DragDropModule,
@@ -44,7 +42,6 @@ bootstrapApplication(AppComponent, {
       StoreDevtoolsModule.instrument({
         name: 'Devtools',
         logOnly: environment.production,
-        connectInZone: true,
       }),
       EffectsModule.forRoot([
         TableEffects,

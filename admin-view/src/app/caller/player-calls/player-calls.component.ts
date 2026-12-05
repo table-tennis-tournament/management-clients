@@ -4,7 +4,7 @@ import { TypeColorMap } from '../../settings/settings.model';
 import { MatList, MatListItem } from '@angular/material/list';
 import { TypeColorDirective } from '../../shared/directives/type-color.directive';
 import { MinuteClock } from '../../shared/clock/minute-clock.service';
-import { minutesSinceFirstCall } from '../../shared/match-state/match-state';
+import { minutesSinceFirstCall } from '@ttt/shared/match-state/match-state';
 
 /** The requested Second and Third calls waiting for the caller, with the minutes since their first Call. */
 @Component({

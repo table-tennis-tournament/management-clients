@@ -16,6 +16,8 @@ Update events are published after the originating transaction commits, on five t
 
 The envelope is `{"type": "MATCH_COMPLETED", "scope": {"matchIds": [42], "typeIds": [8], "tableIds": [3]}, "payload": {...}}`. The *scope* names the part of the tournament the event refers to, so a client can ignore events that do not concern what it currently displays. admin-view listens to all five topics; tablemanager-view listens to `matches` and `tables`; the result view listens to `matches` and `tables`.
 
+The event types and their topics are a fixed catalogue: the backend's `UpdateEventType`, recorded in `management-backend/src/test/resources/expected/events/catalogue.json`. Each client declares, for every type of the topics it listens to, what it reloads, or that it reloads nothing; a client that leaves a type out does not compile.
+
 There is no replay buffer. A client that may have missed events reloads the complete state it displays through REST on every connect: after a reconnect, and on the first connect too, since an event can come between the initial load and the first connect.
 
 ## Table Manager Application

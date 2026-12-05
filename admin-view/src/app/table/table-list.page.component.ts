@@ -20,7 +20,7 @@ import {
   UnLockTable,
 } from './redux/table.actions';
 
-import { matchesAt, TableMatch, TableStatus } from '../shared/table-status/table-status';
+import { matchesAt, TableMatch, TableStatus } from '@ttt/shared/table-status/table-status';
 
 import { resultEntryOfTableMatch } from './table-list/result-modal/ttmatch-result.model';
 

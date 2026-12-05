@@ -2,8 +2,8 @@ import { aTable } from '../testing/test-data';
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InMemoryUpdateTransport } from '../shared/update-events/in-memory-transport';
-import { DEFAULT_AUDIT_MS } from '../shared/update-events/update-events';
+import { InMemoryUpdateTransport } from '@ttt/shared/update-events/in-memory-transport';
+import { DEFAULT_AUDIT_MS } from '@ttt/shared/update-events/update-events';
 import { loadTables } from './redux/table-list.actions';
 import { TableUpdatesService, UPDATE_TRANSPORT } from './table-updates.service';
 

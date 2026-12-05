@@ -1,8 +1,8 @@
 import { Component, Input, inject, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MinuteClock } from '../../../../shared/clock/minute-clock.service';
-import { callNumber, isBeingPlayed, minutesSinceFirstCall } from '../../../../shared/match-state/match-state';
-import { TableMatch, TableStatus } from '../../../../shared/table-status/table-status';
+import { callNumber, isBeingPlayed, minutesSinceFirstCall } from '@ttt/shared/match-state/match-state';
+import { TableMatch, TableStatus } from '@ttt/shared/table-status/table-status';
 import { TtPlayerNameReducerPipe } from '../../../../shared/pipes/tt-player-name-reducer.pipe';
 
 /**

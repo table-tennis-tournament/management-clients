@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { DisciplineGroup } from './data/discipline.group';
 import { DisciplineStage } from './data/discipline.stage';
 import { Match } from './data/match';
-import { TableStatus } from '../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 import { Type } from './data/type';
 import * as ResultActions from './redux/result.actions';
 import {
@@ -26,11 +26,6 @@ import {
   styleUrls: ['./result.component.scss'],
 })
 export class ResultComponent implements OnInit {
-  private lineStageClass: string[] = ['first-stage-result', 'second-stage-result', 'third-stage-result'];
-  private changeTime = 15000;
-  private currentIndex = 0;
-  public isFixed = false;
-
   types$: Observable<Type[]>;
   matches$: Observable<Match[]>;
   stages$: Observable<DisciplineStage[]>;
@@ -61,16 +56,6 @@ export class ResultComponent implements OnInit {
   onTablesSelected() {
     this.store.dispatch(ResultActions.selectTables());
   }
-
-  onSubscribed() {
-    console.log('ino it');
-  }
-
-  onIsFixedChanged() {
-    this.startTimer();
-  }
-
-  private startTimer() {}
 
   trackByTypeId(_index: number, type: Type): number | undefined {
     return type.id;

@@ -12,9 +12,6 @@
     <div class="col-auto ml-3">
       <button mat-raised-button color="{{ (showsTables$ | async) ? 'warn' : 'accent' }}" (click)="onTablesSelected()">Tische</button>
     </div>
-    <div class="col">
-      <mat-checkbox [(ngModel)]="isFixed" (change)="onIsFixedChanged()" name="stopCheckbox">Stop</mat-checkbox>
-    </div>
   </div>
 
   <app-table-overview *ngIf="showsTables$ | async; else discipline" [tables]="(tables$ | async) ?? []"></app-table-overview>

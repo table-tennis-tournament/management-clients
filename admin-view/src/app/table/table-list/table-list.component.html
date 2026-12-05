@@ -1,7 +1,7 @@
-@if (tablesLoading) {
+<!-- a reload keeps the tables, so a drag onto one survives an update event -->
+@if (tablesLoading && tables.length === 0) {
   <mat-spinner></mat-spinner>
-}
-@if (!tablesLoading) {
+} @else {
   <div class="tttable tttable--5cols">
     @for (currentTable of tables; track currentTable.id) {
       <div class="tttable-cell">

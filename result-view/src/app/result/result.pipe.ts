@@ -1,6 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { isWalkover } from '../shared/match-state/match-state';
-import { matchWinner, setsWon } from '../shared/result-entry/result-entry';
+import { isWalkover } from '@ttt/shared/match-state/match-state';
+import { matchWinner, setsWon } from '@ttt/shared/result-entry/result-entry';
 import { Match } from './data/match';
 
 /**

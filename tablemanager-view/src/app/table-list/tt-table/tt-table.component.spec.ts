@@ -7,7 +7,7 @@ import { TtTableComponent } from './tt-table.component';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
 import { aMatch, aPlayer, aTable } from '../../testing/test-data';
-import { matchWinner, SetScore, setsWon } from '../../shared/result-entry/result-entry';
+import { matchWinner, SetScore, setsWon } from '@ttt/shared/result-entry/result-entry';
 
 describe('the table card of a table manager', () => {
   let card: TtTableComponent;

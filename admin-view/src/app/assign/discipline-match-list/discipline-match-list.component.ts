@@ -3,7 +3,7 @@ import { Match } from '../../shared/data/match.model';
 import { MatchList } from '../../supervisor/matchlist.model';
 import { Discipline } from '../../discipline/discipline.model';
 import { TypeColorMap } from '../../settings/settings.model';
-import { isWaiting } from '../../shared/match-state/match-state';
+import { isWaiting } from '@ttt/shared/match-state/match-state';
 import { DisciplineSelectComponent } from '../../discipline/discipline-select/discipline-select.component';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatList } from '@angular/material/list';

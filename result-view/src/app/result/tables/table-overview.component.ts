@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
-import { setWinner } from '../../shared/result-entry/result-entry';
-import { TableMatch, TablePlayer, TableStatus } from '../../shared/table-status/table-status';
+import { setWinner } from '@ttt/shared/result-entry/result-entry';
+import { TableMatch, TablePlayer, TableStatus } from '@ttt/shared/table-status/table-status';
 import { repeatCalls, RepeatCall, shownTables } from './table-overview';
 
 /** "Tische": every table with the match being played and its result, beside the Second and Third calls. */

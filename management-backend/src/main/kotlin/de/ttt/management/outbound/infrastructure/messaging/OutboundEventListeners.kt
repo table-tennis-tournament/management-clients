@@ -1,7 +1,7 @@
 package de.ttt.management.outbound.infrastructure.messaging
 
 import de.ttt.management.outbound.application.OutboundService
-import de.ttt.management.outbound.domain.Topic
+import de.ttt.management.outbound.domain.UpdateEventType
 import de.ttt.management.outbound.domain.UpdateScope
 import de.ttt.management.registration.DisciplineColorsChanged
 import de.ttt.management.registration.DisciplineShortNameChanged
@@ -27,7 +27,7 @@ import org.springframework.transaction.event.TransactionPhase
 import org.springframework.transaction.event.TransactionalEventListener
 
 /**
- * Translates domain events into update events on the matching [Topic].
+ * Translates domain events into update events; each [UpdateEventType] names its Topic.
  *
  * Listeners run after the originating transaction has committed, so a client that
  * re-fetches on an update event always reads the committed state. Events published
@@ -40,23 +40,23 @@ class OutboundEventListeners(private val outboundService: OutboundService) {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchAssigned) {
-        push(Topic.MATCHES, "MATCH_ASSIGNED", scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId, event.previousTableId)), event)
+        push(UpdateEventType.MATCH_ASSIGNED, scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId, event.previousTableId)), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchStarted) {
-        push(Topic.MATCHES, "MATCH_STARTED", scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId, event.previousTableId)), event)
+        push(UpdateEventType.MATCH_STARTED, scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId, event.previousTableId)), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchStartUndone) {
-        push(Topic.MATCHES, "MATCH_START_UNDONE", scope(listOf(event.matchId), listOfNotNull(event.typeId), listOf(event.tableId)), event)
+        push(UpdateEventType.MATCH_START_UNDONE, scope(listOf(event.matchId), listOfNotNull(event.typeId), listOf(event.tableId)), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchResultUpdated) {
         push(
-            Topic.MATCHES, "MATCH_RESULT_UPDATED",
+            UpdateEventType.MATCH_RESULT_UPDATED,
             scope(listOf(event.matchId), listOfNotNull(event.typeId), listOfNotNull(event.tableId)), event
         )
     }
@@ -64,92 +64,92 @@ class OutboundEventListeners(private val outboundService: OutboundService) {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchCompleted) {
         push(
-            Topic.MATCHES, "MATCH_COMPLETED",
+            UpdateEventType.MATCH_COMPLETED,
             scope(listOf(event.matchId), listOfNotNull(event.typeId) + event.affectedTypeIds, listOfNotNull(event.tableId)), event
         )
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchFreed) {
-        push(Topic.MATCHES, "MATCH_FREED", scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
+        push(UpdateEventType.MATCH_FREED, scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchTakenBack) {
-        push(Topic.MATCHES, "MATCH_TAKEN_BACK", scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
+        push(UpdateEventType.MATCH_TAKEN_BACK, scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchCalled) {
-        push(Topic.MATCHES, "MATCH_CALLED", scope(event.matchIds, event.typeIds, event.tableIds), event)
+        push(UpdateEventType.MATCH_CALLED, scope(event.matchIds, event.typeIds, event.tableIds), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchCallRequested) {
-        push(Topic.MATCHES, "MATCH_CALL_REQUESTED", scope(listOf(event.matchId), listOfNotNull(event.typeId), event.tableIds), event)
+        push(UpdateEventType.MATCH_CALL_REQUESTED, scope(listOf(event.matchId), listOfNotNull(event.typeId), event.tableIds), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchDeleted) {
-        push(Topic.MATCHES, "MATCH_DELETED", scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
+        push(UpdateEventType.MATCH_DELETED, scope(event.matchIds, event.typeIds + event.affectedTypeIds, event.tableIds), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: KnockoutMatchFilled) {
-        push(Topic.MATCHES, "MATCH_SIDES_SET", scope(listOf(event.matchId), listOfNotNull(event.typeId), event.tableIds), event)
+        push(UpdateEventType.MATCH_SIDES_SET, scope(listOf(event.matchId), listOfNotNull(event.typeId), event.tableIds), event)
     }
 
     // --- tables ------------------------------------------------------------
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: TableLockChanged) {
-        val type = if (event.locked) "TABLE_LOCKED" else "TABLE_UNLOCKED"
-        push(Topic.TABLES, type, scope(emptyList(), emptyList(), listOf(event.tableId)), event)
+        val type = if (event.locked) UpdateEventType.TABLE_LOCKED else UpdateEventType.TABLE_UNLOCKED
+        push(type, scope(emptyList(), emptyList(), listOf(event.tableId)), event)
     }
 
     // --- queue -------------------------------------------------------------
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: MatchListChanged) {
-        push(Topic.QUEUE, "MATCH_LIST_CHANGED", scope(event.matchIds, event.typeIds, emptyList()), event)
+        push(UpdateEventType.MATCH_LIST_CHANGED, scope(event.matchIds, event.typeIds, emptyList()), event)
     }
 
     // --- players -----------------------------------------------------------
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: PlayerRegistered) {
-        push(Topic.PLAYERS, "PLAYER_REGISTERED", UpdateScope(), event)
+        push(UpdateEventType.PLAYER_REGISTERED, UpdateScope(), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: PlayerUnregistered) {
-        push(Topic.PLAYERS, "PLAYER_UNREGISTERED", UpdateScope(), event)
+        push(UpdateEventType.PLAYER_UNREGISTERED, UpdateScope(), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: PlayerActiveChanged) {
-        push(Topic.PLAYERS, "PLAYER_ACTIVE_CHANGED", UpdateScope(), event)
+        push(UpdateEventType.PLAYER_ACTIVE_CHANGED, UpdateScope(), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: PlayerPaid) {
-        push(Topic.PLAYERS, "PLAYER_PAID", UpdateScope(), event)
+        push(UpdateEventType.PLAYER_PAID, UpdateScope(), event)
     }
 
     // --- settings ----------------------------------------------------------
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: DisciplineColorsChanged) {
-        push(Topic.SETTINGS, "DISCIPLINE_COLORS_CHANGED", scope(emptyList(), event.disciplineIds, emptyList()), event)
+        push(UpdateEventType.DISCIPLINE_COLORS_CHANGED, scope(emptyList(), event.disciplineIds, emptyList()), event)
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     fun on(event: DisciplineShortNameChanged) {
-        push(Topic.SETTINGS, "DISCIPLINE_SHORT_NAME_CHANGED", scope(emptyList(), listOf(event.disciplineId), emptyList()), event)
+        push(UpdateEventType.DISCIPLINE_SHORT_NAME_CHANGED, scope(emptyList(), listOf(event.disciplineId), emptyList()), event)
     }
 
-    private fun push(topic: Topic, type: String, scope: UpdateScope, payload: Any) =
-        outboundService.pushUpdate(topic, type, scope, payload)
+    private fun push(type: UpdateEventType, scope: UpdateScope, payload: Any) =
+        outboundService.pushUpdate(type, scope, payload)
 
     private fun scope(matchIds: List<Long>, typeIds: List<Long>, tableIds: List<Long>) =
         UpdateScope(matchIds.distinct(), typeIds.distinct(), tableIds.distinct())

@@ -14,7 +14,7 @@ import {
   parseResult,
   SetScore,
   Side,
-} from '../../../shared/result-entry/result-entry';
+} from '@ttt/shared/result-entry/result-entry';
 import { ResultEntryMatch, ResultModalData, TTMatchResult } from './ttmatch-result.model';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { FormsModule } from '@angular/forms';
