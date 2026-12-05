@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DisciplineGroup } from '../data/discipline.group';
 import { DisciplineStage } from '../data/discipline.stage';
 import { DisciplineTab } from '../data/discipline.tab';
-import { isOver } from '../../shared/match-state/match-state';
+import { isOver } from '@ttt/shared/match-state/match-state';
 import { Match } from '../data/match';
 import { GroupStandings, StandingLine } from '../data/standing';
 import { Player } from '../data/player';

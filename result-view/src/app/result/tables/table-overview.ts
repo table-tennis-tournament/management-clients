@@ -1,4 +1,4 @@
-import { TablePlayer, TableStatus } from '../../shared/table-status/table-status';
+import { TablePlayer, TableStatus } from '@ttt/shared/table-status/table-status';
 
 /** A player whose Second or Third call has been announced and who has not appeared at the table yet. */
 export interface RepeatCall {

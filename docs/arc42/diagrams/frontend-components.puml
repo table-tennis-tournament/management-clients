@@ -9,8 +9,8 @@ Container_Boundary(spa, "Angular SPA (Admin View, Result View or Table Manager V
     Component(pages, "Page Components", "Angular", "Feature pages such as assign, caller, discipline, table, result, player and settings")
     Component(ui, "UI Components", "Angular Material", "Reusable widgets, modals and navigation")
     Component(services, "Services", "Angular, RxJS", "HTTP calls to /api/v2")
-    Component(updates, "Update events", "shared/update-events, @stomp/stompjs", "STOMP connection, scope filtering, coalescing and resynchronization; dispatches reload actions")
-    Component(shared, "Shared domain modules", "shared/result-entry, shared/match-state", "Set and Match rules, Match state questions; identical copies per application")
+    Component(updates, "Update events", "@ttt/shared/update-events, @stomp/stompjs", "STOMP connection, scope filtering, coalescing and resynchronization; dispatches reload actions")
+    Component(shared, "Shared domain modules", "@ttt/shared/result-entry, match-state, table-status", "Set and Match rules, Match state questions, Table status; one copy in clients-shared/")
     Component(store, "Store", "ngrx", "Actions, reducers, effects and selectors")
     Component(models, "Models", "TypeScript", "Interfaces and enums mirroring the backend domain")
 }

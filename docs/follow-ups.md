@@ -100,10 +100,14 @@ must equal that file, and each client's `reloads` is a `Record` over the types o
 not render, so a new type fails the client tests and then the build until every client has decided about it (ADR 0003,
 amended).
 
+Resolved: one shared client package. `update-events`, `result-entry`, `match-state` and `table-status` live once in
+`clients-shared/src/` and are imported as `@ttt/shared/...` through a tsconfig path and a vite alias; their imports of
+`rxjs` and `@stomp/stompjs` resolve from the importing client's `node_modules` (tsconfig `paths`, vite `dedupe`), so
+each client keeps its own lockfile. Every client's `npm test` runs the shared specs and `format:check` checks the
+folder; admin-view's `npm run lint` lints it, and `Dockerfile-clients` copies it. npm workspaces were not used: one root
+lockfile would have re-resolved the dependencies of all three clients.
+
 Open:
-- **One shared client package.** `src/app/shared/{update-events,result-entry,match-state}` are three hand-synced copies
-  (about 815 lines each, specs included); only AGENTS.md asks to keep them identical, CI does not check it. Idea: an npm
-  workspace package (or a tsconfig path into a sibling folder) used by all three builds and by `Dockerfile-clients`.
 - **Match lifecycle and playability decided in one place.** The state is derived in `TournamentMatch.state` and again as
   SQL predicates in `JdbcTournamentMatchRepository` (`matc_played = 0`, `matc_tabl_id > 0`, …); playability exists as
   `TournamentMatch.isPlayableAgainst` and as the repository's `withPlayability`/`blockingPlayerIds`. The domain and

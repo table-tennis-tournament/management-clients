@@ -7,7 +7,7 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TtPlayerNameReducerPipe } from '../../shared/pipes/tt-player-name-reducer.pipe';
 import { MinuteClock } from '../../shared/clock/minute-clock.service';
-import { minutesSinceFirstCall } from '../../shared/match-state/match-state';
+import { minutesSinceFirstCall } from '@ttt/shared/match-state/match-state';
 
 /** The Second or Third call the caller announces next: only the players who have not appeared. */
 @Component({

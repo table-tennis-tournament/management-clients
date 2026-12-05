@@ -14,8 +14,8 @@ import { Observable, filter } from 'rxjs';
 import { PlayerNamePipe } from '../../player-name.pipe';
 import { Match } from '../../match/match.model';
 import { Player } from '../../match/player.model';
-import { callNumber } from '../../../shared/match-state/match-state';
-import { playersOf } from '../../../shared/table-status/table-status';
+import { callNumber } from '@ttt/shared/match-state/match-state';
+import { playersOf } from '@ttt/shared/table-status/table-status';
 
 /** The Third call is a player's last. */
 export const LAST_CALL_NUMBER = 3;

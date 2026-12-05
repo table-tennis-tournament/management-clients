@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { TableStatus } from '../../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 
 @Injectable({
   providedIn: 'root',

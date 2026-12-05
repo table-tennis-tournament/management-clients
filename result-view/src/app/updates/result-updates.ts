@@ -1,4 +1,4 @@
-import { touchesAny, UpdateClientConfig } from '../shared/update-events/update-events';
+import { touchesAny, UpdateClientConfig } from '@ttt/shared/update-events/update-events';
 
 /** The pieces of state result-view can reload. */
 export type ResultReloadTarget = 'types' | 'matches' | 'tables';

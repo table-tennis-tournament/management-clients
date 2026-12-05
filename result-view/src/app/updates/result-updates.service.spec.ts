@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { InMemoryUpdateTransport } from '../shared/update-events/in-memory-transport';
-import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES } from '../shared/update-events/update-events';
+import { InMemoryUpdateTransport } from '@ttt/shared/update-events/in-memory-transport';
+import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES } from '@ttt/shared/update-events/update-events';
 import * as ResultActions from '../result/redux/result.actions';
 import { ResultUpdatesService, UPDATE_TRANSPORT } from './result-updates.service';
 // The envelopes the backend publishes, recorded by its UpdateTopicsIT; they all concern discipline 1.

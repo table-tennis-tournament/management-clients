@@ -33,7 +33,7 @@
 
 === Technical Debt
 
-* Code duplication between the three frontend applications. The shared modules (`update-events`, `result-entry`, `match-state`) are identical copies per application by decision; a change must reach every copy.
+* The three frontend applications have one lockfile each, so the code they share (`clients-shared/`) is no npm package: each client reaches it through a tsconfig path and resolves its dependencies (`rxjs`, `@stomp/stompjs`) from its own `node_modules`.
 * All three frontends are kept on the same major Angular version (currently Angular 22); keeping them in sync requires a coordinated upgrade effort.
 * There is no authentication (chapter 8).
 * Open follow-ups are tracked in `docs/follow-ups.md`.

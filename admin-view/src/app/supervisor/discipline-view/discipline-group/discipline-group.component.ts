@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from 
 import { DisciplineGroup } from '../models/discipline.group.model';
 import { Match } from '../../../shared/data/match.model';
 import { TypeColorMap } from '../../../settings/settings.model';
-import { isOpen, isOver, isQueued } from '../../../shared/match-state/match-state';
+import { isOpen, isOver, isQueued } from '@ttt/shared/match-state/match-state';
 import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 import { CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
 import { MatIcon } from '@angular/material/icon';

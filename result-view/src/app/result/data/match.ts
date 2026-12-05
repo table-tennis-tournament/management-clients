@@ -1,5 +1,5 @@
-import { MatchStateName } from '../../shared/match-state/match-state';
-import { SetScore } from '../../shared/result-entry/result-entry';
+import { MatchStateName } from '@ttt/shared/match-state/match-state';
+import { SetScore } from '@ttt/shared/result-entry/result-entry';
 import { Group } from './group';
 import { MatchType } from './matchType';
 import { Player } from './player';
@@ -12,7 +12,7 @@ export interface Match {
   isPlayed: boolean;
   /** The set summary, e.g. `3 : 1`; `null` while the match has no result. */
   result: string | null;
-  /** The per-set points of the match. Read them through `shared/result-entry`. */
+  /** The per-set points of the match. Read them through `@ttt/shared/result-entry`. */
   sets: SetScore[];
   isPlayable: boolean;
   waitingList: boolean;
@@ -30,7 +30,7 @@ export interface Match {
   type: Type | null;
   /** The group; `null` for a knockout match. */
   playGroup: Group | null;
-  /** The lifecycle state; ask `shared/match-state` instead of comparing it. */
+  /** The lifecycle state; ask `@ttt/shared/match-state` instead of comparing it. */
   state: MatchStateName;
   /** How many Calls have been announced (0-3). */
   callNumber: number;

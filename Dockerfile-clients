@@ -1,5 +1,7 @@
 FROM node:24-alpine AS builder
 
+# the clients import clients-shared as @ttt/shared (tsconfig paths into the sibling folder)
+COPY clients-shared/ ./clients-shared/
 COPY admin-view/ ./admin-view/
 COPY result-view/ ./result-view/
 COPY tablemanager-view/ ./tablemanager-view/

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { SetScore, toRequestBody } from '../../shared/result-entry/result-entry';
+import { SetScore, toRequestBody } from '@ttt/shared/result-entry/result-entry';
 
 @Injectable({ providedIn: 'root' })
 export class MatchService {

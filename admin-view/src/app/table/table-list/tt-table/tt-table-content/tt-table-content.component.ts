@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { matchesAt, TableStatus } from '../../../../shared/table-status/table-status';
+import { matchesAt, TableStatus } from '@ttt/shared/table-status/table-status';
 import { MatchToTable } from './matchtotable.model';
 import { Match } from '../../../../shared/data/match.model';
 import { CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';

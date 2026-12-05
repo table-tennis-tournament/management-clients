@@ -7,5 +7,10 @@
     "typeRoots": ["node_modules/@types", "node_modules"]
   },
   "files": ["src/test-setup.ts"],
-  "include": ["src/**/*.spec.ts", "src/**/*.d.ts", "vite.config.ts"]
+  "include": [
+    "src/**/*.spec.ts",
+    "../clients-shared/src/**/*.spec.ts",
+    "src/**/*.d.ts",
+    "vite.config.ts"
+  ]
 }

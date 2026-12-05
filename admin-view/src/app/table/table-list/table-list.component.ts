@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
-import { TableStatus } from '../../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 import { MatchToTable } from './tt-table/tt-table-content/matchtotable.model';
 import { ShortNameMap, TypeColorMap } from '../../settings/settings.model';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';

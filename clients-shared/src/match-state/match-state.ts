@@ -1,8 +1,7 @@
 /*
  * Match state: the questions clients ask about where a Match is in its lifecycle.
  *
- * This file is copied verbatim into admin-view, tablemanager-view and result-view
- * (`src/app/shared/match-state/`). Keep the copies identical; change all three together.
+ * Part of clients-shared, used by admin-view, tablemanager-view and result-view as `@ttt/shared/...`.
  *
  * The backend derives the state once and sends it on every Match DTO as `state` (one of
  * [MATCH_STATES]) together with `callNumber` (0 = not called yet, 1 = Called, 2 = Second call,

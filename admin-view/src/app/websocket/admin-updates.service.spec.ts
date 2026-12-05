@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Store } from '@ngrx/store';
-import { InMemoryUpdateTransport } from '../shared/update-events/in-memory-transport';
-import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES, UpdateTopic } from '../shared/update-events/update-events';
+import { InMemoryUpdateTransport } from '@ttt/shared/update-events/in-memory-transport';
+import { DEFAULT_AUDIT_MS, UPDATE_EVENT_TYPES, UpdateTopic } from '@ttt/shared/update-events/update-events';
 import { MatchActionTypes } from '../assign/redux/match.actions';
 import { CallerActionTypes } from '../caller/redux/caller.actions';
 import { ResultActionTypes } from '../result/redux/result.actions';

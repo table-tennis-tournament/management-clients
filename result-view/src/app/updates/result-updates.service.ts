@@ -1,8 +1,8 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { take } from 'rxjs/operators';
-import { StompUpdateTransport } from '../shared/update-events/stomp-transport';
-import { connectUpdates, UpdateConnection, UpdateTransport } from '../shared/update-events/update-events';
+import { StompUpdateTransport } from '@ttt/shared/update-events/stomp-transport';
+import { connectUpdates, UpdateConnection, UpdateTransport } from '@ttt/shared/update-events/update-events';
 import * as ResultActions from '../result/redux/result.actions';
 import { getSelectedTypeId, getShowsTables } from '../result/redux/result.reducer';
 import { DisplayedView, ResultReloadTarget, resultUpdates } from './result-updates';

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { TableStatus } from '../../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 
 export enum TableActionTypes {
   Load = '[Table] Load',

@@ -5,7 +5,7 @@ import { LoadDiscipline } from '../discipline/redux/discipline.actions';
 import { LoadPlayers } from '../player/redux/player.actions';
 import { LoadResults } from '../result/redux/result.actions';
 import { LoadShortNames, LoadTypeColors } from '../settings/redux/settings.actions';
-import { touches, UpdateClientConfig } from '../shared/update-events/update-events';
+import { touches, UpdateClientConfig } from '@ttt/shared/update-events/update-events';
 import { LoadMatchList } from '../supervisor/redux/matchlist.actions';
 import { LoadTables } from '../table/redux/table.actions';
 

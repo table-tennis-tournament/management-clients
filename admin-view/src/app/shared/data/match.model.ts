@@ -1,9 +1,9 @@
-import { MatchStateName } from '../match-state/match-state';
+import { MatchStateName } from '@ttt/shared/match-state/match-state';
 import { Group } from './group.model';
 import { SidePlayer } from './player.model';
 import { Discipline } from '../../discipline/discipline.model';
 import { StageType } from './stagetype.model';
-import { SetScore } from '../result-entry/result-entry';
+import { SetScore } from '@ttt/shared/result-entry/result-entry';
 
 export interface Match {
   id: number;
@@ -11,10 +11,10 @@ export interface Match {
   startTime: string | null;
   /** The set summary, e.g. `3 : 1`, `null` without a result; also bound to the quick-entry input of the result list. */
   result: string | null;
-  /** The per-set points of the match. Read them through `shared/result-entry`. */
+  /** The per-set points of the match. Read them through `@ttt/shared/result-entry`. */
   sets: SetScore[];
   waitingList: boolean;
-  /** The lifecycle state; ask `shared/match-state` instead of comparing it. */
+  /** The lifecycle state; ask `@ttt/shared/match-state` instead of comparing it. */
   state: MatchStateName;
   /** How many Calls have been announced (0-3): the highest call of the match's players. */
   callNumber: number;

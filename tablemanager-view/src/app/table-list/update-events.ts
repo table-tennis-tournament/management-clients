@@ -1,4 +1,4 @@
-import { touchesAny, UpdateClientConfig } from '../shared/update-events/update-events';
+import { touchesAny, UpdateClientConfig } from '@ttt/shared/update-events/update-events';
 import { Table } from './tt-table/table.model';
 
 /** The tablemanager reloads one thing: the tables of the displayed table manager. */

@@ -8,7 +8,7 @@ import {
   isWalkover,
   isQueued,
   isWaiting,
-} from '../../../../shared/match-state/match-state';
+} from '@ttt/shared/match-state/match-state';
 import { TeamItemComponent } from '../../../../shared/team-item/team-item.component';
 import { ResultPipe } from '../../../../shared/pipes/result.pipe';
 

@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { SetScore, setsWon } from '../result-entry/result-entry';
+import { SetScore, setsWon } from '@ttt/shared/result-entry/result-entry';
 
 /**
  * Shows the Sets won: `sets | resultPipe` gives `3 : 1`, `sets | resultPipe: 1` (or `: 2`) the

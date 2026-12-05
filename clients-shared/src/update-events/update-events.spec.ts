@@ -1,7 +1,6 @@
-// Part of the update-events module; keep identical in every client (see update-events.ts).
 import { TestScheduler } from 'rxjs/testing';
 // the backend's catalogue, recorded by its UpdateEventCatalogueTest
-import backendCatalogue from '../../../../../management-backend/src/test/resources/expected/events/catalogue.json';
+import backendCatalogue from '../../../management-backend/src/test/resources/expected/events/catalogue.json';
 import { InMemoryUpdateTransport } from './in-memory-transport';
 import {
   connectUpdates,

@@ -13,6 +13,7 @@ The tournament database is prepared offline by **mktt**, a third-party tool; thi
 | `admin-view/` | Angular SPA for the tournament administrator (dev port 4201) | standalone components, ngrx |
 | `tablemanager-view/` | Angular SPA for a table manager (dev port 4200) | standalone components, ngrx |
 | `result-view/` | Angular SPA, public result display (dev port 4202) | NgModules, ngrx |
+| `clients-shared/` | TypeScript shared by the three clients, imported as `@ttt/shared/...` | No Angular, no `node_modules` of its own |
 | `backend/` | Legacy Scala/Play backend | Not built, tested or deployed. Read it only as a reference for the behaviour it had |
 | `testdata/` | mktt database dumps | `create-saturday.sql`/`create-sunday.sql` seed `docker compose`; `create-tables.sql` seeds the admin-view and tablemanager-view e2e tests |
 | `Dockerfile-clients`, `my_server_block.conf` | The one clients image | nginx serves `/admin-view`, `/result-view`, `/tablemanager-view` and proxies `/api/v2` and `/ttt-websocket` |
@@ -58,11 +59,14 @@ Full system: `docker compose up -d --build` starts MariaDB, CUPS, the backend (p
   WebSocket publisher: it turns domain events into thin update events on five STOMP topics (`/topic/matches`,
   `tables`, `queue`, `players`, `settings`) at `/ttt-websocket`. Clients filter by the event's scope and re-fetch
   over REST (ADR 0002, ADR 0003). A new use case needs its domain event, its outbound mapping and an expected event
-  file. A new event type goes into `UpdateEventType` and `UPDATE_EVENT_TYPES` (`shared/update-events`), and every
+  file. A new event type goes into `UpdateEventType` and `UPDATE_EVENT_TYPES` (`@ttt/shared/update-events`), and every
   client's `reloads` must say what it reloads (`[]` for nothing); `UpdateEventCatalogueTest` and the client specs
   check that both catalogues match.
-- **Shared client modules are identical copies.** `src/app/shared/update-events/`, `result-entry/`, `match-state/`
-  and `table-status/` exist in every client that uses them, byte for byte. Change all copies together.
+- **Shared client code lives once, in `clients-shared/src/`.** `update-events`, `result-entry`, `match-state` and
+  `table-status` are imported as `@ttt/shared/<module>/<file>` (a tsconfig path and a vite alias per client). The
+  sources resolve `rxjs` and `@stomp/stompjs` from the importing client's `node_modules` (tsconfig `paths`, which
+  name `@stomp/stompjs`'s ESM entry, and vite `dedupe`), so they may import nothing else. Their specs run with every client's `npm test`; admin-view's
+  `npm run lint` lints them.
 - **Clients render the Table status, they do not derive it.** What is at a table (the match being played, the waiting
   matches, Sets won, calls, "2.Tisch") comes from `GET /api/v2/tables`, built by `tableStatuses` in the backend.
 - **Tests compare whole results.** Backend tests compare complete JSON bodies, events, database rows and objects

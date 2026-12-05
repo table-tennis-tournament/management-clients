@@ -5,7 +5,7 @@ import { NotificationService } from '../shared/notification.service';
 import { of, Subject } from 'rxjs';
 import { TableListPageComponent } from './table-list.page.component';
 import { TableService } from './table.service';
-import { TableMatch, TableStatus } from '../shared/table-status/table-status';
+import { TableMatch, TableStatus } from '@ttt/shared/table-status/table-status';
 import { resultEntryOfTableMatch } from './table-list/result-modal/ttmatch-result.model';
 import { TableMatchEvent } from './redux/table.match.event';
 import {

@@ -4,7 +4,7 @@ import { DisciplineTab } from './models/discipline.tab.model';
 import { Discipline } from '../../discipline/discipline.model';
 import { DisciplineGroup } from './models/discipline.group.model';
 import { DisciplineStage } from './models/discipline.stage.model';
-import { isOver } from '../../shared/match-state/match-state';
+import { isOver } from '@ttt/shared/match-state/match-state';
 
 @Injectable({
   providedIn: 'root',

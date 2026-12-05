@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { Match } from '../../shared/data/match.model';
 import { Discipline } from '../../discipline/discipline.model';
-import { isFinalResult, matchWinner, parseResult, SetScore, Side } from '../../shared/result-entry/result-entry';
+import { isFinalResult, matchWinner, parseResult, SetScore, Side } from '@ttt/shared/result-entry/result-entry';
 import { TTMatchResult } from '../../table/table-list/result-modal/ttmatch-result.model';
-import { isFinished } from '../../shared/match-state/match-state';
+import { isFinished } from '@ttt/shared/match-state/match-state';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { DisciplineSelectComponent } from '../../discipline/discipline-select/discipline-select.component';
 import {

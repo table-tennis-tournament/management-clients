@@ -1,6 +1,6 @@
 import { Match } from '../result/data/match';
 import { Player } from '../result/data/player';
-import { TableMatch, TablePlayer, TableStatus } from '../shared/table-status/table-status';
+import { TableMatch, TablePlayer, TableStatus } from '@ttt/shared/table-status/table-status';
 import { Type } from '../result/data/type';
 
 /**

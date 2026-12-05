@@ -1,8 +1,7 @@
 /*
  * Result entry: the Set and Match-winning rules and the shorthand result input.
  *
- * This file is copied verbatim into admin-view, tablemanager-view and result-view
- * (`src/app/shared/result-entry/`). Keep the copies identical; change all three together.
+ * Part of clients-shared, used by admin-view, tablemanager-view and result-view as `@ttt/shared/...`.
  *
  * Rules (see GLOSSARY.md): a Set is won with 11 Points and a lead of two (after 10:10 play
  * continues until one side leads by two); a Match is best of five, won by the first Side to

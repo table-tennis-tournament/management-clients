@@ -1,7 +1,7 @@
 import { Match } from '../../../shared/data/match.model';
 import { SidePlayer } from '../../../shared/data/player.model';
-import { SetScore } from '../../../shared/result-entry/result-entry';
-import { TableMatch, TablePlayer } from '../../../shared/table-status/table-status';
+import { SetScore } from '@ttt/shared/result-entry/result-entry';
+import { TableMatch, TablePlayer } from '@ttt/shared/table-status/table-status';
 
 export interface TTMatchResult {
   match: Pick<Match, 'id'>;

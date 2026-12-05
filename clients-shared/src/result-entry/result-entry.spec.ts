@@ -1,4 +1,3 @@
-// Copied verbatim into each client next to result-entry.ts; keep the copies identical.
 import {
   formatResult,
   isFinalResult,

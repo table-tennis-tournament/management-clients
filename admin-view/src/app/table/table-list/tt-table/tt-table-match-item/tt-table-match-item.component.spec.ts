@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MinuteClock } from '../../../../shared/clock/minute-clock.service';
-import { TableMatch } from '../../../../shared/table-status/table-status';
+import { TableMatch } from '@ttt/shared/table-status/table-status';
 import { TtTableMatchItemComponent } from './tt-table-match-item.component';
 import { aTable, aTableMatch } from '../../../../testing/test-data';
 

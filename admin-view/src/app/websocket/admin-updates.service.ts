@@ -1,7 +1,7 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { StompUpdateTransport } from '../shared/update-events/stomp-transport';
-import { connectUpdates, UpdateConnection, UpdateTransport } from '../shared/update-events/update-events';
+import { StompUpdateTransport } from '@ttt/shared/update-events/stomp-transport';
+import { connectUpdates, UpdateConnection, UpdateTransport } from '@ttt/shared/update-events/update-events';
 import { ADMIN_UPDATES, reloadAction } from './admin-updates';
 
 /** The transport for update events; tests provide an `InMemoryUpdateTransport`. */

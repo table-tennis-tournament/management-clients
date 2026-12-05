@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 import { Player, SidePlayer } from '../data/player.model';
-import { TablePlayer } from '../table-status/table-status';
+import { TablePlayer } from '@ttt/shared/table-status/table-status';
 
 /** A player as a match side or a Table status names them. */
 type NamedPlayer = Player | SidePlayer | TablePlayer;

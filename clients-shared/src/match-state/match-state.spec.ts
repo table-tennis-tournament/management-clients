@@ -1,4 +1,3 @@
-// Copied verbatim into each client next to match-state.ts; keep the copies identical.
 import {
   callNumber,
   HasMatchState,

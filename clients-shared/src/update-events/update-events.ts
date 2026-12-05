@@ -1,8 +1,7 @@
 /*
  * Update events: how a client follows the backend's live updates (ADR 0003).
  *
- * This folder is copied verbatim into admin-view, tablemanager-view and result-view
- * (`src/app/shared/update-events/`). Keep the copies identical; change them together.
+ * Part of clients-shared, used by admin-view, tablemanager-view and result-view as `@ttt/shared/...`.
  *
  * The module owns connecting, re-subscribing after a reconnect, Scope filtering, coalescing
  * bursts per reload target and Resynchronization. A client only declares an

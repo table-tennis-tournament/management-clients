@@ -1,4 +1,3 @@
-// Part of the update-events module; keep identical in every client (see update-events.ts).
 import { UpdateEvent, UpdateTopic, UpdateTransport, UpdateTransportListener } from './update-events';
 
 /**

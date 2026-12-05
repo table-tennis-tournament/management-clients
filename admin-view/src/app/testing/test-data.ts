@@ -3,7 +3,7 @@ import { RegisteredPlayer } from '../player/data/player.model';
 import { CallerMatch, MatchAggregate } from '../shared/data/match.aggregate';
 import { Match } from '../shared/data/match.model';
 import { Player, SidePlayer } from '../shared/data/player.model';
-import { TableMatch, TablePlayer, TableStatus } from '../shared/table-status/table-status';
+import { TableMatch, TablePlayer, TableStatus } from '@ttt/shared/table-status/table-status';
 
 /**
  * Complete models for specs and test data: every field the backend always sends, with neutral values. Pass what

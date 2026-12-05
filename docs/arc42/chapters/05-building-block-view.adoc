@@ -88,7 +88,7 @@ Each module internally layers as follows:
 
 === Level 3: Frontend Components
 
-All three SPAs share the same internal structure. The following diagram shows the generic structure; the table below maps the concrete feature modules per application. Three modules under `src/app/shared/` are identical copies in every client that uses them: `update-events` (the STOMP connection, scope filtering, coalescing and resynchronization), `result-entry` (the rules of a Set and a Match) and `match-state` (the questions clients ask about a Match's state).
+All three SPAs share the same internal structure. The following diagram shows the generic structure; the table below maps the concrete feature modules per application. The clients share four modules from `clients-shared/src/`, imported as `@ttt/shared/...`: `update-events` (the STOMP connection, scope filtering, coalescing and resynchronization), `result-entry` (the rules of a Set and a Match), `match-state` (the questions clients ask about a Match's state) and `table-status` (the Table status as the backend sends it).
 
 [plantuml, target="frontend-components", format="svg"]
 ----

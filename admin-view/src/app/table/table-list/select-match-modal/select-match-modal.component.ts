@@ -1,5 +1,5 @@
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { TableMatch } from '../../../shared/table-status/table-status';
+import { TableMatch } from '@ttt/shared/table-status/table-status';
 
 import {
   MAT_DIALOG_DATA,

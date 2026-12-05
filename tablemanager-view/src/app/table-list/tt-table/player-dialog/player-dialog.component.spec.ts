@@ -1,5 +1,5 @@
 import { canBeCalledAgain, canRequestCall } from './player-dialog.component';
-import { playersOf } from '../../../shared/table-status/table-status';
+import { playersOf } from '@ttt/shared/table-status/table-status';
 import { Match } from '../../match/match.model';
 import { aMatch, aPlayer } from '../../../testing/test-data';
 

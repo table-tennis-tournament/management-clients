@@ -1,4 +1,4 @@
-import { targetsFor, UpdateEvent } from '../shared/update-events/update-events';
+import { targetsFor, UpdateEvent } from '@ttt/shared/update-events/update-events';
 import { Table } from './tt-table/table.model';
 import { tablemanagerUpdates } from './update-events';
 import { aTable } from '../testing/test-data';

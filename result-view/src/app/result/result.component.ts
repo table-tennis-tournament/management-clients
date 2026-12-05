@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { DisciplineGroup } from './data/discipline.group';
 import { DisciplineStage } from './data/discipline.stage';
 import { Match } from './data/match';
-import { TableStatus } from '../shared/table-status/table-status';
+import { TableStatus } from '@ttt/shared/table-status/table-status';
 import { Type } from './data/type';
 import * as ResultActions from './redux/result.actions';
 import {
