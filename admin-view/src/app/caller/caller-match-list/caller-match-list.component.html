@@ -1,8 +1,8 @@
 <div class="pt-2">
-  @if (matchesLoading) {
+  @if (matchesLoading && !matchAggregates?.length) {
     <mat-spinner></mat-spinner>
   }
-  @if (!matchesLoading && matchAggregates?.length > 0) {
+  @if (matchAggregates?.length > 0) {
     <div>
       <h2>Spiele zum Ausrufen:</h2>
       <mat-list>

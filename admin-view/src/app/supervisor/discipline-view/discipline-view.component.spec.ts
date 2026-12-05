@@ -98,6 +98,17 @@ describe('the discipline view', () => {
     expect(view.selectedTab?.stages).toEqual([]);
   });
 
+  it('keeps a removed knockout stage removed when new matches arrive', () => {
+    const semi = (id: number): Match => ({ ...ko(id, 'Open'), matchType: { id: 2, name: 'Halbfinale' } });
+    view.matches = [semi(1), ko(2, 'Open')];
+    view.selectedDiscipline = 1;
+
+    view.onDeleteStage(view.selectedTab!.stages[0]);
+    view.matches = [semi(1), ko(2, 'OnTable')];
+
+    expect(view.selectedTab?.stages.map((stage) => stage.name)).toEqual(['Finale']);
+  });
+
   it('copes with a selected discipline before the matches arrive', () => {
     view.selectedDiscipline = 1;
 

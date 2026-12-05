@@ -21,6 +21,10 @@ function isBelowOne(id: number | null | undefined): boolean {
   return id === null || (id !== undefined && id < 1);
 }
 
+function stageKey(stage: DisciplineStage): string {
+  return `${stage.id}/${stage.name}`;
+}
+
 @Component({
   selector: 'toma-discipline-view',
   templateUrl: './discipline-view.component.html',
@@ -50,6 +54,8 @@ export class DisciplineViewComponent {
 
   private _matches: Match[] = [];
   private _selectedDiscipline: number | null | undefined;
+  /** The knockout stages the supervisor closed, by discipline and name; they stay closed when the tab is rebuilt. */
+  private closedStages = new Set<string>();
 
   @Input()
   set matches(value: Match[]) {
@@ -118,6 +124,7 @@ export class DisciplineViewComponent {
     }
     this.mergeMatches(id);
     this.removePlayedItems();
+    this.removeClosedStages();
   }
 
   private mergeMatches(id: number | null | undefined) {
@@ -177,9 +184,13 @@ export class DisciplineViewComponent {
   }
 
   onDeleteStage(stageToRemove: DisciplineStage) {
-    if (!this.selectedTab) {
-      return;
+    this.closedStages.add(stageKey(stageToRemove));
+    this.removeClosedStages();
+  }
+
+  private removeClosedStages() {
+    if (this.selectedTab) {
+      this.selectedTab.stages = this.selectedTab.stages.filter((stage) => !this.closedStages.has(stageKey(stage)));
     }
-    this.selectedTab.stages = this.selectedTab.stages.filter((stage) => stage !== stageToRemove);
   }
 }
