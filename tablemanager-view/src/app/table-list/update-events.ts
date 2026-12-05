@@ -4,32 +4,33 @@ import { Table } from './tt-table/table.model';
 /** The tablemanager reloads one thing: the tables of the displayed table manager. */
 export type TablemanagerReloadTarget = 'tables';
 
-/** Events that change a match on a table; they only concern the manager owning that table. */
-const TABLE_SCOPED_EVENTS = [
-  'MATCH_ASSIGNED',
-  'MATCH_STARTED',
-  'MATCH_START_UNDONE',
-  'MATCH_RESULT_UPDATED',
-  'MATCH_COMPLETED',
-  'MATCH_FREED',
-  'MATCH_TAKEN_BACK',
-  'MATCH_CALLED',
-  'MATCH_CALL_REQUESTED',
-  'MATCH_SIDES_SET',
-  'MATCH_DELETED',
-];
-
 /**
  * The tablemanager's update events: it renders the `tables` and `matches` Topics, and an event
  * only matters when its scope names one of the [displayedTables]. Before the tables are loaded
  * (or when they carry no usable id) every event is relevant, because reloading is safe.
  */
-export function tablemanagerUpdates(displayedTables: () => Table[]): UpdateClientConfig<TablemanagerReloadTarget> {
+export function tablemanagerUpdates(
+  displayedTables: () => Table[]
+): UpdateClientConfig<TablemanagerReloadTarget, 'tables' | 'matches'> {
   return {
     topics: ['tables', 'matches'],
-    reloads: Object.fromEntries(TABLE_SCOPED_EVENTS.map((type) => [type, ['tables']])),
-    // table locks are not rendered by the tablemanager
-    ignored: ['TABLE_LOCKED', 'TABLE_UNLOCKED'],
+    // every change of a match concerns the table it is on
+    reloads: {
+      MATCH_ASSIGNED: ['tables'],
+      MATCH_STARTED: ['tables'],
+      MATCH_START_UNDONE: ['tables'],
+      MATCH_RESULT_UPDATED: ['tables'],
+      MATCH_COMPLETED: ['tables'],
+      MATCH_FREED: ['tables'],
+      MATCH_TAKEN_BACK: ['tables'],
+      MATCH_CALLED: ['tables'],
+      MATCH_CALL_REQUESTED: ['tables'],
+      MATCH_DELETED: ['tables'],
+      MATCH_SIDES_SET: ['tables'],
+      // table locks are not rendered by the tablemanager
+      TABLE_LOCKED: [],
+      TABLE_UNLOCKED: [],
+    },
     resync: ['tables'],
     isRelevant: (_target, scope) => {
       const displayedIds = displayedTables().map((table) => table.id);

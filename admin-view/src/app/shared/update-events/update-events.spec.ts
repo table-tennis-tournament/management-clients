@@ -1,5 +1,7 @@
 // Part of the update-events module; keep identical in every client (see update-events.ts).
 import { TestScheduler } from 'rxjs/testing';
+// the backend's catalogue, recorded by its UpdateEventCatalogueTest
+import backendCatalogue from '../../../../../management-backend/src/test/resources/expected/events/catalogue.json';
 import { InMemoryUpdateTransport } from './in-memory-transport';
 import {
   connectUpdates,
@@ -8,20 +10,30 @@ import {
   targetsFor,
   touches,
   touchesAny,
+  UPDATE_EVENT_TYPES,
   UpdateClientConfig,
   UpdateEvent,
 } from './update-events';
 
-type Target = 'tables' | 'matches' | 'players';
+type Target = 'tables' | 'matches';
 
-const config: UpdateClientConfig<Target> = {
+const config: UpdateClientConfig<Target, 'matches' | 'tables'> = {
   topics: ['matches', 'tables'],
   reloads: {
+    MATCH_ASSIGNED: ['matches', 'tables'],
     MATCH_STARTED: ['matches', 'tables'],
+    MATCH_START_UNDONE: ['matches', 'tables'],
+    MATCH_RESULT_UPDATED: ['matches'],
+    MATCH_COMPLETED: ['matches', 'tables'],
+    MATCH_FREED: ['matches', 'tables'],
+    MATCH_TAKEN_BACK: ['matches', 'tables'],
+    MATCH_CALLED: ['tables'],
+    MATCH_CALL_REQUESTED: [],
+    MATCH_DELETED: ['matches', 'tables'],
+    MATCH_SIDES_SET: ['matches'],
     TABLE_LOCKED: ['tables'],
-    PLAYER_PAID: ['players'],
+    TABLE_UNLOCKED: ['tables'],
   },
-  ignored: ['MATCH_LIST_CHANGED'],
   resync: ['matches', 'tables'],
   isRelevant: (target, scope) => target !== 'tables' || touches(scope.tableIds),
 };
@@ -56,6 +68,10 @@ function reloadsDuring(body: (transport: InMemoryUpdateTransport, time: () => nu
 }
 
 describe('update events', () => {
+  it('knows every event type the backend publishes, on its Topic', () => {
+    expect(UPDATE_EVENT_TYPES).toEqual(backendCatalogue);
+  });
+
   describe('targetsFor', () => {
     it('maps an event type to its reload targets', () => {
       expect(targetsFor(config, event('MATCH_STARTED', [3]))).toEqual(['matches', 'tables']);
@@ -69,9 +85,15 @@ describe('update events', () => {
       expect(targetsFor(config, event('MATCH_STARTED'))).toEqual(['matches', 'tables']);
     });
 
-    it('gives no targets for ignored and unknown events', () => {
-      expect(targetsFor(config, event('MATCH_LIST_CHANGED'))).toEqual([]);
+    it('gives no targets for an event type the client does not render', () => {
+      expect(targetsFor(config, event('MATCH_CALL_REQUESTED', [3]))).toEqual([]);
+    });
+
+    it('gives no targets for an event type missing from the catalogue, and warns', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
       expect(targetsFor(config, event('SOMETHING_NEW'))).toEqual([]);
+      expect(warn).toHaveBeenCalledWith('unknown update event type', 'SOMETHING_NEW');
+      warn.mockRestore();
     });
   });
 

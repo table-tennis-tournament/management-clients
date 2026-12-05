@@ -58,7 +58,9 @@ Full system: `docker compose up -d --build` starts MariaDB, CUPS, the backend (p
   WebSocket publisher: it turns domain events into thin update events on five STOMP topics (`/topic/matches`,
   `tables`, `queue`, `players`, `settings`) at `/ttt-websocket`. Clients filter by the event's scope and re-fetch
   over REST (ADR 0002, ADR 0003). A new use case needs its domain event, its outbound mapping and an expected event
-  file.
+  file. A new event type goes into `UpdateEventType` and `UPDATE_EVENT_TYPES` (`shared/update-events`), and every
+  client's `reloads` must say what it reloads (`[]` for nothing); `UpdateEventCatalogueTest` and the client specs
+  check that both catalogues match.
 - **Shared client modules are identical copies.** `src/app/shared/update-events/`, `result-entry/`, `match-state/`
   and `table-status/` exist in every client that uses them, byte for byte. Change all copies together.
 - **Clients render the Table status, they do not derive it.** What is at a table (the match being played, the waiting

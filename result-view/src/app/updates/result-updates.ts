@@ -16,7 +16,9 @@ export interface DisplayedView {
  * or who is called, but only while they are shown. The discipline list changes with no event, so it is only
  * reloaded on a resynchronization.
  */
-export function resultUpdates(displayed: () => DisplayedView): UpdateClientConfig<ResultReloadTarget> {
+export function resultUpdates(
+  displayed: () => DisplayedView
+): UpdateClientConfig<ResultReloadTarget, 'matches' | 'tables'> {
   return {
     topics: ['matches', 'tables'],
     reloads: {
@@ -32,11 +34,11 @@ export function resultUpdates(displayed: () => DisplayedView): UpdateClientConfi
       MATCH_STARTED: ['tables'],
       MATCH_START_UNDONE: ['tables'],
       MATCH_CALLED: ['tables'],
+      // a requested call is shown once the caller has announced it (MATCH_CALLED)
+      MATCH_CALL_REQUESTED: [],
       TABLE_LOCKED: ['tables'],
       TABLE_UNLOCKED: ['tables'],
     },
-    // a requested call is shown once the caller has announced it (MATCH_CALLED)
-    ignored: ['MATCH_CALL_REQUESTED'],
     // reloading the types also reloads the matches of the displayed discipline
     resync: ['types', 'tables'],
     isRelevant: (target, scope) => {

@@ -93,14 +93,14 @@ Resolved: candidate 1, one read model for what is at a Table. The backend builds
 result view's "Tische" render it from the shared `table-status` module. `/table/all`, `/table/free`, `/table/{id}`,
 `TableInfo` and the snake_case `TableManagerTableInfo` are gone, and the "2.Tisch" rule is enforced by the backend.
 
-Open:
+Resolved: an update-event catalogue the compiler checks. The backend's `UpdateEventType` names every type and its
+Topic (`OutboundService.pushUpdate` takes it), and `UpdateEventCatalogueTest` records it in
+`expected/events/catalogue.json` and checks that each type has a recorded event. The clients' `UPDATE_EVENT_TYPES`
+must equal that file, and each client's `reloads` is a `Record` over the types of its Topics, `[]` for a type it does
+not render, so a new type fails the client tests and then the build until every client has decided about it (ADR 0003,
+amended).
 
-- **An update-event catalogue the compiler checks.** Every update event type is a string literal in
-  `OutboundEventListeners.kt` and again in the reload config of each client (`admin-view/src/app/websocket/admin-updates.ts`,
-  `tablemanager-view/src/app/table-list/update-events.ts`, `result-view/src/app/updates/result-updates.ts`). A type a
-  client misses only logs `console.warn` (`targetsFor` in `shared/update-events/update-events.ts`), and that client stays
-  stale. Idea: one catalogue of types in the backend; the clients get a union type and declare every type as reloaded or
-  ignored (`Record<UpdateEventType, …>`), so a gap fails the build. Keeps ADR 0003's thin events.
+Open:
 - **One shared client package.** `src/app/shared/{update-events,result-entry,match-state}` are three hand-synced copies
   (about 815 lines each, specs included); only AGENTS.md asks to keep them identical, CI does not check it. Idea: an npm
   workspace package (or a tsconfig path into a sibling folder) used by all three builds and by `Dockerfile-clients`.

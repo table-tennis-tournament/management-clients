@@ -19,3 +19,8 @@ ADR 0002 put every update event on one `/topic/updates` topic, so every client r
 - Because there is no replay, every client resynchronizes its state on every connect. Events lost while disconnected are never delivered. *Amended 2026-11-30:* the first connect resynchronizes as well; the initial load does not cover it, because an event published between the initial load and the first connect is never delivered (found by the admin-view reconnect e2e test).
 - Mutations that currently publish no event (taking a match back from the table in the tablemanager, remove matches from table, table lock/unlock, delete match, delete discipline, player paid, discipline colors) must publish one on the matching topic, otherwise other clients stay stale. The automation switches (auto-assign, auto-start) publish no event.
 - Outbound listeners use `@TransactionalEventListener(phase = AFTER_COMMIT)` instead of `@EventListener`.
+- *Amended 2026-12-05:* the event types are a catalogue, the backend's `UpdateEventType`, each with its topic. The
+  backend records it in `expected/events/catalogue.json`; the clients' `UPDATE_EVENT_TYPES` must equal it (a spec in
+  `shared/update-events`), and each client's `reloads` names every type of its topics, `[]` for a type it does not
+  render. A new type fails the client tests, then the client builds, until every client has decided about it; before,
+  a client that missed a type only logged `console.warn` and stayed stale.
