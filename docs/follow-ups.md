@@ -46,13 +46,17 @@ All resolved:
 
 ## 9. After the Angular 22 update
 
-Open:
+All resolved:
 
-- **Zoneless.** Every component uses `OnPush` now; zone.js could be dropped (zoneless is Angular's default since
-  v21). Needs a check of everything that relies on zone-triggered change detection outside templates and signals.
-
-Resolved:
-
+- **Zoneless.** zone.js is gone from all three clients (dependency, polyfills, test setup). Angular 22 is zoneless by
+  default; tablemanager-view and result-view already ran zoneless and only loaded zone.js, and admin-view dropped its
+  `provideZoneChangeDetection()`. Nothing relied on zone-triggered change detection: state reaches the templates through
+  the store (`async` pipe, `toSignal`) or template events, and no component sets fields from timers or callbacks.
+  Without zone.js the first load renders before the reload that follows the first connect, which exposed two
+  reload flickers the e2e tests then hit: the admin table grid and the caller's match list were replaced by a spinner
+  on every reload, so a drag onto a table failed when an update event arrived. Both keep their content while
+  reloading now; the spinner shows only before the first load. A knockout stage closed in the supervisor view came
+  back whenever the view rebuilt its tab (any reload of the matches); it stays closed now until the page is reloaded.
 - **OnPush everywhere.** Every component in the three clients uses `ChangeDetectionStrategy.OnPush`, and the lint rule
   `@angular-eslint/prefer-on-push-component-change-detection` is on again. team-item's discipline colors and the
   supervisor page's color are signals (`toSignal`), not fields set in a subscription.
@@ -76,9 +80,9 @@ Resolved:
 
 ## 10. Result-view rotation
 
-Open: the result view's "Stop" checkbox suggests the display cycles through the disciplines (and "Tische") on its own,
-but `ResultComponent.startTimer()` is empty, so it never rotates and "Stop" does nothing. Either implement the rotation
-or remove the checkbox.
+Resolved by removal: the result view's "Stop" checkbox suggested the display cycles through the disciplines on its own,
+but `ResultComponent.startTimer()` was empty. The checkbox and the unused timer fields are gone; the display shows the
+discipline (or "Tische") chosen by its buttons.
 
 ## 11. Architecture review of 2026-11-30: deepening opportunities
 

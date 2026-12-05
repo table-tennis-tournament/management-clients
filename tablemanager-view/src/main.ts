@@ -38,7 +38,6 @@ bootstrapApplication(AppComponent, {
       StoreDevtoolsModule.instrument({
         maxAge: 25,
         logOnly: environment.production,
-        connectInZone: true,
       })
     ),
   ],

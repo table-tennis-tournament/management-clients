@@ -13,8 +13,7 @@
     "resolveJsonModule": true
   },
   "files": [
-    "src/test-setup.ts",
-    "src/polyfills.ts"
+    "src/test-setup.ts"
   ],
   "include": [
     "src/**/*.spec.ts",

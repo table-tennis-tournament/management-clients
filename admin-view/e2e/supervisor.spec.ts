@@ -1,12 +1,13 @@
 import { expect, Page, test } from '@playwright/test';
 import { resetDatabase } from './db-helper';
-import { dragAndDrop, getMatch, resetTournament } from './helpers';
+import { dragAndDrop, getMatch, gotoConnected, resetTournament } from './helpers';
 
 // Herren A, group A: match 1 Nicolas Kowalska vs Babajide Santos, 2 Nicolas Kowalska vs Priyanka Sow,
 // 3 Priyanka Sow vs Babajide Santos; group B: match 4 Ji-hoon Mensah vs Mei Castro, 5 Arjun Morozov vs Ji-hoon Mensah.
 
 async function openDiscipline(page: Page, name: string): Promise<void> {
-  await page.goto('/admin-view/supervisorView');
+  // the reload after connecting rebuilds the discipline's stages and groups
+  await gotoConnected(page, '/admin-view/supervisorView', '/api/v2/match/all');
   await page.getByRole('button', { name, exact: true }).click();
 }
 
@@ -243,11 +244,11 @@ test.describe('Supervisor View', () => {
   test('closes a knockout stage in the view', async ({ page }) => {
     await openDiscipline(page, 'Herren D (bis 1500)-Doppel');
     const stages = page.locator('toma-discipline-stage');
-    await expect(stages.first()).toBeVisible({ timeout: 15000 });
-    const count = await stages.count();
+    // the open knockout stages of the seed; the view may show fewer for a moment while it builds the tab
+    await expect(stages).toHaveCount(6, { timeout: 15000 });
 
     await stages.first().getByLabel('remove stage button', { exact: true }).click();
 
-    await expect(stages).toHaveCount(count - 1);
+    await expect(stages).toHaveCount(5);
   });
 });
