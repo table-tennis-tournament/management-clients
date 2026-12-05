@@ -26,11 +26,6 @@ import {
   styleUrls: ['./result.component.scss'],
 })
 export class ResultComponent implements OnInit {
-  private lineStageClass: string[] = ['first-stage-result', 'second-stage-result', 'third-stage-result'];
-  private changeTime = 15000;
-  private currentIndex = 0;
-  public isFixed = false;
-
   types$: Observable<Type[]>;
   matches$: Observable<Match[]>;
   stages$: Observable<DisciplineStage[]>;
@@ -61,16 +56,6 @@ export class ResultComponent implements OnInit {
   onTablesSelected() {
     this.store.dispatch(ResultActions.selectTables());
   }
-
-  onSubscribed() {
-    console.log('ino it');
-  }
-
-  onIsFixedChanged() {
-    this.startTimer();
-  }
-
-  private startTimer() {}
 
   trackByTypeId(_index: number, type: Type): number | undefined {
     return type.id;
