@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { select, Store } from '@ngrx/store';
 import { Observable, Subscription } from 'rxjs';
 import { Match } from './match/match.model';
-import * as MatchActions from './match/redux/match.actions';
+import { CallRequest, MatchCommands, MatchResult, MatchStart } from './match/match-commands';
 import * as TableActions from './redux/table-list.actions';
 import { AppState, getTables } from './redux/table-list.reducer';
 import { Table } from './tt-table/table.model';
@@ -20,6 +20,7 @@ import { AsyncPipe } from '@angular/common';
 export class TableListComponent implements OnInit {
   private store = inject<Store<AppState>>(Store);
   private route = inject(ActivatedRoute);
+  private commands = inject(MatchCommands);
 
   tables$: Observable<Table[]>;
   subscription?: Subscription;
@@ -36,26 +37,26 @@ export class TableListComponent implements OnInit {
     );
   }
 
-  onUpdateMatchResult(matchResult: any) {
-    this.store.dispatch(MatchActions.updateMatchResult(matchResult));
+  onUpdateMatchResult(result: MatchResult) {
+    this.commands.updateResult(result);
   }
 
-  onFinishMatch(match: Match) {
+  onFinishMatch(match: Match | null) {
     if (!match) {
       return;
     }
-    this.store.dispatch(MatchActions.finishMatch({ matchId: match.id, sets: match.sets }));
+    this.commands.finish({ matchId: match.id, sets: match.sets });
   }
 
-  onMatchOnTableStarted($event: any) {
-    this.store.dispatch(MatchActions.startMatchOnTable($event));
+  onMatchOnTableStarted(start: MatchStart) {
+    this.commands.start(start);
   }
 
-  onCallPlayersForMatch($event: any) {
-    this.store.dispatch(MatchActions.callPlayerForMatch($event));
+  onCallPlayersForMatch(request: CallRequest) {
+    this.commands.requestCall(request);
   }
 
-  onUndoStart($event: any) {
-    this.store.dispatch(MatchActions.undoStart($event));
+  onUndoStart({ matchId }: { matchId: number }) {
+    this.commands.undoStart(matchId);
   }
 }

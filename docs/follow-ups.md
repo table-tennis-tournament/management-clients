@@ -122,8 +122,14 @@ table, `typeId`, `groupId`, `nr`, `roundNumber` and the side players' `paid` (ne
 models lost them too. What is at a Table stays in the Table status. `side1Id`/`side2Id` stay: result-view gives the
 group standings' rows (`sideId`) their players through them.
 
+Resolved: the table manager's match commands. `MatchCommands` (`tablemanager-view/src/app/table-list/match/`) posts
+each command, shows its message when the backend rejects it and otherwise loads the own tables again, as only Undo
+start did before. Its five commands replaced fifteen actions, eleven effects and `MatchService`; the `*Success` actions
+were reduced nowhere. The table card's outputs are typed. Two commands of the same kind no longer cancel each other
+(the effects used `switchMap`).
+
 Open:
-- **The table manager's match commands.** Each command is three actions, two effects and a service method that only
-  forward one POST (`tablemanager-view/src/app/table-list/match/`); the `*Success` actions are reduced nowhere.
-  admin-view's `table.actions.ts` (247 lines) has the same shape. Idea: one command module that posts, reports an error
-  and reloads the own tables. Low pain while few commands are added.
+- **admin-view's table commands.** `table.actions.ts` (247 lines) has the same shape: ten commands, each three actions,
+  an effect and a service method. Unlike the table manager's, its reducer handles some `*Success` actions: a lock, a
+  result and a freed match change the tables before the reload. A command module like `MatchCommands` would have to keep
+  that or reload instead. Low pain while few commands are added.

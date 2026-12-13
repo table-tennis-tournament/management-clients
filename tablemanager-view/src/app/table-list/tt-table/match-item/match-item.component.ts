@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Match } from '../../match/match.model';
+import { CallRequest } from '../../match/match-commands';
 import { canRequestCall, choosePlayersToCall } from '../player-dialog/player-dialog.component';
 import { Player } from '../../match/player.model';
 import { MinuteClock } from '../../../shared/clock/minute-clock.service';
@@ -28,7 +29,7 @@ export class MatchItemComponent {
   startMatch = new EventEmitter();
 
   @Output()
-  callPlayersForMatch = new EventEmitter();
+  callPlayersForMatch = new EventEmitter<CallRequest>();
 
   /** The highest call of a Side's players, for its badge from the Second call on. */
   highestCall(side: Player[]): number {
