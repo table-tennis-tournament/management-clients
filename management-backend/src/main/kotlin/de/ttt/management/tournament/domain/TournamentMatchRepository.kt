@@ -13,7 +13,7 @@ interface TournamentMatchRepository {
     /** The matches at a table (also those at a second table), ordered by table id and match id. */
     fun findAtTables(): List<TournamentMatch>
 
-    /** The matches in which one of [playerIds] plays, alone or in a double. */
+    /** The matches in which one of [playerIds] plays, alone or in a double, ordered by match id. */
     fun findByPlayers(playerIds: Collection<Long>): List<TournamentMatch>
 
     /**

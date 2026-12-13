@@ -6,6 +6,7 @@ import de.ttt.management.DeterministicTestConfiguration
 import de.ttt.management.DeterministicTestConfiguration.Companion.NOW
 import de.ttt.management.tournament.domain.SetResult
 import de.ttt.management.tournament.domain.TournamentMatch
+import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -153,5 +154,62 @@ class JdbcTournamentMatchRepositoryIT {
         assertEquals(openRow, matchRow())
         assertEquals(emptyList(), matchTableRows())
         assertEquals(emptyList(), callStateRows())
+    }
+
+    /** The matches [ids] as [JdbcTournamentMatchRepository.findById] loads them, one by one. */
+    private fun loadEach(vararg ids: Long): List<TournamentMatch> = ids.map { repository.findById(it).orElseThrow() }
+
+    /** Players 3 to 6, so every Side below has names. */
+    private fun insertMorePlayers() = (3L..6L).forEach { db.insertPlayer(it, "First$it", "Last$it") }
+
+    @Test
+    fun `loads the matches at a table, by table and match id, each once with its second table`() {
+        insertMorePlayers()
+        db.insertTables(2L..4L)
+        db.insertMatch(2, 3, 4, disciplineId = 1, tableId = 3)
+        db.insertMatch(3, 1, 3, disciplineId = 1, tableId = 2)
+        db.insertMatch(4, 5, 6, disciplineId = 1, tableId = 3)
+        repository.save(repository.findById(2).orElseThrow().apply { assignSecondTable(4L) })
+
+        val atTables = repository.findAtTables()
+
+        assertThat(atTables).usingRecursiveComparison().isEqualTo(loadEach(3, 2, 4))
+        assertEquals(listOf(listOf(2L), listOf(3L, 4L), listOf(3L)), atTables.map { it.tableIds })
+        // each blocks its own players, as findById tells against every match at a table
+        assertEquals(listOf(false, false, false), atTables.map { it.isPlayable })
+    }
+
+    @Test
+    fun `loads no matches at a table while none is at one`() {
+        assertEquals(emptyList(), repository.findAtTables())
+    }
+
+    @Test
+    fun `loads the matches of players, alone or in a double, by match id`() {
+        insertMorePlayers()
+        db.insertDiscipline(2, "Herren", kind = 2)
+        db.insertDouble(1, 1, 3, disciplineId = 2)
+        db.insertDouble(2, 5, 6, disciplineId = 2)
+        db.insertMatch(2, 3, 4, disciplineId = 1)
+        db.insertMatch(3, 4, 5, disciplineId = 1)
+        db.insertMatch(4, 100002, 100001, disciplineId = 2)
+
+        val matches = repository.findByPlayers(listOf(3L))
+
+        assertThat(matches).usingRecursiveComparison().isEqualTo(loadEach(2, 4))
+        assertEquals(listOf(listOf(3L, 4L), listOf(5L, 6L, 1L, 3L)), matches.map { it.playerIds })
+    }
+
+    @Test
+    fun `loads the matches of several players, each match once`() {
+        insertMorePlayers()
+        db.insertMatch(2, 3, 4, disciplineId = 1)
+
+        assertThat(repository.findByPlayers(listOf(1L, 2L, 3L))).usingRecursiveComparison().isEqualTo(loadEach(1, 2))
+    }
+
+    @Test
+    fun `loads no matches for no players`() {
+        assertEquals(emptyList(), repository.findByPlayers(emptyList()))
     }
 }

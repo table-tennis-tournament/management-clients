@@ -111,9 +111,14 @@ Resolved: match lifecycle and playability decided in one place. `TournamentMatch
 criteria only (`findAll`, `findById`, `findByTypeId`, `findAtTables`, `findByPlayers`); the domain decides which matches
 are over (`MatchState.isOver`), which tables a match is at (`tableIds`), what the caller announces next
 (`callToAnnounce`) and whether a match is playable (`isPlayableAgainst`, now also used by the repository instead of its
-own query of blocking players). The 17 finders became 5, `MatchService`'s 12 getters became `getMatches(typeId, over)`,
-`getMatch`, `getMatchesToCall` and `getTypes(activeOnly)`. Loading the matches of the players of a transition costs more
-than the query of their disciplines did: each transition loads them with their players, calls and disciplines.
+own query of blocking players). The 13 finders became 5, `JdbcTournamentMatchRepositoryIT` covers `findAtTables` and
+`findByPlayers` (also through a double). `MatchService`'s 12 pass-through getters became `getMatches`, `getOpenMatches`
+and `getPlayedMatches` (each optionally of one discipline), `getMatch`, `getMatchesToCall`, `getTypes` and
+`getActiveTypes`; none takes a boolean. What loading coarsely costs: a transition loads the matches of its players in
+full (with names, calls and disciplines) to find the affected disciplines, where one query of their disciplines did;
+moving a knockout winner on loads the whole discipline to find the next match; a table manager's Table status loads
+every match at a table, not only those at the manager's tables. `findAtTables` takes the blocking matches from the
+matches it loaded, so it queries the matches at a table once.
 
 Resolved: a Match read model instead of the serialized entity. The `/match` endpoints send `MatchDto`, an allow-list of
 the fields the clients read; the deny-list mixin `TournamentMatchJson` is gone. The JSON lost mktt's flags

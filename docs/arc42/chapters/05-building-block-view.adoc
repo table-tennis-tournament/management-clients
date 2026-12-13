@@ -107,7 +107,7 @@ include::../diagrams/frontend-components.puml[]
 |State management
 |ngrx store (actions, reducers, effects, selectors)
 |ngrx store
-|ngrx store
+|ngrx store for the tables; the match commands post through `MatchCommands`, which reloads the tables
 
 |Communication
 |HTTP services; update events on all five topics

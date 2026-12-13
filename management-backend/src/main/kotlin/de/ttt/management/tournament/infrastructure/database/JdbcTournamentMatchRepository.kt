@@ -68,11 +68,20 @@ class JdbcTournamentMatchRepository(
         )
     }
 
+    /** Resolves the Sides to their players with names, TTR and club. */
+    private fun resolvePlayers(matches: List<TournamentMatch>): List<TournamentMatch> = resolveSides(matches, ::loadPlayers)
+
+    /** Resolves the Sides to their player ids only, enough to tell which players a match blocks. */
+    private fun resolvePlayerIds(matches: List<TournamentMatch>): List<TournamentMatch> = resolveSides(matches) { emptyMap() }
+
     /**
      * Resolves raw side ids (singles player ids or doubles team ids `>= 100000`) to the
-     * individual players per side, optionally enriching them with names and TTR.
+     * individual players per side, taken from [playersById] where it knows them.
      */
-    private fun resolvePlayers(matches: List<TournamentMatch>, withNames: Boolean): List<TournamentMatch> {
+    private fun resolveSides(
+        matches: List<TournamentMatch>,
+        playersById: (List<Long>) -> Map<Long, TournamentPlayer>
+    ): List<TournamentMatch> {
         val rawIds = matches.flatMap { (it.team1 + it.team2).mapNotNull { p -> p.id } }.distinct()
         if (rawIds.isEmpty()) return matches
 
@@ -86,22 +95,7 @@ class JdbcTournamentMatchRepository(
                 .list().toMap()
 
         val allPlayerIds = (playerIds + doubles.values.flatten()).distinct()
-        val players: Map<Long, TournamentPlayer> = if (!withNames || allPlayerIds.isEmpty()) emptyMap() else
-            jdbcClient.sql(
-                "SELECT p.play_id, p.play_firstname, p.play_lastname, p.play_ttr, c.club_id, c.club_name " +
-                    "FROM player p LEFT JOIN club c ON c.club_id = p.play_club_id WHERE p.play_id IN (:ids)"
-            )
-                .param("ids", allPlayerIds)
-                .query { rs, _ ->
-                    rs.getLong("play_id") to TournamentPlayer(
-                        id = rs.getLong("play_id"),
-                        firstName = rs.getString("play_firstname").orEmpty(),
-                        lastName = rs.getString("play_lastname").orEmpty(),
-                        ttr = rs.getObject("play_ttr")?.let { (it as Number).toInt() },
-                        club = rs.getObject("club_id")?.let { TournamentClub((it as Number).toLong(), rs.getString("club_name").orEmpty()) }
-                    )
-                }
-                .list().toMap()
+        val players = if (allPlayerIds.isEmpty()) emptyMap() else playersById(allPlayerIds)
 
         return matches.map { m ->
             m.apply {
@@ -110,6 +104,24 @@ class JdbcTournamentMatchRepository(
             }
         }
     }
+
+    /** The players [ids] with names, TTR and club. */
+    private fun loadPlayers(ids: List<Long>): Map<Long, TournamentPlayer> =
+        jdbcClient.sql(
+            "SELECT p.play_id, p.play_firstname, p.play_lastname, p.play_ttr, c.club_id, c.club_name " +
+                "FROM player p LEFT JOIN club c ON c.club_id = p.play_club_id WHERE p.play_id IN (:ids)"
+        )
+            .param("ids", ids)
+            .query { rs, _ ->
+                rs.getLong("play_id") to TournamentPlayer(
+                    id = rs.getLong("play_id"),
+                    firstName = rs.getString("play_firstname").orEmpty(),
+                    lastName = rs.getString("play_lastname").orEmpty(),
+                    ttr = rs.getObject("play_ttr")?.let { (it as Number).toInt() },
+                    club = rs.getObject("club_id")?.let { TournamentClub((it as Number).toLong(), rs.getString("club_name").orEmpty()) }
+                )
+            }
+            .list().toMap()
 
     private fun resolveSide(
         side: List<TournamentPlayer>,
@@ -138,8 +150,10 @@ class JdbcTournamentMatchRepository(
     }
 
     /** Adds the calls, [TournamentMatch.isPlayable] and the disciplines each player is still in. */
-    private fun withPlayersInfo(matches: List<TournamentMatch>): List<TournamentMatch> =
-        withDisciplines(withPlayability(matches))
+    private fun withPlayersInfo(
+        matches: List<TournamentMatch>,
+        atTables: List<TournamentMatch> = loadAtTablesWithoutNames()
+    ): List<TournamentMatch> = withDisciplines(withPlayability(matches, atTables))
 
     /** Sets [TournamentPlayer.types] of every player of the matches, computed for the whole tournament. */
     private fun withDisciplines(matches: List<TournamentMatch>): List<TournamentMatch> {
@@ -152,22 +166,24 @@ class JdbcTournamentMatchRepository(
     }
 
     /**
-     * Loads the calls and sets [TournamentMatch.isPlayable] against every match at a table, not only the loaded
-     * ones: a player on a table in one discipline blocks their matches in all others.
+     * Loads the calls and sets [TournamentMatch.isPlayable] against [atTables], every match at a table, not only the
+     * loaded ones: a player on a table in one discipline blocks their matches in all others.
      */
-    private fun withPlayability(matches: List<TournamentMatch>): List<TournamentMatch> {
+    private fun withPlayability(matches: List<TournamentMatch>, atTables: List<TournamentMatch>): List<TournamentMatch> {
         withCalls(matches)
-        val atTables = resolvePlayers(query("WHERE m.matc_tabl_id > 0"), withNames = false)
         matches.forEach { it.isPlayable = it.isPlayableAgainst(atTables) }
         return matches
     }
+
+    /** The matches at a table with the players of their Sides, enough to tell which players they block. */
+    private fun loadAtTablesWithoutNames(): List<TournamentMatch> = resolvePlayerIds(query(AT_TABLES))
 
     private fun query(where: String, params: Map<String, Any> = emptyMap()): List<TournamentMatch> =
         jdbcClient.sql(selectMatches(where)).params(params).query(rowMapper).list()
 
     /** Loads the matches with their players' names, their calls, [TournamentMatch.isPlayable] and disciplines. */
     private fun load(where: String, params: Map<String, Any> = emptyMap()): List<TournamentMatch> =
-        withPlayersInfo(resolvePlayers(query(where, params), withNames = true))
+        withPlayersInfo(resolvePlayers(query(where, params)))
 
     private fun selectMatches(sql: String): String =
         "SELECT m.*, mc.first_call_time, mt.maty_name AS match_type_name, g.grou_name AS group_name, " +
@@ -191,9 +207,11 @@ class JdbcTournamentMatchRepository(
     override fun findByTypeId(typeId: Long): List<TournamentMatch> =
         load("WHERE m.matc_type_id = :typeId", mapOf("typeId" to typeId))
 
-    // a match at a second table is at its first table too
-    override fun findAtTables(): List<TournamentMatch> =
-        load("WHERE m.matc_tabl_id > 0 ORDER BY m.matc_tabl_id, m.matc_id")
+    override fun findAtTables(): List<TournamentMatch> {
+        val atTables = resolvePlayers(query(AT_TABLES))
+        // the loaded matches are the ones that block their players: no second query
+        return withPlayersInfo(atTables, atTables)
+    }
 
     override fun findByPlayers(playerIds: Collection<Long>): List<TournamentMatch> {
         if (playerIds.isEmpty()) return emptyList()
@@ -201,7 +219,7 @@ class JdbcTournamentMatchRepository(
             .param("ids", playerIds)
             .query { rs, _ -> 100000 + rs.getLong("doub_id") }
             .list()
-        return load("WHERE m.matc_play1_id IN (:sides) OR m.matc_play2_id IN (:sides)", mapOf("sides" to playerIds + doubleSides))
+        return load("WHERE m.matc_play1_id IN (:sides) OR m.matc_play2_id IN (:sides) ORDER BY m.matc_id", mapOf("sides" to playerIds + doubleSides))
     }
 
     /**
@@ -329,3 +347,6 @@ class JdbcTournamentMatchRepository(
         return jdbcClient.sql("DELETE FROM matches WHERE matc_type_id = :typeId").param("typeId", typeId).update()
     }
 }
+
+// a match at a second table is at its first table too
+private const val AT_TABLES = "WHERE m.matc_tabl_id > 0 ORDER BY m.matc_tabl_id, m.matc_id"

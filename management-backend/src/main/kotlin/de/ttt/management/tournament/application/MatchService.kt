@@ -30,10 +30,15 @@ class MatchService(
     private val clock: Clock
 ) {
 
-    /** The matches, of discipline [typeId] if given; with [over] only those that are over (`true`) or not (`false`). */
-    fun getMatches(typeId: Long? = null, over: Boolean? = null): List<TournamentMatch> =
-        (if (typeId == null) matchRepository.findAll() else matchRepository.findByTypeId(typeId))
-            .filter { over == null || it.state.isOver == over }
+    /** The matches, of discipline [typeId] if given. */
+    fun getMatches(typeId: Long? = null): List<TournamentMatch> =
+        if (typeId == null) matchRepository.findAll() else matchRepository.findByTypeId(typeId)
+
+    /** The matches that are not over yet, of discipline [typeId] if given. */
+    fun getOpenMatches(typeId: Long? = null): List<TournamentMatch> = getMatches(typeId).filter { !it.state.isOver }
+
+    /** The matches that are over ([MatchState.isOver]), of discipline [typeId] if given. */
+    fun getPlayedMatches(typeId: Long? = null): List<TournamentMatch> = getMatches(typeId).filter { it.state.isOver }
 
     fun getMatch(id: Long): TournamentMatch? = matchRepository.findById(id).orElse(null)
 
@@ -41,9 +46,9 @@ class MatchService(
     fun getMatchesToCall(callNumber: Int): List<TournamentMatch> =
         matchRepository.findAtTables().filter { it.callToAnnounce == callNumber }
 
-    /** The disciplines, only the active ones with [activeOnly]. */
-    fun getTypes(activeOnly: Boolean = false): List<TournamentDiscipline> =
-        disciplineRepository.findAll().filter { !activeOnly || it.active }
+    fun getTypes(): List<TournamentDiscipline> = disciplineRepository.findAll()
+
+    fun getActiveTypes(): List<TournamentDiscipline> = getTypes().filter { it.active }
 
     /** A match can only go to a table that exists and is not locked. */
     private fun isUsableTable(tableId: Long): Boolean =
