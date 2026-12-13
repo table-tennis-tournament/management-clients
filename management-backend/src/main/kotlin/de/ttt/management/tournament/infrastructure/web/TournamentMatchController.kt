@@ -20,7 +20,7 @@ class TournamentMatchController(
     @get:GetMapping("/match/all")
     @get:Operation(summary = "Get all tournament matches", description = "Retrieves a complete list of all matches in the tournament.")
     val allMatches: List<TournamentMatch>
-        get() = matchService.getAllMatches()
+        get() = matchService.getMatches()
 
     @GetMapping("/match/{id}")
     @Operation(summary = "Get tournament match by ID", description = "Retrieves details for a specific tournament match.")
@@ -35,29 +35,29 @@ class TournamentMatchController(
     @Operation(summary = "Get matches by type", description = "Retrieves all matches belonging to a specific discipline type.")
     fun getMatchesByType(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getMatchesByType(typeid)
+    ): List<TournamentMatch> = matchService.getMatches(typeid)
 
     @get:GetMapping("/match/open/all")
     @get:Operation(summary = "Get all open matches", description = "Retrieves all matches that are currently open/not completed.")
     val openMatches: List<TournamentMatch>
-        get() = matchService.getOpenMatches()
+        get() = matchService.getMatches(over = false)
 
     @GetMapping("/match/open/typeid/{typeid}")
     @Operation(summary = "Get open matches by type", description = "Retrieves open matches for a specific discipline type.")
     fun getOpenMatchesByTypeId(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getOpenMatchesByTypeId(typeid)
+    ): List<TournamentMatch> = matchService.getMatches(typeid, over = false)
 
     @get:GetMapping("/match/played/all")
     @get:Operation(summary = "Get all played matches", description = "Retrieves all matches that have been completed.")
     val playedMatches: List<TournamentMatch>
-        get() = matchService.getPlayedMatches()
+        get() = matchService.getMatches(over = true)
 
     @GetMapping("/match/played/typeid/{typeid}")
     @Operation(summary = "Get played matches by type", description = "Retrieves completed matches for a specific discipline type.")
     fun getPlayedMatchesByTypeId(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getPlayedMatchesByTypeId(typeid)
+    ): List<TournamentMatch> = matchService.getMatches(typeid, over = true)
 
     @PostMapping("/match/start/{id}/{tableId}")
     @Operation(summary = "Start match on table", description = "Marks a match as started and assigns it to a specific table.")
@@ -196,17 +196,17 @@ class TournamentMatchController(
     @get:GetMapping("/types/all")
     @get:Operation(summary = "Get all discipline types", description = "Retrieves all discipline types in the tournament.")
     val allTypes: List<TournamentDiscipline>
-        get() = matchService.getAllTypes().sortedBy { it.name }
+        get() = matchService.getTypes().sortedBy { it.name }
 
     @get:GetMapping("/types/open/all")
     @get:Operation(summary = "Get active discipline types", description = "Retrieves all active discipline types.")
     val activeTypes: List<TournamentDiscipline>
-        get() = matchService.getActiveTypes().sortedBy { it.name }
+        get() = matchService.getTypes(activeOnly = true).sortedBy { it.name }
 
     @GetMapping("/match/allmatchtable")
     @Operation(summary = "Get all match table data", description = "Retrieves the current match-to-table assignments.")
     fun allMatchTable(): List<Map<String, Any>> =
-        matchService.getAllMatches()
+        matchService.getMatches()
             .mapNotNull { match -> match.tableId?.let { mapOf<String, Any>("matchId" to match.id, "tableId" to it) } }
 
     @GetMapping("/testsocket")
@@ -234,7 +234,7 @@ class TournamentMatchController(
     @GetMapping("/matchaggregates/caller")
     @Operation(summary = "Get match aggregates for caller", description = "The matches at a table whose first Call the caller announces next, per table, with all their players.")
     fun getMatchAggregateForCaller(): List<MatchAggregate> =
-        toMatchAggregates(matchService.getMatchesWaitingForFirstCall(), callNumber = 1) { it.team1 + it.team2 }
+        toMatchAggregates(matchService.getMatchesToCall(1), callNumber = 1) { it.team1 + it.team2 }
 
     @GetMapping("/matchaggregates/secondCall")
     @Operation(summary = "Get match aggregates for second call", description = "The requested Second calls the caller announces next, per table, with only the players to call.")
@@ -245,7 +245,7 @@ class TournamentMatchController(
     fun getMatchAggregateForThirdCall(): List<MatchAggregate> = requestedCalls(3)
 
     private fun requestedCalls(callNumber: Int): List<MatchAggregate> =
-        toMatchAggregates(matchService.getMatchesWithRequestedCall().filter { it.requestedCallNumber == callNumber }, callNumber) { match ->
+        toMatchAggregates(matchService.getMatchesToCall(callNumber), callNumber) { match ->
             val requested = match.playerCalls.filter { it.requested }.map { it.playerId }.toSet()
             (match.team1 + match.team2).filter { it.id in requested }
         }
@@ -313,7 +313,7 @@ class TournamentMatchController(
         callNumber: Int,
         toCall: (TournamentMatch) -> List<TournamentPlayer>
     ): List<MatchAggregate> {
-        val disciplines = matchService.getAllTypes().associateBy { it.id }
+        val disciplines = matchService.getTypes().associateBy { it.id }
         return matches
             .groupBy { it.tableId }
             .map { (_, ms) ->

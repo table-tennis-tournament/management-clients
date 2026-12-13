@@ -30,31 +30,20 @@ class MatchService(
     private val clock: Clock
 ) {
 
-    fun getAllMatches(): List<TournamentMatch> = matchRepository.findAll()
+    /** The matches, of discipline [typeId] if given; with [over] only those that are over (`true`) or not (`false`). */
+    fun getMatches(typeId: Long? = null, over: Boolean? = null): List<TournamentMatch> =
+        (if (typeId == null) matchRepository.findAll() else matchRepository.findByTypeId(typeId))
+            .filter { over == null || it.state.isOver == over }
 
     fun getMatch(id: Long): TournamentMatch? = matchRepository.findById(id).orElse(null)
 
-    fun getMatchesByType(typeId: Long): List<TournamentMatch> = matchRepository.findByTypeId(typeId)
+    /** The matches at a table whose next call to announce ([TournamentMatch.callToAnnounce]) is [callNumber], by table. */
+    fun getMatchesToCall(callNumber: Int): List<TournamentMatch> =
+        matchRepository.findAtTables().filter { it.callToAnnounce == callNumber }
 
-    fun getOpenMatches(): List<TournamentMatch> = matchRepository.findOpen()
-
-    fun getOpenMatchesByTypeId(typeId: Long): List<TournamentMatch> = matchRepository.findOpenByTypeId(typeId)
-
-    fun getPlayedMatches(): List<TournamentMatch> = matchRepository.findPlayed()
-
-    fun getPlayedMatchesByTypeId(typeId: Long): List<TournamentMatch> = matchRepository.findPlayedByTypeId(typeId)
-
-    /** The matches at a table whose first Call is not announced yet. */
-    fun getMatchesWaitingForFirstCall(): List<TournamentMatch> = matchRepository.findWaitingForFirstCall()
-
-    /** The matches at a table with a requested call ([TournamentMatch.requestedCallNumber]) waiting for the caller. */
-    fun getMatchesWithRequestedCall(): List<TournamentMatch> = matchRepository.findWithRequestedCall()
-
-    fun getMatchesOnTables(tableIds: Collection<Long>): List<TournamentMatch> = matchRepository.findByTableIds(tableIds)
-
-    fun getAllTypes(): List<TournamentDiscipline> = disciplineRepository.findAll()
-
-    fun getActiveTypes(): List<TournamentDiscipline> = disciplineRepository.findAll().filter { it.active }
+    /** The disciplines, only the active ones with [activeOnly]. */
+    fun getTypes(activeOnly: Boolean = false): List<TournamentDiscipline> =
+        disciplineRepository.findAll().filter { !activeOnly || it.active }
 
     /** A match can only go to a table that exists and is not locked. */
     private fun isUsableTable(tableId: Long): Boolean =
@@ -133,7 +122,8 @@ class MatchService(
         val match = matchRepository.findById(matchId).orElse(null) ?: return
         val nextNr = match.nextKnockoutMatchNr ?: return
         val typeId = match.typeId ?: return
-        val next = matchRepository.findByTypeIdAndNr(typeId, nextNr)
+        // the first by id if mktt numbered several alike
+        val next = matchRepository.findByTypeId(typeId).filter { it.nr == nextNr }.minByOrNull { it.id }
         if (next == null) {
             log.warn("The winner of match {} (nr {}) cannot move on: discipline {} has no match nr {}", matchId, match.nr, typeId, nextNr)
             return
@@ -145,7 +135,7 @@ class MatchService(
                     matchId = requireNotNull(next.id),
                     fromMatchId = matchId,
                     typeId = next.typeId,
-                    tableIds = listOfNotNull(next.tableId, next.secondTableId)
+                    tableIds = next.tableIds
                 )
             )
         }
@@ -172,7 +162,7 @@ class MatchService(
                 MatchDeleted(
                     matchIds = listOf(id),
                     typeIds = listOfNotNull(match?.typeId),
-                    tableIds = listOfNotNull(match?.tableId, match?.secondTableId),
+                    tableIds = match?.tableIds.orEmpty(),
                     affectedTypeIds = affectedTypeIds(listOfNotNull(match))
                 )
             )
@@ -189,7 +179,7 @@ class MatchService(
                 MatchDeleted(
                     matchIds = matches.mapNotNull { it.id },
                     typeIds = listOf(id),
-                    tableIds = matches.flatMap { listOfNotNull(it.tableId, it.secondTableId) }.distinct(),
+                    tableIds = matches.flatMap { it.tableIds }.distinct(),
                     affectedTypeIds = affectedTypeIds(matches)
                 )
             )
@@ -274,7 +264,7 @@ class MatchService(
                 allSuccess = false
                 continue
             }
-            val previousTableIds = listOfNotNull(match.tableId, match.secondTableId)
+            val previousTableIds = match.tableIds
             try {
                 apply(match)
             } catch (_: IllegalArgumentException) {
@@ -306,10 +296,13 @@ class MatchService(
      * their players: open matches of the same players elsewhere.
      */
     private fun affectedTypeIds(matches: List<TournamentMatch>): List<Long> {
-        val playerIds = matches.flatMap { it.team1 + it.team2 }.mapNotNull { it.id }.toSet()
+        val matchIds = matches.map { it.id }.toSet()
         val ownTypeIds = matches.mapNotNull { it.typeId }.toSet()
-        return matchRepository.findOpenTypeIdsOfPlayers(playerIds, matches.mapNotNull { it.id })
+        return matchRepository.findByPlayers(matches.flatMap { it.playerIds }.toSet())
+            .filter { !it.state.isOver && it.id !in matchIds }
+            .mapNotNull { it.typeId }
             .filter { it !in ownTypeIds }
+            .distinct()
             .sorted()
     }
 

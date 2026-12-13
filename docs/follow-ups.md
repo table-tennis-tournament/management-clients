@@ -107,12 +107,15 @@ each client keeps its own lockfile. Every client's `npm test` runs the shared sp
 folder; admin-view's `npm run lint` lints it, and `Dockerfile-clients` copies it. npm workspaces were not used: one root
 lockfile would have re-resolved the dependencies of all three clients.
 
+Resolved: match lifecycle and playability decided in one place. `TournamentMatchRepository` loads by coarse
+criteria only (`findAll`, `findById`, `findByTypeId`, `findAtTables`, `findByPlayers`); the domain decides which matches
+are over (`MatchState.isOver`), which tables a match is at (`tableIds`), what the caller announces next
+(`callToAnnounce`) and whether a match is playable (`isPlayableAgainst`, now also used by the repository instead of its
+own query of blocking players). The 17 finders became 5, `MatchService`'s 12 getters became `getMatches(typeId, over)`,
+`getMatch`, `getMatchesToCall` and `getTypes(activeOnly)`. Loading the matches of the players of a transition costs more
+than the query of their disciplines did; it is one query per transition.
+
 Open:
-- **Match lifecycle and playability decided in one place.** The state is derived in `TournamentMatch.state` and again as
-  SQL predicates in `JdbcTournamentMatchRepository` (`matc_played = 0`, `matc_tabl_id > 0`, …); playability exists as
-  `TournamentMatch.isPlayableAgainst` and as the repository's `withPlayability`/`blockingPlayerIds`. The domain and
-  mutation tests see only one copy. Idea: the repository loads by a few coarse criteria and the domain decides; the
-  17 finders and the 12 pass-through getters of `MatchService` shrink with it. Watch the cost of loading more matches.
 - **A Match read model instead of the serialized entity.** `TournamentMatch` is the JSON, filtered by the deny-list
   mixin `TournamentMatchJson`, so every new property is published: `isBlocking` is in about ten expected files, and the
   client models carry mktt's flags `isPlaying`/`isPlayed` and the encoded `side1Id` (`100000 + double id`). Idea: an

@@ -12,6 +12,6 @@ import org.springframework.boot.jackson.JacksonMixin
 @JacksonMixin(TournamentMatch::class)
 @JsonIgnoreProperties(
     "player1", "player2", "winner", "winnerSideId", "nextKnockoutMatchNr",
-    "resultRaw", "sets1", "sets2", "balls1", "balls2"
+    "resultRaw", "sets1", "sets2", "balls1", "balls2", "playerIds", "tableIds", "callToAnnounce"
 )
 internal abstract class TournamentMatchJson

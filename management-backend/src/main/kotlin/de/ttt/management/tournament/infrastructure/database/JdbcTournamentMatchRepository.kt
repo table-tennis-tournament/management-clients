@@ -152,25 +152,22 @@ class JdbcTournamentMatchRepository(
     }
 
     /**
-     * Loads the calls and sets [TournamentMatch.isPlayable] against every blocking match of the tournament, not
-     * only the loaded ones: a player on a table in one discipline blocks their matches in all others.
+     * Loads the calls and sets [TournamentMatch.isPlayable] against every match at a table, not only the loaded
+     * ones: a player on a table in one discipline blocks their matches in all others.
      */
     private fun withPlayability(matches: List<TournamentMatch>): List<TournamentMatch> {
         withCalls(matches)
-        val blockingIds = blockingPlayerIds()
-        matches.forEach { m ->
-            val ids = (m.team1 + m.team2).mapNotNull { it.id }.toSet()
-            m.isPlayable = m.team1.isNotEmpty() && m.team2.isNotEmpty() && ids.none { it in blockingIds }
-        }
+        val atTables = resolvePlayers(query("WHERE m.matc_tabl_id > 0"), withNames = false)
+        matches.forEach { it.isPlayable = it.isPlayableAgainst(atTables) }
         return matches
     }
 
-    /** The players of every match that is on a table. */
-    private fun blockingPlayerIds(): Set<Long> =
-        resolvePlayers(
-            jdbcClient.sql(selectMatches("WHERE m.matc_tabl_id > 0")).query(rowMapper).list(),
-            withNames = false
-        ).flatMap { it.team1 + it.team2 }.mapNotNull { it.id }.toSet()
+    private fun query(where: String, params: Map<String, Any> = emptyMap()): List<TournamentMatch> =
+        jdbcClient.sql(selectMatches(where)).params(params).query(rowMapper).list()
+
+    /** Loads the matches with their players' names, their calls, [TournamentMatch.isPlayable] and disciplines. */
+    private fun load(where: String, params: Map<String, Any> = emptyMap()): List<TournamentMatch> =
+        withPlayersInfo(resolvePlayers(query(where, params), withNames = true))
 
     private fun selectMatches(sql: String): String =
         "SELECT m.*, mc.first_call_time, mt.maty_name AS match_type_name, g.grou_name AS group_name, " +
@@ -186,108 +183,25 @@ class JdbcTournamentMatchRepository(
             "LEFT JOIN mgmt_matchtable st ON st.matchId = m.matc_id AND st.tableId <> m.matc_tabl_id " +
             "LEFT JOIN tables tb2 ON tb2.tabl_id = st.tableId $sql"
 
-    override fun findAll(): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("")).query(rowMapper).list(), withNames = true))
-    }
+    override fun findAll(): List<TournamentMatch> = load("")
 
-    override fun findById(id: Long): Optional<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_id = :id")).param("id", id).query(rowMapper).list(), withNames = true))
-            .firstOrNull()
-            .let { Optional.ofNullable(it) }
-    }
+    override fun findById(id: Long): Optional<TournamentMatch> =
+        Optional.ofNullable(load("WHERE m.matc_id = :id", mapOf("id" to id)).firstOrNull())
 
-    override fun findByTypeId(typeId: Long): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_type_id = :typeId"))
-            .param("typeId", typeId).query(rowMapper).list(), withNames = true))
-    }
+    override fun findByTypeId(typeId: Long): List<TournamentMatch> =
+        load("WHERE m.matc_type_id = :typeId", mapOf("typeId" to typeId))
 
-    override fun findOpen(): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_played = 0")).query(rowMapper).list(), withNames = true))
-    }
+    // a match at a second table is at its first table too
+    override fun findAtTables(): List<TournamentMatch> =
+        load("WHERE m.matc_tabl_id > 0 ORDER BY m.matc_tabl_id, m.matc_id")
 
-    override fun findOpenByTypeId(typeId: Long): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_type_id = :typeId AND m.matc_played = 0"))
-            .param("typeId", typeId).query(rowMapper).list(), withNames = true))
-    }
-
-    override fun findPlayed(): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_played = 1")).query(rowMapper).list(), withNames = true))
-    }
-
-    override fun findPlayedByTypeId(typeId: Long): List<TournamentMatch> {
-        return withPlayersInfo(resolvePlayers(jdbcClient.sql(selectMatches("WHERE m.matc_type_id = :typeId AND m.matc_played = 1"))
-            .param("typeId", typeId).query(rowMapper).list(), withNames = true))
-    }
-
-    override fun findWaitingForFirstCall(): List<TournamentMatch> =
-        withPlayersInfo(resolvePlayers(
-            jdbcClient.sql(
-                selectMatches("WHERE mc.matc_id IS NULL AND m.matc_tabl_id > 0 AND m.matc_played = 0 ORDER BY m.matc_tabl_id, m.matc_id")
-            ).query(rowMapper).list(),
-            withNames = true
-        ))
-
-    override fun findWithRequestedCall(): List<TournamentMatch> =
-        withPlayersInfo(resolvePlayers(
-            jdbcClient.sql(
-                selectMatches(
-                    "WHERE m.matc_tabl_id > 0 AND m.matc_played = 0 " +
-                        "AND EXISTS (SELECT 1 FROM mgmt_player_call pc WHERE pc.matc_id = m.matc_id AND pc.requested > 0) " +
-                        "ORDER BY m.matc_tabl_id, m.matc_id"
-                )
-            ).query(rowMapper).list(),
-            withNames = true
-        ))
-
-    override fun findByTableIds(tableIds: Collection<Long>): List<TournamentMatch> {
-        if (tableIds.isEmpty()) return emptyList()
-        return withPlayersInfo(resolvePlayers(
-            jdbcClient.sql(
-                selectMatches("WHERE m.matc_tabl_id IN (:tableIds) OR st.tableId IN (:tableIds) ORDER BY m.matc_tabl_id, m.matc_id")
-            )
-                .param("tableIds", tableIds)
-                .query(rowMapper)
-                .list(),
-            withNames = true
-        ))
-    }
-
-    override fun findOpenTypeIdsOfPlayers(playerIds: Collection<Long>, excludedMatchIds: Collection<Long>): Set<Long> {
-        if (playerIds.isEmpty()) return emptySet()
+    override fun findByPlayers(playerIds: Collection<Long>): List<TournamentMatch> {
+        if (playerIds.isEmpty()) return emptyList()
         val doubleSides = jdbcClient.sql("SELECT doub_id FROM doubles WHERE doub_play1_id IN (:ids) OR doub_play2_id IN (:ids)")
             .param("ids", playerIds)
             .query { rs, _ -> 100000 + rs.getLong("doub_id") }
             .list()
-        return jdbcClient.sql(
-            """
-            SELECT DISTINCT matc_type_id FROM matches
-            WHERE matc_played = 0 AND matc_type_id IS NOT NULL AND matc_id NOT IN (:excluded)
-              AND (matc_play1_id IN (:sides) OR matc_play2_id IN (:sides))
-            """.trimIndent()
-        )
-            .param("excluded", excludedMatchIds.ifEmpty { listOf(-1L) })
-            .param("sides", playerIds + doubleSides)
-            .query { rs, _ -> rs.getLong("matc_type_id") }
-            .set()
-    }
-
-    override fun findByTypeIdAndNr(typeId: Long, nr: Int): TournamentMatch? =
-        withPlayersInfo(resolvePlayers(
-            jdbcClient.sql(selectMatches("WHERE m.matc_type_id = :typeId AND m.matc_nr = :nr ORDER BY m.matc_id"))
-                .param("typeId", typeId)
-                .param("nr", nr)
-                .query(rowMapper)
-                .list(),
-            withNames = true
-        )).firstOrNull()
-
-    override fun findTableIdsInUse(): Set<Long> {
-        return jdbcClient.sql(
-            "SELECT matc_tabl_id FROM matches WHERE matc_tabl_id > 0 UNION SELECT tableId FROM mgmt_matchtable"
-        )
-            .query { rs, _ -> rs.getLong("matc_tabl_id") }
-            .set()
-            .toSet()
+        return load("WHERE m.matc_play1_id IN (:sides) OR m.matc_play2_id IN (:sides)", mapOf("sides" to playerIds + doubleSides))
     }
 
     /**

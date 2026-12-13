@@ -18,5 +18,9 @@ enum class MatchState {
     Started,
     Completed,
     Finished,
-    Walkover
+    Walkover;
+
+    /** The match is over: Completed, Finished (waiting for its result) or Walkover. mktt stores it as `matc_played`. */
+    val isOver: Boolean
+        get() = this == Completed || this == Finished || this == Walkover
 }

@@ -18,7 +18,7 @@ class TableService(
 
     fun getFreeTables(): List<TTTable> {
         val allTables = ttTableRepository.findAll()
-        val occupiedTableIds = matchRepository.findTableIdsInUse()
+        val occupiedTableIds = matchRepository.findAtTables().flatMap { it.tableIds }.toSet()
         return allTables
             .filter { !it.isLocked && it.id !in occupiedTableIds }
             .sortedBy { it.name.toIntOrNull() ?: Int.MAX_VALUE }
@@ -30,7 +30,8 @@ class TableService(
      */
     fun getTableStatuses(tableManager: Long? = null, free: Boolean = false): List<TableStatus> {
         val tables = if (tableManager == null) ttTableRepository.findAll() else getTablesForManager(tableManager)
-        val statuses = tableStatuses(tables, matchRepository.findByTableIds(tables.map { it.id }))
+        val tableIds = tables.map { it.id }.toSet()
+        val statuses = tableStatuses(tables, matchRepository.findAtTables().filter { m -> m.tableIds.any { it in tableIds } })
         return if (free) statuses.filter { it.isFree() } else statuses
     }
 
@@ -85,7 +86,7 @@ class TableService(
         val table = getTableByName(tableName) ?: return false
         val matches = matchIds.map { matchService.getMatch(it) ?: return false }
         val fromTableId = matches.map { it.tableId }.distinct().singleOrNull() ?: return false
-        val waiting = matchRepository.findByTableIds(listOf(fromTableId)).filter { it.tableId == fromTableId && it.state == MatchState.OnTable }
+        val waiting = matchRepository.findAtTables().filter { it.tableId == fromTableId && it.state == MatchState.OnTable }
         if (!isSecondTableAllowed(waiting)) return false
         return matchIds.map { matchService.assignSecondTable(it, table.id) }.all { it }
     }

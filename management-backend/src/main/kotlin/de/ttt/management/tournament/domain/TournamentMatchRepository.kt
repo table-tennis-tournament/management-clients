@@ -1,29 +1,21 @@
 package de.ttt.management.tournament.domain
 import java.util.*
+
+/**
+ * Loads matches by a few coarse criteria; which of them are open, over, playable or waiting for a call the
+ * [TournamentMatch] decides.
+ */
 interface TournamentMatchRepository {
     fun findAll(): List<TournamentMatch>
     fun findById(id: Long): Optional<TournamentMatch>
     fun findByTypeId(typeId: Long): List<TournamentMatch>
-    fun findOpen(): List<TournamentMatch>
-    fun findOpenByTypeId(typeId: Long): List<TournamentMatch>
-    fun findPlayed(): List<TournamentMatch>
-    fun findPlayedByTypeId(typeId: Long): List<TournamentMatch>
-    /** The matches at a table, not completed, whose first Call is not announced yet. */
-    fun findWaitingForFirstCall(): List<TournamentMatch>
 
-    /** The matches at a table, not completed, with a requested call waiting to be announced. */
-    fun findWithRequestedCall(): List<TournamentMatch>
-    fun findByTableIds(tableIds: Collection<Long>): List<TournamentMatch>
-    fun findTableIdsInUse(): Set<Long>
+    /** The matches at a table (also those at a second table), ordered by table id and match id. */
+    fun findAtTables(): List<TournamentMatch>
 
-    /** The match numbered [nr] in discipline [typeId] (the first by id if mktt numbered several alike). */
-    fun findByTypeIdAndNr(typeId: Long, nr: Int): TournamentMatch?
+    /** The matches in which one of [playerIds] plays, alone or in a double. */
+    fun findByPlayers(playerIds: Collection<Long>): List<TournamentMatch>
 
-    /**
-     * The disciplines of the open matches, other than [excludedMatchIds], in which one of [playerIds]
-     * plays, alone or in a double.
-     */
-    fun findOpenTypeIdsOfPlayers(playerIds: Collection<Long>, excludedMatchIds: Collection<Long>): Set<Long>
     /**
      * Persists the lifecycle state the match holds (table, playing/played flags, walkover,
      * queue flag, start time, winner, result and the calls). Returns the number of updated

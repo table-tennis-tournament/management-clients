@@ -25,7 +25,7 @@ class AutoStartService(
         var allStarted = true
         for (table in freeTablesOrdered()) {
             val entries = matchListService.getAllMatchList()
-            val matchesById = matchService.getAllMatches().associateBy { it.id }
+            val matchesById = matchService.getMatches().associateBy { it.id }
             val next = AutoStartHeuristic.selectNext(entries, matchesById) ?: break
             for (matchId in next.matchIds) {
                 if (!matchService.assignMatch(matchId, table.id)) {
