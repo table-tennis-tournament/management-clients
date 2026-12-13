@@ -78,6 +78,12 @@ export async function getMatch(request: APIRequestContext, id: number): Promise<
   return (await request.get(`/api/v2/match/${id}`)).json();
 }
 
+/** The match with [id] as every table it is at shows it (`GET /api/v2/tables`): none, one, or two for "2.Tisch". */
+export async function getTableMatches(request: APIRequestContext, id: number): Promise<any[]> {
+  const tables: Array<{ playing: any; waiting: any[] }> = await (await request.get('/api/v2/tables')).json();
+  return tables.flatMap((table) => [table.playing, ...table.waiting]).filter((match) => match?.id === id);
+}
+
 /** The table card in the assign or table view with the table number [number]. */
 export function tableCard(page: Page, number: number): Locator {
   return page

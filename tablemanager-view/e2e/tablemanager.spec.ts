@@ -82,9 +82,12 @@ test.describe('Table Manager UI Tests', () => {
 
     await expect(matchItem).toContainText('2. Aufruf angefordert', { timeout: 15000 });
     await expect(firstTable.getByRole('button', { name: 'Spieler ausrufen' })).toBeDisabled();
-    const match = await (await request.get('/api/v2/match/3')).json();
+    // the Table status (GET /api/v2/tables) carries the requested call
+    const tables: Array<{ playing: any; waiting: any[] }> = await (await request.get('/api/v2/tables')).json();
+    const match = tables.flatMap((table) => [table.playing, ...table.waiting]).find((candidate) => candidate?.id === 3);
     expect(match.requestedCallNumber).toBe(2);
-    expect(match.playerCalls.filter((call: { requested: boolean }) => call.requested)).toHaveLength(1);
+    const players: Array<{ callRequested: boolean }> = match.sides.flatMap((side: { players: [] }) => side.players);
+    expect(players.filter((player) => player.callRequested)).toHaveLength(1);
   });
 
   test('should record a result for match 4 and move it off the table', async ({ page, request }) => {

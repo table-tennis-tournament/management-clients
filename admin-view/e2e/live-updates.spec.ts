@@ -129,7 +129,7 @@ test.describe('Live updates of the newer topics and after a reconnect', () => {
     // that match 3 (used above) does not belong to.
     const match3 = await (await request.get('/api/v2/match/3')).json();
     const singles = (await (await request.get('/api/v2/types/all')).json()).filter(
-      (type: any) => type.kind === 1 && type.id !== match3.typeId
+      (type: any) => type.kind === 1 && type.id !== match3.type.id
     );
     const sizes = await Promise.all(
       singles.map(async (type: any) => (await (await request.get(`/api/v2/match/typeid/${type.id}`)).json()).length)
