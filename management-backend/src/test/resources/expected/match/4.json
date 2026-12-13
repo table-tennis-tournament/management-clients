@@ -1,11 +1,14 @@
 {
   "id" : 4,
+  "state" : "OnTable",
+  "callNumber" : 2,
+  "firstCallTime" : "2026-11-16T10:00:00+01:00",
+  "startTime" : "2026-11-16T10:00:00+01:00",
   "team1" : [ {
     "id" : 1,
     "firstName" : "First1",
     "lastName" : "Last1",
     "ttr" : 1410,
-    "paid" : false,
     "club" : {
       "id" : 1,
       "name" : "TTV Musterstadt"
@@ -16,7 +19,6 @@
     "firstName" : "First2",
     "lastName" : "Last2",
     "ttr" : 1420,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
@@ -25,7 +27,6 @@
     "firstName" : "First3",
     "lastName" : "Last3",
     "ttr" : 1430,
-    "paid" : false,
     "club" : {
       "id" : 1,
       "name" : "TTV Musterstadt"
@@ -36,59 +37,25 @@
     "firstName" : "First4",
     "lastName" : "Last4",
     "ttr" : 1440,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
   "side1Id" : 100001,
   "side2Id" : 100002,
-  "playGroup" : null,
-  "matchType" : {
-    "id" : 2,
-    "name" : "Finale"
-  },
-  "result" : null,
-  "isPlayed" : false,
-  "isPlaying" : false,
-  "isKampflos" : false,
-  "waitingList" : false,
-  "playerCalls" : [ {
-    "playerId" : 1,
-    "callNumber" : 1,
-    "requested" : false
-  }, {
-    "playerId" : 2,
-    "callNumber" : 1,
-    "requested" : false
-  }, {
-    "playerId" : 3,
-    "callNumber" : 2,
-    "requested" : false
-  }, {
-    "playerId" : 4,
-    "callNumber" : 2,
-    "requested" : false
-  } ],
-  "firstCallTime" : "2026-11-16T10:00:00+01:00",
-  "tableId" : 2,
-  "tableNumber" : 2,
-  "secondTableId" : null,
-  "secondTableNumber" : null,
-  "typeId" : 2,
   "type" : {
     "id" : 2,
     "name" : "Herren-Doppel",
     "kind" : 2,
     "active" : true
   },
-  "groupId" : null,
-  "nr" : 4,
-  "roundNumber" : 3,
-  "startTime" : "2026-11-16T10:00:00+01:00",
-  "callNumber" : 2,
-  "isBlocking" : true,
-  "isPlayable" : false,
-  "requestedCallNumber" : 0,
+  "playGroup" : null,
+  "matchType" : {
+    "id" : 2,
+    "name" : "Finale"
+  },
+  "result" : null,
   "sets" : [ ],
-  "state" : "OnTable"
+  "tableId" : 2,
+  "tableNumber" : 2,
+  "isPlayable" : false
 }

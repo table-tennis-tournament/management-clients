@@ -34,7 +34,7 @@
           </mat-panel-title>
         </mat-expansion-panel-header>
         <mat-list>
-          @for (currentPlayer of group.players; track currentPlayer) {
+          @for (currentPlayer of group.players; track currentPlayer.id) {
             <mat-list-item>
               <toma-team-item [team]="[currentPlayer]" [showDisciplines]="true"></toma-team-item>
             </mat-list-item>
@@ -54,7 +54,7 @@
           </mat-panel-title>
         </mat-expansion-panel-header>
         <mat-list cdkDropList>
-          @for (currentMatch of group.matches; track currentMatch) {
+          @for (currentMatch of group.matches; track currentMatch.id) {
             <mat-list-item
               (dblclick)="resultForMatch.emit(currentMatch)"
               cdkDrag

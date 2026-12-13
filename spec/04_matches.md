@@ -13,11 +13,18 @@ A match progresses through several states (the backend `MatchState`, sent as `st
 - **Finished**: The match has been played and has left its table ("Frei"); its result is entered later.
 - **Walkover**: The match is not played ("kampflos"): a Side did not appear, and the other wins it with 3:0 sets and 33:0 points.
 
+## Match DTO
+The `/match` endpoints send a match as `MatchDto`, an allow-list of what the clients read: `id`, `state`,
+`callNumber`, `firstCallTime`, `startTime`, `team1` and `team2` (each player's `id`, names, `ttr`, `club` and the
+disciplines they are still in, `types`), `side1Id` and `side2Id` (the ids a group's standings name the Sides by), `type`,
+`playGroup`, `matchType`, `result`, `sets`, `tableId`, `tableNumber` and `isPlayable`. mktt's flags behind the state
+(`matc_played`, `matc_isplaying`, ...) stay in the backend.
+
 ## Player Calling
 Matches at a table are called at the caller desk. The calls are not states. Every player of a match has their own
-call count; every Match DTO carries `playerCalls` (`playerId`, `callNumber`, `requested`), `callNumber` (the highest of
-its players: 0 = not called yet, 1-3 = first to third call), `requestedCallNumber` (the call a waiting request
-announces, 2 or 3; 0 while none waits) and `firstCallTime`. Like `startTime`
+call count; every Match DTO carries `callNumber` (the highest of its players: 0 = not called yet, 1-3 = first to third
+call) and `firstCallTime`. The calls of each player and `requestedCallNumber` (the call a waiting request announces, 2
+or 3; 0 while none waits) are part of the Table status ([Tables](03_tables.md)). Like `startTime`
 (when the match was assigned, then when it was started), `firstCallTime` carries its offset, e.g.
 `2026-11-16T10:00:00+01:00`: the backend may run in UTC while the browsers count in local time.
 - **First Call**: Assigning a match to a table puts it on the caller's list (`/matchaggregates/caller`). The caller
@@ -40,7 +47,7 @@ Administrators use a "Match List" or "Supervisor View" to plan matches:
 - **Queue**: Matches (or a group of matches) are added to the Queue at a position and can be moved or removed.
 - **Second table**: A group of at least four players may play on two tables ("2.Tisch"); the backend rejects it
   otherwise (see `secondTableAllowed` in [Tables](03_tables.md)). Its matches at a table then
-  wait at a second, free table as well (`secondTableId`, `secondTableNumber` on the Match DTO). A match is started at
+  wait at a second, free table as well (`otherTableNumber` in the Table status). A match is started at
   one of its two tables and leaves the other; it cannot be started at a third.
 - **Auto-start**: When the Queue is active, the system puts the first playable entry on a free table (At Table, as an assignment would); an entry that shares a player with an earlier, unplayable entry waits. Its matches are called there, and the table manager starts the one whose players have arrived.
 

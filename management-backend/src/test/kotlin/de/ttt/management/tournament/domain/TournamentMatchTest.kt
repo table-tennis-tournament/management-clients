@@ -573,6 +573,65 @@ class TournamentMatchTest {
     }
 
     @Test
+    fun `a match is over once Completed, Finished or a Walkover`() {
+        assertEquals(
+            listOf(MatchState.Completed, MatchState.Finished, MatchState.Walkover),
+            MatchState.entries.filter { it.isOver }
+        )
+        val open = match()
+        val freed = match().apply { free() }
+        assertFalse(open.state.isOver)
+        assertTrue(freed.state.isOver)
+    }
+
+    @Test
+    fun `a match names its players, a double as both players, each once`() {
+        val doubles = TournamentMatch(
+            id = 1L,
+            team1 = listOf(TournamentPlayer(id = 1L), TournamentPlayer(id = 2L)),
+            team2 = listOf(TournamentPlayer(id = 3L), TournamentPlayer(id = 1L))
+        )
+        assertEquals(listOf(1L, 2L, 3L), doubles.playerIds)
+    }
+
+    @Test
+    fun `a match is at its table and its second table`() {
+        val match = match()
+        assertEquals(emptyList(), match.tableIds)
+        match.assign(3L, now)
+        assertEquals(listOf(3L), match.tableIds)
+        match.assignSecondTable(4L)
+        assertEquals(listOf(3L, 4L), match.tableIds)
+    }
+
+    @Test
+    fun `the caller announces the first Call of a match at a table, then the requested calls`() {
+        val match = match()
+        assertEquals(0, match.callToAnnounce, "at no table")
+        match.assign(3L, now)
+        assertEquals(1, match.callToAnnounce, "waiting for its first Call")
+        match.call(now)
+        assertEquals(0, match.callToAnnounce, "called, nothing requested")
+        match.requestCall(listOf(2L))
+        assertEquals(2, match.callToAnnounce, "a Second call requested")
+        match.announceRequestedCall()
+        assertEquals(0, match.callToAnnounce, "the Second call announced")
+    }
+
+    @Test
+    fun `a started match not called yet still waits for its first Call`() {
+        val match = match()
+        match.start(3L, now)
+        assertEquals(1, match.callToAnnounce)
+    }
+
+    @Test
+    fun `nothing is announced for a match that is over`() {
+        val match = match().apply { tableId = 3L; isPlayed = true }
+        assertEquals(0, match.callToAnnounce)
+    }
+
+    @Test
     fun `starting on a table puts the match on that table`() {
         val match = match()
         match.start(tableId = 4L, now = now)

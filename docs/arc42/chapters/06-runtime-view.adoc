@@ -18,7 +18,7 @@ The Tournament Administrator selects a match and a table. The `tournament` modul
 include::../diagrams/dynamic-result.puml[]
 ----
 
-The Table Manager enters the set and match results. The `TournamentMatch` aggregate validates them (a Side wins three Sets), the match becomes `Completed` and leaves its table, and the service publishes `MatchCompleted`. The `grouping` module recomputes the group standings when the group's last match is completed. After the commit `outbound` sends a `MATCH_COMPLETED` update event; the Result View reloads the displayed discipline if the event names it, the Admin View and the Table Manager View reload their tables. Writing the winner into the next knockout match is not migrated from the legacy backend yet.
+The Table Manager enters the set and match results. The `TournamentMatch` aggregate validates them (a Side wins three Sets), the match becomes `Completed` and leaves its table, and the service publishes `MatchCompleted`. The `grouping` module recomputes the group standings when the group's last match is completed. After the commit `outbound` sends a `MATCH_COMPLETED` update event; the Result View reloads the displayed discipline if the event names it, the Admin View and the Table Manager View reload their tables. The winner of a knockout match moves on into its Side of the next match in the same transaction (`KnockoutMatchFilled`).
 
 === Real-time Communication
 

@@ -1,11 +1,14 @@
 [ {
   "id" : 3,
+  "state" : "Completed",
+  "callNumber" : 0,
+  "firstCallTime" : null,
+  "startTime" : null,
   "team1" : [ {
     "id" : 5,
     "firstName" : "First5",
     "lastName" : "Last5",
     "ttr" : 1450,
-    "paid" : false,
     "club" : null,
     "types" : [ 1 ]
   } ],
@@ -14,12 +17,17 @@
     "firstName" : "First6",
     "lastName" : "Last6",
     "ttr" : 1460,
-    "paid" : false,
     "club" : null,
     "types" : [ 1 ]
   } ],
   "side1Id" : 5,
   "side2Id" : 6,
+  "type" : {
+    "id" : 1,
+    "name" : "Herren",
+    "kind" : 1,
+    "active" : true
+  },
   "playGroup" : {
     "id" : 1,
     "name" : "A"
@@ -29,31 +37,6 @@
     "name" : "Gruppenspiel"
   },
   "result" : "3 : 1",
-  "isPlayed" : true,
-  "isPlaying" : false,
-  "isKampflos" : false,
-  "waitingList" : false,
-  "playerCalls" : [ ],
-  "firstCallTime" : null,
-  "tableId" : null,
-  "tableNumber" : null,
-  "secondTableId" : null,
-  "secondTableNumber" : null,
-  "typeId" : 1,
-  "type" : {
-    "id" : 1,
-    "name" : "Herren",
-    "kind" : 1,
-    "active" : true
-  },
-  "groupId" : 1,
-  "nr" : 3,
-  "roundNumber" : 1,
-  "startTime" : null,
-  "callNumber" : 0,
-  "isBlocking" : false,
-  "isPlayable" : false,
-  "requestedCallNumber" : 0,
   "sets" : [ {
     "pointsPlayer1" : 11,
     "pointsPlayer2" : 5
@@ -67,5 +50,7 @@
     "pointsPlayer1" : 11,
     "pointsPlayer2" : 9
   } ],
-  "state" : "Completed"
+  "tableId" : null,
+  "tableNumber" : null,
+  "isPlayable" : false
 } ]

@@ -106,8 +106,24 @@ class TournamentMatch(
     val requestedCallNumber: Int
         get() = playerCalls.filter { it.requested }.maxOfOrNull { it.callNumber + 1 } ?: 0
 
-    private val playerIds: List<Long>
-        get() = (team1 + team2).mapNotNull { it.id }.distinct()
+    /** The players of both Sides, a double as its two players. */
+    val playerIds: List<Long>
+        get() = (team1 + team2).map { it.id }.distinct()
+
+    /** The tables the match is at: its table and, for a group on two tables, its second table. */
+    val tableIds: List<Long>
+        get() = listOfNotNull(tableId, secondTableId)
+
+    /**
+     * The call the caller announces next for this match: 1 for the first Call of a match at a table, the
+     * [requestedCallNumber] once the table manager requested another, 0 while there is nothing to announce.
+     */
+    val callToAnnounce: Int
+        get() = when {
+            tableId == null || state.isOver -> 0
+            firstCallTime == null -> 1
+            else -> requestedCallNumber
+        }
 
     /**
      * A match blocks other matches involving the same players when it is assigned to a table
@@ -129,10 +145,8 @@ class TournamentMatch(
      */
     fun isPlayableAgainst(allMatches: Collection<TournamentMatch>): Boolean {
         if (team1.isEmpty() || team2.isEmpty()) return false
-        val ids = (team1 + team2).mapNotNull { it.id }.toSet()
-        return allMatches.none { m ->
-            m.isBlocking && (m.team1 + m.team2).any { it.id in ids }
-        }
+        val ids = playerIds.toSet()
+        return allMatches.none { m -> m.isBlocking && m.playerIds.any { it in ids } }
     }
 
     /**

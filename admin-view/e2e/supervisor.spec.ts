@@ -9,6 +9,8 @@ async function openDiscipline(page: Page, name: string): Promise<void> {
   // the reload after connecting rebuilds the discipline's stages and groups
   await gotoConnected(page, '/admin-view/supervisorView', '/api/v2/match/all');
   await page.getByRole('button', { name, exact: true }).click();
+  // until the view shows the chosen discipline, its stages and groups are those of the one before
+  await expect(page.locator('toma-discipline-view .selected-discipline')).toHaveText(name);
 }
 
 function group(page: Page, name: string) {

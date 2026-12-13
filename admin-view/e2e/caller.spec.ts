@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { resetDatabase } from './db-helper';
-import { getMatch, tableCard } from './helpers';
+import { getMatch, getTableMatches, tableCard } from './helpers';
 
 test.describe('Ausrufer View', () => {
   test.beforeAll(async () => {
@@ -46,7 +46,7 @@ test.describe('Ausrufer View', () => {
     await card.getByRole('button', { name: 'OK' }).click();
 
     await expect(card).toContainText('Keine weiteren Aufrufe', { timeout: 15000 });
-    const match = await getMatch(request, 3);
+    const [match] = await getTableMatches(request, 3);
     expect(match.callNumber).toBe(2);
     expect(match.requestedCallNumber).toBe(0);
 

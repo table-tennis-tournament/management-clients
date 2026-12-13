@@ -3,6 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { SetScore, SetsWon, setWinner, setWonBy, Side } from '@ttt/shared/result-entry/result-entry';
 import { callNumber } from '@ttt/shared/match-state/match-state';
 import { Match } from '../match/match.model';
+import { CallRequest, MatchResult, MatchStart } from '../match/match-commands';
 import { Player } from '../match/player.model';
 import { GameDialogComponent } from './game-dialog/game-dialog.component';
 import { ResultDialogComponent } from './result-dialog/result-dialog.component';
@@ -74,19 +75,19 @@ export class TtTableComponent {
   }
 
   @Output()
-  updateMatchResult = new EventEmitter();
+  updateMatchResult = new EventEmitter<MatchResult>();
 
   @Output()
-  finishMatch = new EventEmitter();
+  finishMatch = new EventEmitter<Match | null>();
 
   @Output()
-  startMatchOnTable = new EventEmitter();
+  startMatchOnTable = new EventEmitter<MatchStart>();
 
   @Output()
-  callPlayersForMatch = new EventEmitter();
+  callPlayersForMatch = new EventEmitter<CallRequest>();
 
   @Output()
-  undoStart = new EventEmitter();
+  undoStart = new EventEmitter<{ matchId: number }>();
 
   maxGames = [0, 1, 2, 3, 4];
 

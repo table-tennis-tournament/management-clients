@@ -3,9 +3,9 @@
     <mat-spinner></mat-spinner>
   }
   @if (selectedTab) {
-    <div>{{ selectedTab | disciplineName: shortNames }}</div>
+    <div class="selected-discipline">{{ selectedTab | disciplineName: shortNames }}</div>
   }
-  @for (currentTab of tabs; track currentTab) {
+  @for (currentTab of tabs; track currentTab.id) {
     <div>
       <button
         mat-raised-button
@@ -26,7 +26,7 @@
   <div [tomaTypeColor]="selectedTab.id" [typeColors]="typeColors">
     @if (selectedTab.stages) {
       <div class="row">
-        @for (currentStage of selectedTab.stages; track currentStage; let r = $index) {
+        @for (currentStage of selectedTab.stages; track currentStage.name; let r = $index) {
           <div class="col-3 pt-2">
             <toma-discipline-stage
               [stage]="currentStage"
@@ -41,7 +41,7 @@
     }
     @if (selectedTab.groups) {
       <div class="row">
-        @for (currentGroup of selectedTab.groups; track currentGroup) {
+        @for (currentGroup of selectedTab.groups; track currentGroup.name) {
           <div class="col-3">
             <toma-discipline-group
               [group]="currentGroup"

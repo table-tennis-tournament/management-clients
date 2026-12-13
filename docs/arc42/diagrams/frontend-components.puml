@@ -19,6 +19,7 @@ System_Ext(backend, "Backend", "REST API and WebSocket")
 
 Rel(pages, store, "Dispatches actions")
 Rel(store, services, "Effects call")
+Rel(pages, services, "Gives commands (Table Manager View: MatchCommands, which reloads through the store)")
 Rel(services, backend, "REST", "HTTPS")
 Rel(updates, backend, "Subscribes to update events", "STOMP over WSS")
 Rel(updates, store, "Dispatches reload actions")

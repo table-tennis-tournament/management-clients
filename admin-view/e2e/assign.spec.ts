@@ -1,6 +1,14 @@
 import { APIRequestContext, expect, Page, test } from '@playwright/test';
 import { resetDatabase } from './db-helper';
-import { dragAndDrop, errorNotification, getMatch, gotoConnected, resetTournament, tableCard } from './helpers';
+import {
+  dragAndDrop,
+  errorNotification,
+  getMatch,
+  getTableMatches,
+  gotoConnected,
+  resetTournament,
+  tableCard,
+} from './helpers';
 
 // Herren A, group A: match 1 Nicolas Kowalska vs Babajide Santos, 2 Nicolas Kowalska vs Priyanka Sow,
 // 3 Priyanka Sow vs Babajide Santos; group B: match 4 Ji-hoon Mensah vs Mei Castro. Tables 1 to 9 are free.
@@ -231,7 +239,6 @@ test.describe('Zuweiser View', () => {
       await expect(tableCard(page, 1).locator('span.card-title')).toContainText('Frei', { timeout: 15000 });
       const match = await getMatch(request, 3);
       expect(match.state).toBe('Walkover');
-      expect(match.isKampflos).toBe(true);
       // Side 1 was there and wins 3:0
       expect(match.result).toBe('3 : 0');
       expect(match.sets).toEqual([
@@ -266,8 +273,8 @@ test.describe('Zuweiser View', () => {
     });
 
     const onTwoTables = async (request: APIRequestContext) => {
-      const matches = await Promise.all(groupOfFour.map((id) => getMatch(request, id)));
-      return matches.filter((match) => match.secondTableNumber != null).map((match) => match.id);
+      const atTables = await Promise.all(groupOfFour.map((id) => getTableMatches(request, id)));
+      return groupOfFour.filter((_, index) => atTables[index].length === 2);
     };
 
     test('"2.Tisch" lets the matches wait at a chosen free table as well', async ({ page, request }) => {
@@ -315,7 +322,8 @@ test.describe('Zuweiser View', () => {
 
       await expect(tableCard(page, 1)).toContainText('Offene Spiele: 5', { timeout: 15000 });
       const started = await getMatch(request, 244);
-      expect([started.state, started.tableNumber, started.secondTableNumber]).toEqual(['Started', 2, null]);
+      expect([started.state, started.tableNumber]).toEqual(['Started', 2]);
+      expect((await getTableMatches(request, 244)).map((match) => match.otherTableNumber)).toEqual([null]);
     });
   });
 

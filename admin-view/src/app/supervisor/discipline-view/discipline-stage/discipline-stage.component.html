@@ -16,7 +16,7 @@
     </mat-panel-title>
   </mat-expansion-panel-header>
   <div class="collection" cdkDropList>
-    @for (currentMatch of stage.matches; track currentMatch) {
+    @for (currentMatch of stage.matches; track currentMatch.id) {
       <div
         class="collection-item no-lines {{ lineStageClass[index % 4] }}"
         (dblclick)="resultForMatch.emit(currentMatch)"

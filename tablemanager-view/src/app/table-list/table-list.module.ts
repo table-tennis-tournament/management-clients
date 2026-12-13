@@ -3,7 +3,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SharedModule } from '../shared/shared.module';
-import { MatchEffects } from './match/redux/match.effects';
 import { PlayerNamePipe } from './player-name.pipe';
 import { TableListEffects } from './redux/table-list.effects';
 import * as fromTables from './redux/table-list.reducer';
@@ -20,7 +19,7 @@ import { SinglePlayerPipe } from './single-player.pipe';
   imports: [
     SharedModule,
     StoreModule.forFeature('tables', fromTables.reducer),
-    EffectsModule.forFeature([MatchEffects, TableListEffects]),
+    EffectsModule.forFeature([TableListEffects]),
     ReactiveFormsModule,
     TtTableComponent,
     TableListComponent,

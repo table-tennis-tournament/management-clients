@@ -107,17 +107,34 @@ each client keeps its own lockfile. Every client's `npm test` runs the shared sp
 folder; admin-view's `npm run lint` lints it, and `Dockerfile-clients` copies it. npm workspaces were not used: one root
 lockfile would have re-resolved the dependencies of all three clients.
 
+Resolved: match lifecycle and playability decided in one place. `TournamentMatchRepository` loads by coarse
+criteria only (`findAll`, `findById`, `findByTypeId`, `findAtTables`, `findByPlayers`); the domain decides which matches
+are over (`MatchState.isOver`), which tables a match is at (`tableIds`), what the caller announces next
+(`callToAnnounce`) and whether a match is playable (`isPlayableAgainst`, now also used by the repository instead of its
+own query of blocking players). The 13 finders became 5, `JdbcTournamentMatchRepositoryIT` covers `findAtTables` and
+`findByPlayers` (also through a double). `MatchService`'s 12 pass-through getters became `getMatches`, `getOpenMatches`
+and `getPlayedMatches` (each optionally of one discipline), `getMatch`, `getMatchesToCall`, `getTypes` and
+`getActiveTypes`; none takes a boolean. What loading coarsely costs: a transition loads the matches of its players in
+full (with names, calls and disciplines) to find the affected disciplines, where one query of their disciplines did;
+moving a knockout winner on loads the whole discipline to find the next match; a table manager's Table status loads
+every match at a table, not only those at the manager's tables. `findAtTables` takes the blocking matches from the
+matches it loaded, so it queries the matches at a table once.
+
+Resolved: a Match read model instead of the serialized entity. The `/match` endpoints send `MatchDto`, an allow-list of
+the fields the clients read; the deny-list mixin `TournamentMatchJson` is gone. The JSON lost mktt's flags
+(`isPlayed`, `isPlaying`, `isKampflos`, `waitingList`), `isBlocking`, `playerCalls`, `requestedCallNumber`, the second
+table, `typeId`, `groupId`, `nr`, `roundNumber` and the side players' `paid` (never read from the database); the client
+models lost them too. What is at a Table stays in the Table status. `side1Id`/`side2Id` stay: result-view gives the
+group standings' rows (`sideId`) their players through them.
+
+Resolved: the table manager's match commands. `MatchCommands` (`tablemanager-view/src/app/table-list/match/`) posts
+each command, shows its message when the backend rejects it and otherwise loads the own tables again, as only Undo
+start did before. Its five commands replaced fifteen actions, eleven effects and `MatchService`; the `*Success` actions
+were reduced nowhere. The table card's outputs are typed. Two commands of the same kind no longer cancel each other
+(the effects used `switchMap`).
+
 Open:
-- **Match lifecycle and playability decided in one place.** The state is derived in `TournamentMatch.state` and again as
-  SQL predicates in `JdbcTournamentMatchRepository` (`matc_played = 0`, `matc_tabl_id > 0`, …); playability exists as
-  `TournamentMatch.isPlayableAgainst` and as the repository's `withPlayability`/`blockingPlayerIds`. The domain and
-  mutation tests see only one copy. Idea: the repository loads by a few coarse criteria and the domain decides; the
-  17 finders and the 12 pass-through getters of `MatchService` shrink with it. Watch the cost of loading more matches.
-- **A Match read model instead of the serialized entity.** `TournamentMatch` is the JSON, filtered by the deny-list
-  mixin `TournamentMatchJson`, so every new property is published: `isBlocking` is in about ten expected files, and the
-  client models carry mktt's flags `isPlaying`/`isPlayed` and the encoded `side1Id` (`100000 + double id`). Idea: an
-  explicit, allow-listed Match read model. Partly covered by the Table read model.
-- **The table manager's match commands.** Each command is three actions, two effects and a service method that only
-  forward one POST (`tablemanager-view/src/app/table-list/match/`); the `*Success` actions are reduced nowhere.
-  admin-view's `table.actions.ts` (247 lines) has the same shape. Idea: one command module that posts, reports an error
-  and reloads the own tables. Low pain while few commands are added.
+- **admin-view's table commands.** `table.actions.ts` (247 lines) has the same shape: ten commands, each three actions,
+  an effect and a service method. Unlike the table manager's, its reducer handles some `*Success` actions: a lock, a
+  result and a freed match change the tables before the reload. A command module like `MatchCommands` would have to keep
+  that or reload instead. Low pain while few commands are added.
