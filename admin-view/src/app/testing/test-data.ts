@@ -20,7 +20,6 @@ export const aPlayer = (player: Partial<Player> = {}): Player => ({
 export const aSidePlayer = (player: Partial<SidePlayer> = {}): SidePlayer => ({
   ...aPlayer(),
   club: null,
-  paid: false,
   types: [],
   ...player,
 });
@@ -47,25 +46,17 @@ export const aMatch = (match: Partial<Match> = {}): Match => ({
   startTime: null,
   result: null,
   sets: [],
-  waitingList: false,
   state: 'Open',
   callNumber: 0,
-  requestedCallNumber: 0,
   firstCallTime: null,
-  playerCalls: [],
   tableId: null,
   tableNumber: null,
-  secondTableId: null,
-  secondTableNumber: null,
   team1: [],
   team2: [],
   matchType: null,
   type: null,
   playGroup: null,
   isPlayable: false,
-  isPlayed: false,
-  isPlaying: false,
-  isKampflos: false,
   ...match,
 });
 

@@ -4,7 +4,6 @@ import { Match } from '../../shared/data/match.model';
 export const MatchTestData: Match[] = [
   aMatch({
     id: 1,
-    isPlayed: true,
     result: '3 : 0',
     sets: [
       { pointsPlayer1: 11, pointsPlayer2: 5 },
@@ -22,7 +21,6 @@ export const MatchTestData: Match[] = [
           id: 5,
           name: 'TTV Albersweiler',
         },
-        paid: false,
         types: [],
       },
     ],
@@ -36,7 +34,6 @@ export const MatchTestData: Match[] = [
           id: 7,
           name: 'TG Aue 1895',
         },
-        paid: false,
         types: [2],
       },
     ],
@@ -55,7 +52,6 @@ export const MatchTestData: Match[] = [
       name: '01 ',
     },
     isPlayable: true,
-    waitingList: false,
     tableId: null,
   }),
 ];

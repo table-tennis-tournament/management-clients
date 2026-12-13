@@ -1,11 +1,14 @@
 {
   "id" : 22,
+  "state" : "Open",
+  "callNumber" : 0,
+  "firstCallTime" : null,
+  "startTime" : null,
   "team1" : [ {
     "id" : 5,
     "firstName" : "First5",
     "lastName" : "Last5",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   }, {
@@ -13,7 +16,6 @@
     "firstName" : "First6",
     "lastName" : "Last6",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
@@ -22,7 +24,6 @@
     "firstName" : "First3",
     "lastName" : "Last3",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   }, {
@@ -30,43 +31,25 @@
     "firstName" : "First4",
     "lastName" : "Last4",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
   "side1Id" : 100003,
   "side2Id" : 100002,
-  "playGroup" : null,
-  "matchType" : {
-    "id" : 1,
-    "name" : "Finale"
-  },
-  "result" : null,
-  "isPlayed" : false,
-  "isPlaying" : false,
-  "isKampflos" : false,
-  "waitingList" : false,
-  "playerCalls" : [ ],
-  "firstCallTime" : null,
-  "tableId" : null,
-  "tableNumber" : null,
-  "secondTableId" : null,
-  "secondTableNumber" : null,
-  "typeId" : 2,
   "type" : {
     "id" : 2,
     "name" : "Herren-Doppel",
     "kind" : 2,
     "active" : true
   },
-  "groupId" : 999,
-  "nr" : 1001,
-  "roundNumber" : 1,
-  "startTime" : null,
-  "callNumber" : 0,
-  "isBlocking" : false,
-  "isPlayable" : true,
-  "requestedCallNumber" : 0,
+  "playGroup" : null,
+  "matchType" : {
+    "id" : 1,
+    "name" : "Finale"
+  },
+  "result" : null,
   "sets" : [ ],
-  "state" : "Open"
+  "tableId" : null,
+  "tableNumber" : null,
+  "isPlayable" : true
 }

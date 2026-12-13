@@ -113,13 +113,16 @@ are over (`MatchState.isOver`), which tables a match is at (`tableIds`), what th
 (`callToAnnounce`) and whether a match is playable (`isPlayableAgainst`, now also used by the repository instead of its
 own query of blocking players). The 17 finders became 5, `MatchService`'s 12 getters became `getMatches(typeId, over)`,
 `getMatch`, `getMatchesToCall` and `getTypes(activeOnly)`. Loading the matches of the players of a transition costs more
-than the query of their disciplines did; it is one query per transition.
+than the query of their disciplines did: each transition loads them with their players, calls and disciplines.
+
+Resolved: a Match read model instead of the serialized entity. The `/match` endpoints send `MatchDto`, an allow-list of
+the fields the clients read; the deny-list mixin `TournamentMatchJson` is gone. The JSON lost mktt's flags
+(`isPlayed`, `isPlaying`, `isKampflos`, `waitingList`), `isBlocking`, `playerCalls`, `requestedCallNumber`, the second
+table, `typeId`, `groupId`, `nr`, `roundNumber` and the side players' `paid` (never read from the database); the client
+models lost them too. What is at a Table stays in the Table status. `side1Id`/`side2Id` stay: result-view gives the
+group standings' rows (`sideId`) their players through them.
 
 Open:
-- **A Match read model instead of the serialized entity.** `TournamentMatch` is the JSON, filtered by the deny-list
-  mixin `TournamentMatchJson`, so every new property is published: `isBlocking` is in about ten expected files, and the
-  client models carry mktt's flags `isPlaying`/`isPlayed` and the encoded `side1Id` (`100000 + double id`). Idea: an
-  explicit, allow-listed Match read model. Partly covered by the Table read model.
 - **The table manager's match commands.** Each command is three actions, two effects and a service method that only
   forward one POST (`tablemanager-view/src/app/table-list/match/`); the `*Success` actions are reduced nowhere.
   admin-view's `table.actions.ts` (247 lines) has the same shape. Idea: one command module that posts, reports an error

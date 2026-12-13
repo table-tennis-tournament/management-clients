@@ -27,11 +27,9 @@ export const aType = (type: Partial<Type> = {}): Type => ({
 export const aMatch = (match: Partial<Match> = {}): Match => ({
   id: 1,
   startTime: null,
-  isPlayed: false,
   result: null,
   sets: [],
   isPlayable: false,
-  waitingList: false,
   tableId: null,
   team1: [],
   team2: [],

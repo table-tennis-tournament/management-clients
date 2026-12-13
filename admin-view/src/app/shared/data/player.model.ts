@@ -15,7 +15,6 @@ export interface Player {
 export interface SidePlayer extends Player {
   /** `null` for a player without a club. */
   club: Club | null;
-  paid: boolean;
   /** The disciplines the player is still in, by id. */
   types: number[];
 }

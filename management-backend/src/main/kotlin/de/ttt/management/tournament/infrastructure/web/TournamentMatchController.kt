@@ -19,45 +19,45 @@ class TournamentMatchController(
 
     @get:GetMapping("/match/all")
     @get:Operation(summary = "Get all tournament matches", description = "Retrieves a complete list of all matches in the tournament.")
-    val allMatches: List<TournamentMatch>
-        get() = matchService.getMatches()
+    val allMatches: List<MatchDto>
+        get() = matchService.getMatches().map(MatchDto::of)
 
     @GetMapping("/match/{id}")
     @Operation(summary = "Get tournament match by ID", description = "Retrieves details for a specific tournament match.")
     fun getMatch(
         @Parameter(description = "ID of the tournament match") @PathVariable id: Long
-    ): ResponseEntity<TournamentMatch> {
+    ): ResponseEntity<MatchDto> {
         val match = matchService.getMatch(id)
-        return if (match != null) ResponseEntity.ok(match) else ResponseEntity.notFound().build()
+        return if (match != null) ResponseEntity.ok(MatchDto.of(match)) else ResponseEntity.notFound().build()
     }
 
     @GetMapping("/match/typeid/{typeid}")
     @Operation(summary = "Get matches by type", description = "Retrieves all matches belonging to a specific discipline type.")
     fun getMatchesByType(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getMatches(typeid)
+    ): List<MatchDto> = matchService.getMatches(typeid).map(MatchDto::of)
 
     @get:GetMapping("/match/open/all")
     @get:Operation(summary = "Get all open matches", description = "Retrieves all matches that are currently open/not completed.")
-    val openMatches: List<TournamentMatch>
-        get() = matchService.getMatches(over = false)
+    val openMatches: List<MatchDto>
+        get() = matchService.getMatches(over = false).map(MatchDto::of)
 
     @GetMapping("/match/open/typeid/{typeid}")
     @Operation(summary = "Get open matches by type", description = "Retrieves open matches for a specific discipline type.")
     fun getOpenMatchesByTypeId(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getMatches(typeid, over = false)
+    ): List<MatchDto> = matchService.getMatches(typeid, over = false).map(MatchDto::of)
 
     @get:GetMapping("/match/played/all")
     @get:Operation(summary = "Get all played matches", description = "Retrieves all matches that have been completed.")
-    val playedMatches: List<TournamentMatch>
-        get() = matchService.getMatches(over = true)
+    val playedMatches: List<MatchDto>
+        get() = matchService.getMatches(over = true).map(MatchDto::of)
 
     @GetMapping("/match/played/typeid/{typeid}")
     @Operation(summary = "Get played matches by type", description = "Retrieves completed matches for a specific discipline type.")
     fun getPlayedMatchesByTypeId(
         @Parameter(description = "ID of the discipline type") @PathVariable typeid: Long
-    ): List<TournamentMatch> = matchService.getMatches(typeid, over = true)
+    ): List<MatchDto> = matchService.getMatches(typeid, over = true).map(MatchDto::of)
 
     @PostMapping("/match/start/{id}/{tableId}")
     @Operation(summary = "Start match on table", description = "Marks a match as started and assigns it to a specific table.")

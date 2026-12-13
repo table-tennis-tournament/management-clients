@@ -9,19 +9,17 @@ export interface Match {
   id: number;
   /** When the match was assigned to its table, then when it was started there; `null` before. */
   startTime: string | null;
-  isPlayed: boolean;
   /** The set summary, e.g. `3 : 1`; `null` while the match has no result. */
   result: string | null;
   /** The per-set points of the match. Read them through `@ttt/shared/result-entry`. */
   sets: SetScore[];
   isPlayable: boolean;
-  waitingList: boolean;
   /** The table the match is at; `null` while it is at none. */
   tableId: number | null;
   /** The players of each side; the backend always sends both lists, empty for a side not yet known. */
   team1: Player[];
   team2: Player[];
-  /** The side ids of [team1] and [team2]: a player id, or `100000 + doubles id`; `null` for a side not yet known. */
+  /** The ids of the Sides, as a group's standings name them (`sideId`); `null` for a Side not known yet. */
   side1Id: number | null;
   side2Id: number | null;
   /** The knockout stage; `null` for a group match. */

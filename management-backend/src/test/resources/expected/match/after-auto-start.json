@@ -1,11 +1,14 @@
 {
   "id" : 1,
+  "state" : "OnTable",
+  "callNumber" : 0,
+  "firstCallTime" : null,
+  "startTime" : "2026-11-16T10:00:00+01:00",
   "team1" : [ {
     "id" : 1,
     "firstName" : "First1",
     "lastName" : "Last1",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
@@ -14,12 +17,17 @@
     "firstName" : "First2",
     "lastName" : "Last2",
     "ttr" : null,
-    "paid" : false,
     "club" : null,
     "types" : [ 1, 2 ]
   } ],
   "side1Id" : 1,
   "side2Id" : 2,
+  "type" : {
+    "id" : 1,
+    "name" : "Herren",
+    "kind" : 1,
+    "active" : true
+  },
   "playGroup" : {
     "id" : 1,
     "name" : "A"
@@ -29,31 +37,8 @@
     "name" : "Gruppenspiel"
   },
   "result" : null,
-  "isPlayed" : false,
-  "isPlaying" : false,
-  "isKampflos" : false,
-  "waitingList" : false,
-  "playerCalls" : [ ],
-  "firstCallTime" : null,
+  "sets" : [ ],
   "tableId" : 1,
   "tableNumber" : 1,
-  "secondTableId" : null,
-  "secondTableNumber" : null,
-  "typeId" : 1,
-  "type" : {
-    "id" : 1,
-    "name" : "Herren",
-    "kind" : 1,
-    "active" : true
-  },
-  "groupId" : 1,
-  "nr" : 1,
-  "roundNumber" : 1,
-  "startTime" : "2026-11-16T10:00:00+01:00",
-  "callNumber" : 0,
-  "isBlocking" : true,
-  "isPlayable" : false,
-  "requestedCallNumber" : 0,
-  "sets" : [ ],
-  "state" : "OnTable"
+  "isPlayable" : false
 }
