@@ -18,17 +18,23 @@ export class TypeColorDirective implements OnChanges {
   }
 
   private applyColors(): void {
-    if (this.typeColors && this.tomaTypeColor !== undefined && this.tomaTypeColor !== null) {
-      const colors = this.typeColors[this.tomaTypeColor];
+    if (!this.typeColors) {
+      return;
+    }
+    if (this.tomaTypeColor === undefined || this.tomaTypeColor === null) {
+      this.renderer.removeStyle(this.el.nativeElement, 'background-color');
+      this.renderer.removeStyle(this.el.nativeElement, 'color');
+      return;
+    }
+    const colors = this.typeColors[this.tomaTypeColor];
 
-      if (colors) {
-        this.renderer.setStyle(this.el.nativeElement, 'background-color', colors.bgColor);
-        this.renderer.setStyle(this.el.nativeElement, 'color', colors.textColor);
-      } else {
-        // Fallback if no color mapping exists
-        this.renderer.setStyle(this.el.nativeElement, 'background-color', 'transparent');
-        this.renderer.setStyle(this.el.nativeElement, 'color', '#000000');
-      }
+    if (colors) {
+      this.renderer.setStyle(this.el.nativeElement, 'background-color', colors.bgColor);
+      this.renderer.setStyle(this.el.nativeElement, 'color', colors.textColor);
+    } else {
+      // Fallback if no color mapping exists
+      this.renderer.setStyle(this.el.nativeElement, 'background-color', 'transparent');
+      this.renderer.setStyle(this.el.nativeElement, 'color', '#000000');
     }
   }
 }
