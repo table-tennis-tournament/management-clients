@@ -1,6 +1,6 @@
 {
   "name": "toma-client-app",
-  "version": "8.2.1",
+  "version": "8.2.2-SNAPSHOT",
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config backend/proxy.conf.json --port=4201",
