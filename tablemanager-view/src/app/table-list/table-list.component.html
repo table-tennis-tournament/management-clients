@@ -7,4 +7,6 @@
     (callPlayersForMatch)="onCallPlayersForMatch($event)"
     (undoStart)="onUndoStart($event)"
   ></app-tt-table>
+} @empty {
+  <p>Keine Tische zugewiesen.</p>
 }

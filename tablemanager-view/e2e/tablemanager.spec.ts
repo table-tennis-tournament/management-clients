@@ -228,4 +228,25 @@ test.describe('Table Manager UI Tests', () => {
     await expect(firstTable.locator('app-match-item')).toHaveCount(1, { timeout: 20000 });
     await expect(firstTable).toContainText('Priyanka Sow');
   });
+
+  test('should show empty state for tablemanager5 and navigate to 1 and 3 via the sidenav', async ({
+    page,
+  }) => {
+    await page.goto('/tablemanager5');
+    await expect(page).toHaveURL('/tablemanager5');
+    await expect(page.locator('app-tt-table')).toHaveCount(0);
+    await expect(page.locator('text=Keine Tische zugewiesen.')).toBeVisible();
+
+    // open the sidenav and go to Manager 1
+    await page.locator('button:has(mat-icon:has-text("menu"))').click();
+    await page.locator('a:has-text("Manager 1")').click();
+    await expect(page).toHaveURL('/tablemanager1');
+    await expect(page.locator('app-tt-table')).toHaveCount(5, { timeout: 30000 });
+
+    // open the sidenav again and go to Manager 3
+    await page.locator('button:has(mat-icon:has-text("menu"))').click();
+    await page.locator('a:has-text("Manager 3")').click();
+    await expect(page).toHaveURL('/tablemanager3');
+    await expect(page.locator('app-tt-table')).toHaveCount(5, { timeout: 30000 });
+  });
 });
