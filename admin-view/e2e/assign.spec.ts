@@ -178,6 +178,25 @@ test.describe('Zuweiser View', () => {
       expect((await getMatch(request, 3)).state).toBe('Finished');
     });
 
+    test('the table color disappears when the match is finished', async ({ page, request }) => {
+      await openAssignView(page);
+      const card = tableCard(page, 1);
+      await expect(card).toContainText('Priyanka Sow', { timeout: 15000 });
+
+      // the table card has a background color from the match's discipline
+      const matCard = card.locator('mat-card');
+      const bgColor = await matCard.evaluate((el) => el.style.backgroundColor);
+      expect(bgColor).not.toBe('');
+      expect(bgColor).not.toBe('transparent');
+
+      await card.getByRole('button', { name: 'Frei', exact: true }).click();
+
+      // after freeing, the table is empty and the color is gone
+      await expect(card.locator('span.card-title')).toContainText('Frei', { timeout: 15000 });
+      const bgColorAfter = await matCard.evaluate((el) => el.style.backgroundColor);
+      expect(bgColorAfter).toBe('');
+    });
+
     test('"Eingeben" completes the match with the entered result', async ({ page, request }) => {
       await openAssignView(page);
       await tableCard(page, 1).getByRole('button', { name: 'Eingeben', exact: true }).click({ timeout: 15000 });

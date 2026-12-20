@@ -8,7 +8,7 @@ import { TypeColorDirective } from './type-color.directive';
   imports: [TypeColorDirective],
 })
 class HostComponent {
-  typeId = signal<number>(1);
+  typeId = signal<number | null>(1);
   colors = signal<TypeColorMap | null>({ 1: { bgColor: 'rgb(255, 0, 0)', textColor: 'rgb(255, 255, 255)' } });
 }
 
@@ -51,5 +51,14 @@ describe('the type color directive', () => {
 
     // the colors of discipline 1 stay until colors arrive
     expect(style()).toEqual(['rgb(255, 0, 0)', 'rgb(255, 255, 255)']);
+  });
+
+  it('clears the colors when the discipline becomes null', () => {
+    const { fixture, style } = render();
+
+    fixture.componentInstance.typeId.set(null);
+    fixture.detectChanges();
+
+    expect(style()).toEqual(['', '']);
   });
 });
